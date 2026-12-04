@@ -1,0 +1,10 @@
+{"id": "c01", "question": "Zorn's lemma without the axiom of choice", "expected": ["zorng", "zorn2g"]}
+{"id": "c02", "question": "Tychonoff's theorem on products of compact spaces without using choice", "expected": ["ptcmpfi", "ptcmpg"]}
+{"id": "c03", "question": "the ordinals dominated by a set form an ordinal, proved without choice", "expected": ["hartogs"]}
+{"id": "c04", "question": "a countable union of countable sets is countable, without the axiom of choice", "expected": []}
+{"id": "c05", "question": "equivalent formulations of the axiom of choice proved without assuming it", "expected": ["dfac3", "dfac8", "dfac9"]}
+{"id": "c06", "question": "every filter extends to an ultrafilter without using choice", "expected": []}
+{"id": "c07", "question": "Baire category theorem without the axiom of choice", "expected": []}
+{"id": "c08", "question": "Teichmuller-Tukey lemma on families of finite character without choice", "expected": ["ttukey2g"]}
+{"id": "c09", "question": "an infinite ordinal is equinumerous to its Cartesian square, choice-free", "expected": ["infxpen"]}
+{"id": "c10", "question": "every vector space has a basis, without the axiom of choice", "expected": []}

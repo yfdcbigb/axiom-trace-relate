@@ -1,0 +1,1607 @@
+{
+ "results": {
+  "fulltext": {
+   "r@1": 0.16666666666666666,
+   "r@5": 0.26666666666666666,
+   "r@10": 0.4,
+   "meanSeconds": 1.087,
+   "maxSeconds": 1.174
+  },
+  "vector": {
+   "r@1": 0.2,
+   "r@5": 0.43333333333333335,
+   "r@10": 0.6,
+   "meanSeconds": 0.036,
+   "maxSeconds": 0.038
+  },
+  "hybrid (native COMBINE)": {
+   "r@1": 0.2,
+   "r@5": 0.4,
+   "r@10": 0.4666666666666667,
+   "meanSeconds": 1.111,
+   "maxSeconds": 1.198
+  },
+  "hybrid (client RRF)": {
+   "r@1": 0.2,
+   "r@5": 0.4,
+   "r@10": 0.4666666666666667,
+   "meanSeconds": 1.072,
+   "maxSeconds": 1.141
+  },
+  "hybrid + graph filter (no mathbox)": {
+   "r@1": 0.26666666666666666,
+   "r@5": 0.43333333333333335,
+   "r@10": 0.5666666666666667,
+   "meanSeconds": 1.087,
+   "maxSeconds": 1.276
+  }
+ },
+ "errors": {},
+ "nondeterministic": {
+  "native": 0,
+  "client": 0
+ },
+ "fr36": {
+  "fulltext": [
+   {
+    "id": "c01",
+    "violOnly": 2,
+    "violFiltered": 0,
+    "hitOnly": 2,
+    "hitFiltered": 1,
+    "expected": true
+   },
+   {
+    "id": "c02",
+    "violOnly": 2,
+    "violFiltered": 0,
+    "hitOnly": 2,
+    "hitFiltered": 1,
+    "expected": true
+   },
+   {
+    "id": "c03",
+    "violOnly": 3,
+    "violFiltered": 0,
+    "hitOnly": null,
+    "hitFiltered": null,
+    "expected": true
+   },
+   {
+    "id": "c04",
+    "violOnly": 5,
+    "violFiltered": 0,
+    "hitOnly": null,
+    "hitFiltered": null,
+    "expected": false
+   },
+   {
+    "id": "c05",
+    "violOnly": 6,
+    "violFiltered": 0,
+    "hitOnly": null,
+    "hitFiltered": null,
+    "expected": true
+   },
+   {
+    "id": "c06",
+    "violOnly": 3,
+    "violFiltered": 0,
+    "hitOnly": null,
+    "hitFiltered": null,
+    "expected": false
+   },
+   {
+    "id": "c07",
+    "violOnly": 7,
+    "violFiltered": 0,
+    "hitOnly": null,
+    "hitFiltered": null,
+    "expected": false
+   },
+   {
+    "id": "c08",
+    "violOnly": 1,
+    "violFiltered": 0,
+    "hitOnly": null,
+    "hitFiltered": null,
+    "expected": true
+   },
+   {
+    "id": "c09",
+    "violOnly": 2,
+    "violFiltered": 0,
+    "hitOnly": null,
+    "hitFiltered": null,
+    "expected": true
+   },
+   {
+    "id": "c10",
+    "violOnly": 2,
+    "violFiltered": 0,
+    "hitOnly": null,
+    "hitFiltered": null,
+    "expected": false
+   }
+  ],
+  "vector": [
+   {
+    "id": "c01",
+    "violOnly": 2,
+    "violFiltered": 0,
+    "hitOnly": 1,
+    "hitFiltered": 1,
+    "expected": true
+   },
+   {
+    "id": "c02",
+    "violOnly": 2,
+    "violFiltered": 0,
+    "hitOnly": 2,
+    "hitFiltered": 1,
+    "expected": true
+   },
+   {
+    "id": "c03",
+    "violOnly": 1,
+    "violFiltered": 0,
+    "hitOnly": 10,
+    "hitFiltered": 9,
+    "expected": true
+   },
+   {
+    "id": "c04",
+    "violOnly": 4,
+    "violFiltered": 0,
+    "hitOnly": null,
+    "hitFiltered": null,
+    "expected": false
+   },
+   {
+    "id": "c05",
+    "violOnly": 8,
+    "violFiltered": 0,
+    "hitOnly": null,
+    "hitFiltered": null,
+    "expected": true
+   },
+   {
+    "id": "c06",
+    "violOnly": 3,
+    "violFiltered": 0,
+    "hitOnly": null,
+    "hitFiltered": null,
+    "expected": false
+   },
+   {
+    "id": "c07",
+    "violOnly": 5,
+    "violFiltered": 0,
+    "hitOnly": null,
+    "hitFiltered": null,
+    "expected": false
+   },
+   {
+    "id": "c08",
+    "violOnly": 1,
+    "violFiltered": 0,
+    "hitOnly": 2,
+    "hitFiltered": 1,
+    "expected": true
+   },
+   {
+    "id": "c09",
+    "violOnly": 1,
+    "violFiltered": 0,
+    "hitOnly": 1,
+    "hitFiltered": 1,
+    "expected": true
+   },
+   {
+    "id": "c10",
+    "violOnly": 2,
+    "violFiltered": 0,
+    "hitOnly": null,
+    "hitFiltered": null,
+    "expected": false
+   }
+  ],
+  "hybrid": [
+   {
+    "id": "c01",
+    "violOnly": 4,
+    "violFiltered": 0,
+    "hitOnly": 1,
+    "hitFiltered": 1,
+    "expected": true
+   },
+   {
+    "id": "c02",
+    "violOnly": 3,
+    "violFiltered": 0,
+    "hitOnly": 2,
+    "hitFiltered": 1,
+    "expected": true
+   },
+   {
+    "id": "c03",
+    "violOnly": 1,
+    "violFiltered": 0,
+    "hitOnly": null,
+    "hitFiltered": null,
+    "expected": true
+   },
+   {
+    "id": "c04",
+    "violOnly": 5,
+    "violFiltered": 0,
+    "hitOnly": null,
+    "hitFiltered": null,
+    "expected": false
+   },
+   {
+    "id": "c05",
+    "violOnly": 6,
+    "violFiltered": 0,
+    "hitOnly": null,
+    "hitFiltered": 8,
+    "expected": true
+   },
+   {
+    "id": "c06",
+    "violOnly": 2,
+    "violFiltered": 0,
+    "hitOnly": null,
+    "hitFiltered": null,
+    "expected": false
+   },
+   {
+    "id": "c07",
+    "violOnly": 7,
+    "violFiltered": 0,
+    "hitOnly": null,
+    "hitFiltered": null,
+    "expected": false
+   },
+   {
+    "id": "c08",
+    "violOnly": 1,
+    "violFiltered": 0,
+    "hitOnly": 5,
+    "hitFiltered": 4,
+    "expected": true
+   },
+   {
+    "id": "c09",
+    "violOnly": 1,
+    "violFiltered": 0,
+    "hitOnly": 5,
+    "hitFiltered": 4,
+    "expected": true
+   },
+   {
+    "id": "c10",
+    "violOnly": 2,
+    "violFiltered": 0,
+    "hitOnly": null,
+    "hitFiltered": null,
+    "expected": false
+   }
+  ]
+ },
+ "goNoGo5a": {
+  "fulltextTop10": 5,
+  "of": 10,
+  "threshold": 7
+ },
+ "nameQueries": {
+  "fulltext": {
+   "r@1": 0.3,
+   "r@5": 0.8,
+   "r@10": 0.8,
+   "meanSeconds": 0.992,
+   "maxSeconds": 1.035,
+   "ranks": {
+    "n01": null,
+    "n02": 1,
+    "n03": 5,
+    "n04": 2,
+    "n05": 5,
+    "n06": 1,
+    "n07": 4,
+    "n08": 2,
+    "n09": 1,
+    "n10": null
+   }
+  },
+  "vector": {
+   "r@1": 0.2,
+   "r@5": 0.7,
+   "r@10": 0.9,
+   "meanSeconds": 0.036,
+   "maxSeconds": 0.037,
+   "ranks": {
+    "n01": null,
+    "n02": 9,
+    "n03": 3,
+    "n04": 3,
+    "n05": 6,
+    "n06": 5,
+    "n07": 4,
+    "n08": 1,
+    "n09": 1,
+    "n10": 3
+   }
+  },
+  "hybrid": {
+   "r@1": 0.3,
+   "r@5": 0.7,
+   "r@10": 0.8,
+   "meanSeconds": 1.029,
+   "maxSeconds": 1.071,
+   "ranks": {
+    "n01": null,
+    "n02": 1,
+    "n03": 3,
+    "n04": 2,
+    "n05": 6,
+    "n06": 2,
+    "n07": 4,
+    "n08": 1,
+    "n09": 1,
+    "n10": null
+   }
+  }
+ },
+ "extra": {
+  "exact": {
+   "FLOAT32": {
+    "r@1": 0.2,
+    "r@5": 0.4,
+    "r@10": 0.5666666666666667
+   },
+   "INT8": {
+    "r@1": 0.2,
+    "r@5": 0.43333333333333335,
+    "r@10": 0.6
+   }
+  },
+  "noQueryInstruction": {
+   "r@1": 0.13333333333333333,
+   "r@5": 0.26666666666666666,
+   "r@10": 0.3
+  },
+  "sectionPrefix": {
+   "r@1": 0.1,
+   "r@5": 0.3333333333333333,
+   "r@10": 0.4666666666666667,
+   "embedSeconds": 208.5
+  },
+  "float32Store": {
+   "writeSeconds": 86.1,
+   "sizeBytes": 311183956,
+   "largestFile": [
+    "nodes/18384-34403-ce40e3c7c6d87fe590f6c369a14e348c.parquet",
+    102374608
+   ],
+   "r@1": 0.2,
+   "r@5": 0.4,
+   "r@10": 0.5666666666666667,
+   "meanSeconds": 0.034
+  }
+ },
+ "perQuestion": {
+  "fulltext": {
+   "q01": [
+    null,
+    [
+     "quslem",
+     "2pwne",
+     "ofoafo"
+    ]
+   ],
+   "q02": [
+    1,
+    [
+     "zorn",
+     "zornn0",
+     "zorn2"
+    ]
+   ],
+   "q03": [
+    6,
+    [
+     "sinnpoly",
+     "cjnpoly",
+     "cos9thpiminplylem1"
+    ]
+   ],
+   "q04": [
+    2,
+    [
+     "prime",
+     "infpn2",
+     "infpn"
+    ]
+   ],
+   "q05": [
+    10,
+    [
+     "sqrtqaa",
+     "sqrtnzqaa",
+     "zsqrtelqelz"
+    ]
+   ],
+   "q06": [
+    null,
+    [
+     "fltgcdagcdc",
+     "fltgcdbgcdc",
+     "lcmgcdnn"
+    ]
+   ],
+   "q07": [
+    null,
+    [
+     "ps-2b",
+     "ps-2c",
+     "numclwwlk5"
+    ]
+   ],
+   "q08": [
+    null,
+    [
+     "ps-2b",
+     "ps-2c",
+     "cncongrprm"
+    ]
+   ],
+   "q09": [
+    1,
+    [
+     "pythagtrip",
+     "pjpyth",
+     "pjpythi"
+    ]
+   ],
+   "q10": [
+    null,
+    [
+     "tgqtop",
+     "uhgreq12g",
+     "2clim"
+    ]
+   ],
+   "q11": [
+    null,
+    [
+     "dfac8b",
+     "ween",
+     "numacn"
+    ]
+   ],
+   "q12": [
+    1,
+    [
+     "lbsex",
+     "lbsexg",
+     "lbsind"
+    ]
+   ],
+   "q13": [
+    null,
+    [
+     "ivthicc",
+     "dveq0",
+     "cnmpopc"
+    ]
+   ],
+   "q14": [
+    null,
+    [
+     "fimaxre2",
+     "fourierdlem48",
+     "fourierdlem49"
+    ]
+   ],
+   "q15": [
+    1,
+    [
+     "cnheibor",
+     "cnllycmp",
+     "reheibor"
+    ]
+   ],
+   "q16": [
+    null,
+    [
+     "bccolsum",
+     "bcnm1",
+     "bcn2p1"
+    ]
+   ],
+   "q17": [
+    null,
+    [
+     "m1m1sr",
+     "2t6m3t4e0",
+     "expm1"
+    ]
+   ],
+   "q18": [
+    null,
+    [
+     "fsumabs",
+     "iserabs",
+     "seqabs"
+    ]
+   ],
+   "q19": [
+    null,
+    [
+     "qct",
+     "zct",
+     "abrexct"
+    ]
+   ],
+   "q20": [
+    null,
+    [
+     "divid",
+     "divides",
+     "rprmdvdsprod"
+    ]
+   ],
+   "q21": [
+    1,
+    [
+     "1arith2",
+     "fltoprmlem1",
+     "exprmfct"
+    ]
+   ],
+   "q22": [
+    null,
+    [
+     "itgspliticc",
+     "itgsplitioo",
+     "itgoval"
+    ]
+   ],
+   "q23": [
+    8,
+    [
+     "fourierdlem60",
+     "fourierdlem61",
+     "dvcnvre"
+    ]
+   ],
+   "q24": [
+    null,
+    [
+     "readvrec",
+     "extoimad",
+     "pmtridfv1"
+    ]
+   ],
+   "q25": [
+    null,
+    [
+     "sqrecd",
+     "sqrecii",
+     "msqznn"
+    ]
+   ],
+   "q26": [
+    null,
+    [
+     "txcmp",
+     "txcmpb",
+     "qtopcmp"
+    ]
+   ],
+   "q27": [
+    null,
+    [
+     "met2ndci",
+     "met2ndc",
+     "cmssmscld"
+    ]
+   ],
+   "q28": [
+    7,
+    [
+     "pgrpsubgsymg",
+     "pgrpsubgsymgbi",
+     "ablnsg"
+    ]
+   ],
+   "q29": [
+    5,
+    [
+     "oddvds2",
+     "gexdvds3",
+     "fincygsubgodd"
+    ]
+   ],
+   "q30": [
+    4,
+    [
+     "perfect",
+     "naddwordnexlem3",
+     "flt4lem4"
+    ]
+   ]
+  },
+  "vector": {
+   "q01": [
+    null,
+    [
+     "pwdjundom",
+     "fosetex",
+     "pwxpndom"
+    ]
+   ],
+   "q02": [
+    1,
+    [
+     "zorng",
+     "zorn",
+     "zorn2"
+    ]
+   ],
+   "q03": [
+    2,
+    [
+     "sqrtnpoly",
+     "fta",
+     "cos9thpiminplylem5"
+    ]
+   ],
+   "q04": [
+    1,
+    [
+     "infpn2",
+     "infpn",
+     "prminf"
+    ]
+   ],
+   "q05": [
+    1,
+    [
+     "sqrt2irr0",
+     "expnprm",
+     "sqrtnzqaa"
+    ]
+   ],
+   "q06": [
+    null,
+    [
+     "gcdle1d",
+     "gcdle2d",
+     "gcdmultipled"
+    ]
+   ],
+   "q07": [
+    null,
+    [
+     "modprm1div",
+     "proththd",
+     "dvdsprime"
+    ]
+   ],
+   "q08": [
+    null,
+    [
+     "powm2modprm",
+     "dvdsprmpweq",
+     "pcid"
+    ]
+   ],
+   "q09": [
+    1,
+    [
+     "pythagtrip",
+     "sin3t",
+     "ig1pdvds"
+    ]
+   ],
+   "q10": [
+    null,
+    [
+     "kardcard",
+     "kardcard2b",
+     "hashfacen"
+    ]
+   ],
+   "q11": [
+    2,
+    [
+     "cardeqv",
+     "numth3",
+     "ween"
+    ]
+   ],
+   "q12": [
+    1,
+    [
+     "lbsex",
+     "lbsexg",
+     "lbsss"
+    ]
+   ],
+   "q13": [
+    null,
+    [
+     "cnmpopc",
+     "icccncfext",
+     "negfcncf"
+    ]
+   ],
+   "q14": [
+    null,
+    [
+     "infcntss",
+     "iccpartxr",
+     "iccpartipre"
+    ]
+   ],
+   "q15": [
+    1,
+    [
+     "cnheibor",
+     "cmpcld",
+     "reheibor"
+    ]
+   ],
+   "q16": [
+    null,
+    [
+     "muladd11",
+     "muladd11r",
+     "addsasslem1"
+    ]
+   ],
+   "q17": [
+    null,
+    [
+     "recidnq",
+     "ixi",
+     "cdlemefr32fvaN"
+    ]
+   ],
+   "q18": [
+    null,
+    [
+     "zabsle1",
+     "abvge0",
+     "lgslem2"
+    ]
+   ],
+   "q19": [
+    5,
+    [
+     "ctex",
+     "hfom",
+     "dmct"
+    ]
+   ],
+   "q20": [
+    9,
+    [
+     "muldvds1",
+     "muldvds2",
+     "rprmdvds"
+    ]
+   ],
+   "q21": [
+    2,
+    [
+     "exprmfct",
+     "1arith2",
+     "fltoprmlem1"
+    ]
+   ],
+   "q22": [
+    2,
+    [
+     "ovolfcl",
+     "ftc1",
+     "itgsubst"
+    ]
+   ],
+   "q23": [
+    7,
+    [
+     "dvf",
+     "dvfcn",
+     "ftc1"
+    ]
+   ],
+   "q24": [
+    null,
+    [
+     "logbprmirr",
+     "pclogsum",
+     "pcmpt2"
+    ]
+   ],
+   "q25": [
+    null,
+    [
+     "sqrecd",
+     "sqrecii",
+     "recmulnq"
+    ]
+   ],
+   "q26": [
+    2,
+    [
+     "txcmp",
+     "ptcmp",
+     "ptcmpfi"
+    ]
+   ],
+   "q27": [
+    3,
+    [
+     "met2ndci",
+     "sigaclcuni",
+     "bcth"
+    ]
+   ],
+   "q28": [
+    10,
+    [
+     "pgrpsubgsymg",
+     "pgrpsubgsymgbi",
+     "gimco"
+    ]
+   ],
+   "q29": [
+    7,
+    [
+     "oddvds2",
+     "odsubdvds",
+     "fincygsubgodd"
+    ]
+   ],
+   "q30": [
+    8,
+    [
+     "resum2sqcl",
+     "nnsum4primesle9",
+     "nn0sqeq1"
+    ]
+   ]
+  },
+  "hybrid (native COMBINE)": {
+   "q01": [
+    null,
+    [
+     "2pwne",
+     "pwne",
+     "pwdjundom"
+    ]
+   ],
+   "q02": [
+    1,
+    [
+     "zorn",
+     "zorng",
+     "zorn2"
+    ]
+   ],
+   "q03": [
+    2,
+    [
+     "cjnpoly",
+     "fta",
+     "sinnpoly"
+    ]
+   ],
+   "q04": [
+    1,
+    [
+     "infpn2",
+     "infpn",
+     "prminf"
+    ]
+   ],
+   "q05": [
+    2,
+    [
+     "sqrtnzqaa",
+     "sqrt2irr0",
+     "sqrtqaa"
+    ]
+   ],
+   "q06": [
+    null,
+    [
+     "fltgcdbgcdc",
+     "gcdmultipled",
+     "gcdle1d"
+    ]
+   ],
+   "q07": [
+    null,
+    [
+     "proththd",
+     "numclwwlk5",
+     "modprm1div"
+    ]
+   ],
+   "q08": [
+    null,
+    [
+     "powm2modprm",
+     "proththd",
+     "dvdsprmpweq"
+    ]
+   ],
+   "q09": [
+    1,
+    [
+     "pythagtrip",
+     "sin3t",
+     "cos3t"
+    ]
+   ],
+   "q10": [
+    null,
+    [
+     "kardcard",
+     "kardcard2b",
+     "ackardcard"
+    ]
+   ],
+   "q11": [
+    null,
+    [
+     "ween",
+     "numacn",
+     "dfac8b"
+    ]
+   ],
+   "q12": [
+    1,
+    [
+     "lbsex",
+     "lbsexg",
+     "exsslsb"
+    ]
+   ],
+   "q13": [
+    null,
+    [
+     "cnmpopc",
+     "dveq0",
+     "icccncfext"
+    ]
+   ],
+   "q14": [
+    null,
+    [
+     "iccpartxr",
+     "serfre",
+     "fimaxre4"
+    ]
+   ],
+   "q15": [
+    1,
+    [
+     "cnheibor",
+     "reheibor",
+     "cmpcld"
+    ]
+   ],
+   "q16": [
+    null,
+    [
+     "bccolsum",
+     "bcn2p1",
+     "lcmineqlem11"
+    ]
+   ],
+   "q17": [
+    null,
+    [
+     "m1m1sr",
+     "ixi",
+     "expm1"
+    ]
+   ],
+   "q18": [
+    null,
+    [
+     "zabsle1",
+     "lgslem2",
+     "iserabs"
+    ]
+   ],
+   "q19": [
+    null,
+    [
+     "ctex",
+     "zct",
+     "qct"
+    ]
+   ],
+   "q20": [
+    8,
+    [
+     "muldvds1",
+     "muldvds2",
+     "rprmdvdsprod"
+    ]
+   ],
+   "q21": [
+    1,
+    [
+     "1arith2",
+     "exprmfct",
+     "fltoprmlem1"
+    ]
+   ],
+   "q22": [
+    null,
+    [
+     "ovolfcl",
+     "itgsubsticc",
+     "ioorf"
+    ]
+   ],
+   "q23": [
+    5,
+    [
+     "fourierdlem60",
+     "eldv",
+     "fourierdlem61"
+    ]
+   ],
+   "q24": [
+    null,
+    [
+     "rmxdioph",
+     "logbprmirr",
+     "readvrec"
+    ]
+   ],
+   "q25": [
+    null,
+    [
+     "sqrecd",
+     "sqrecii",
+     "nnrecgt0"
+    ]
+   ],
+   "q26": [
+    5,
+    [
+     "txcmp",
+     "txcmpb",
+     "cmptop"
+    ]
+   ],
+   "q27": [
+    null,
+    [
+     "met2ndci",
+     "met2ndc",
+     "pnrmopn"
+    ]
+   ],
+   "q28": [
+    5,
+    [
+     "pgrpsubgsymgbi",
+     "pgrpsubgsymg",
+     "gimco"
+    ]
+   ],
+   "q29": [
+    6,
+    [
+     "oddvds2",
+     "gexdvds3",
+     "fincygsubgodd"
+    ]
+   ],
+   "q30": [
+    2,
+    [
+     "nn0sqeq1",
+     "4sq",
+     "resum2sqcl"
+    ]
+   ]
+  },
+  "hybrid (client RRF)": {
+   "q01": [
+    null,
+    [
+     "2pwne",
+     "pwne",
+     "pwdjundom"
+    ]
+   ],
+   "q02": [
+    1,
+    [
+     "zorn",
+     "zorng",
+     "zorn2"
+    ]
+   ],
+   "q03": [
+    2,
+    [
+     "cjnpoly",
+     "fta",
+     "sinnpoly"
+    ]
+   ],
+   "q04": [
+    1,
+    [
+     "infpn2",
+     "infpn",
+     "prminf"
+    ]
+   ],
+   "q05": [
+    3,
+    [
+     "sqrtnzqaa",
+     "sqrtqaa",
+     "sqrt2irr0"
+    ]
+   ],
+   "q06": [
+    null,
+    [
+     "fltgcdbgcdc",
+     "gcdmultipled",
+     "gcdle1d"
+    ]
+   ],
+   "q07": [
+    null,
+    [
+     "proththd",
+     "numclwwlk5",
+     "modprm1div"
+    ]
+   ],
+   "q08": [
+    null,
+    [
+     "powm2modprm",
+     "proththd",
+     "dvdsprmpweq"
+    ]
+   ],
+   "q09": [
+    1,
+    [
+     "pythagtrip",
+     "sin3t",
+     "cos3t"
+    ]
+   ],
+   "q10": [
+    null,
+    [
+     "kardcard",
+     "kardcard2b",
+     "ackardcard"
+    ]
+   ],
+   "q11": [
+    null,
+    [
+     "ween",
+     "numacn",
+     "dfac8b"
+    ]
+   ],
+   "q12": [
+    1,
+    [
+     "lbsex",
+     "lbsexg",
+     "exsslsb"
+    ]
+   ],
+   "q13": [
+    null,
+    [
+     "cnmpopc",
+     "dveq0",
+     "icccncfext"
+    ]
+   ],
+   "q14": [
+    null,
+    [
+     "iccpartxr",
+     "serfre",
+     "fimaxre4"
+    ]
+   ],
+   "q15": [
+    1,
+    [
+     "cnheibor",
+     "reheibor",
+     "cmpcld"
+    ]
+   ],
+   "q16": [
+    null,
+    [
+     "bccolsum",
+     "bcn2p1",
+     "lcmineqlem11"
+    ]
+   ],
+   "q17": [
+    null,
+    [
+     "m1m1sr",
+     "ixi",
+     "expm1"
+    ]
+   ],
+   "q18": [
+    null,
+    [
+     "zabsle1",
+     "lgslem2",
+     "iserabs"
+    ]
+   ],
+   "q19": [
+    null,
+    [
+     "ctex",
+     "zct",
+     "qct"
+    ]
+   ],
+   "q20": [
+    8,
+    [
+     "muldvds1",
+     "muldvds2",
+     "rprmdvdsprod"
+    ]
+   ],
+   "q21": [
+    1,
+    [
+     "1arith2",
+     "exprmfct",
+     "fltoprmlem1"
+    ]
+   ],
+   "q22": [
+    null,
+    [
+     "ovolfcl",
+     "itgsubsticc",
+     "ioorf"
+    ]
+   ],
+   "q23": [
+    5,
+    [
+     "fourierdlem60",
+     "eldv",
+     "fourierdlem61"
+    ]
+   ],
+   "q24": [
+    null,
+    [
+     "rmxdioph",
+     "logbprmirr",
+     "readvrec"
+    ]
+   ],
+   "q25": [
+    null,
+    [
+     "sqrecd",
+     "sqrecii",
+     "nnrecgt0"
+    ]
+   ],
+   "q26": [
+    5,
+    [
+     "txcmp",
+     "txcmpb",
+     "cmptop"
+    ]
+   ],
+   "q27": [
+    null,
+    [
+     "met2ndci",
+     "met2ndc",
+     "pnrmopn"
+    ]
+   ],
+   "q28": [
+    5,
+    [
+     "pgrpsubgsymg",
+     "pgrpsubgsymgbi",
+     "gimco"
+    ]
+   ],
+   "q29": [
+    6,
+    [
+     "oddvds2",
+     "gexdvds3",
+     "fincygsubgodd"
+    ]
+   ],
+   "q30": [
+    2,
+    [
+     "nn0sqeq1",
+     "4sq",
+     "resum2sqcl"
+    ]
+   ]
+  },
+  "hybrid + graph filter (no mathbox)": {
+   "q01": [
+    9,
+    [
+     "2pwne",
+     "pwne",
+     "pwnss"
+    ]
+   ],
+   "q02": [
+    1,
+    [
+     "zorn",
+     "zorng",
+     "zorn2"
+    ]
+   ],
+   "q03": [
+    1,
+    [
+     "fta",
+     "mdegle0",
+     "deg1le0"
+    ]
+   ],
+   "q04": [
+    1,
+    [
+     "infpn2",
+     "infpn",
+     "prminf"
+    ]
+   ],
+   "q05": [
+    1,
+    [
+     "sqrt2irr0",
+     "qsqcl",
+     "sqrt2re"
+    ]
+   ],
+   "q06": [
+    null,
+    [
+     "gcdmultipled",
+     "gcdle1d",
+     "gcdle2d"
+    ]
+   ],
+   "q07": [
+    null,
+    [
+     "numclwwlk5",
+     "modprm1div",
+     "powm2modprm"
+    ]
+   ],
+   "q08": [
+    null,
+    [
+     "powm2modprm",
+     "dvdsprmpweq",
+     "pcidlem"
+    ]
+   ],
+   "q09": [
+    1,
+    [
+     "pythagtrip",
+     "ig1pdvds",
+     "pjpyth"
+    ]
+   ],
+   "q10": [
+    null,
+    [
+     "uhgreq12g",
+     "homfeqd",
+     "funcpropd"
+    ]
+   ],
+   "q11": [
+    10,
+    [
+     "ween",
+     "numacn",
+     "dfac8b"
+    ]
+   ],
+   "q12": [
+    1,
+    [
+     "lbsex",
+     "lbsexg",
+     "hlvc"
+    ]
+   ],
+   "q13": [
+    null,
+    [
+     "cnmpopc",
+     "dveq0",
+     "ivthicc"
+    ]
+   ],
+   "q14": [
+    null,
+    [
+     "serfre",
+     "infcntss",
+     "infpss"
+    ]
+   ],
+   "q15": [
+    1,
+    [
+     "cnheibor",
+     "cmpcld",
+     "cnllycmp"
+    ]
+   ],
+   "q16": [
+    null,
+    [
+     "bcn2p1",
+     "bcn2m1",
+     "addsasslem1"
+    ]
+   ],
+   "q17": [
+    null,
+    [
+     "m1m1sr",
+     "ixi",
+     "expm1"
+    ]
+   ],
+   "q18": [
+    null,
+    [
+     "zabsle1",
+     "lgslem2",
+     "iserabs"
+    ]
+   ],
+   "q19": [
+    null,
+    [
+     "ctex",
+     "rnct",
+     "mptct"
+    ]
+   ],
+   "q20": [
+    4,
+    [
+     "muldvds1",
+     "muldvds2",
+     "ordvdsmul"
+    ]
+   ],
+   "q21": [
+    1,
+    [
+     "1arith2",
+     "exprmfct",
+     "fltoprmlem1"
+    ]
+   ],
+   "q22": [
+    8,
+    [
+     "ovolfcl",
+     "ioorf",
+     "ioorval"
+    ]
+   ],
+   "q23": [
+    3,
+    [
+     "eldv",
+     "dvbss",
+     "mvth"
+    ]
+   ],
+   "q24": [
+    null,
+    [
+     "pcmpt2",
+     "pcelnn",
+     "logbprmirr"
+    ]
+   ],
+   "q25": [
+    null,
+    [
+     "sqrecd",
+     "sqrecii",
+     "nnrecgt0"
+    ]
+   ],
+   "q26": [
+    5,
+    [
+     "txcmp",
+     "txcmpb",
+     "cmptop"
+    ]
+   ],
+   "q27": [
+    null,
+    [
+     "met2ndci",
+     "met2ndc",
+     "pnrmopn"
+    ]
+   ],
+   "q28": [
+    4,
+    [
+     "pgrpsubgsymgbi",
+     "pgrpsubgsymg",
+     "gimco"
+    ]
+   ],
+   "q29": [
+    6,
+    [
+     "oddvds2",
+     "gexdvds3",
+     "fincygsubgodd"
+    ]
+   ],
+   "q30": [
+    2,
+    [
+     "nn0sqeq1",
+     "4sq",
+     "2sqlem10"
+    ]
+   ]
+  }
+ },
+ "questions": 30,
+ "constraintQuestions": 10
+}

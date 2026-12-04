@@ -1,0 +1,10 @@
+{"id": "n01", "question": "Cantor's theorem", "expected": ["canth"]}
+{"id": "n02", "question": "Zorn's lemma", "expected": ["zorn", "zorn2", "zorng", "zorn2g"]}
+{"id": "n03", "question": "fundamental theorem of algebra", "expected": ["fta"]}
+{"id": "n04", "question": "Wilson's theorem", "expected": ["wilth"]}
+{"id": "n05", "question": "Fermat's little theorem", "expected": ["fermltl"]}
+{"id": "n06", "question": "Bezout's identity", "expected": ["bezout"]}
+{"id": "n07", "question": "Schroeder-Bernstein theorem", "expected": ["sbth"]}
+{"id": "n08", "question": "Bolzano-Weierstrass theorem", "expected": ["bwth"]}
+{"id": "n09", "question": "intermediate value theorem", "expected": ["ivth", "ivth2", "ivthle"]}
+{"id": "n10", "question": "binomial theorem", "expected": ["binom"]}
