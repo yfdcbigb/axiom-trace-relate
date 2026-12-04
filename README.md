@@ -1,11 +1,402 @@
-# axiom-trace-relate
-Trace which axioms every Metamath theorem really depends on, with a Relate graph, hybrid search and MCP for AI assistants.
+# Axiom Trace
 
-(The full README comes in a later phase; see `docs/phaseA-notes.md` and `docs/phaseB-notes.md`.)
+**Which axioms does this theorem really need?** Axiom Trace turns the 48,591
+machine-checked theorems of Metamath's `set.mm` into a [Relate](https://relatedb.ai)
+graph of who-uses-whom, so you can ask which axioms a theorem rests on, *why*
+(the shortest proof chain to that axiom), and which similar theorems avoid it —
+from a CLI, from plain `relate` Cypher, or from an AI assistant over MCP.
 
-## MCP (no API key needed for the scripted demo)
+- **In the repo:** the finished Relate directory store `data/axiomtrace/` (65.3 MB,
+  with full-text and INT8 vector indexes). No `set.mm` download, no build, no API key
+  needed to use it.
+- **Checked against Metamath's own program:** the axiom set of every one of the
+  48,591 theorems equals `metamath-exe show trace_back /axioms /essential`
+  (`validation/report.md`).
+- **Honest limits:** search recall is modest (best: vector, 60% recall@10 on 30
+  questions) and full-text search missed its own Go/No-Go threshold (5/10 < 7/10).
+  See [Results](#7-search-evaluation) and [Disclosures](#10-disclosures).
 
-- Native, read-only: `relate serve --database data/axiomtrace --mcp stdio --read-only`
-- Wrapper with verifiable answers: `axiomtrace-mcp --store data/axiomtrace` (after `pip install .`)
-- Scripted client: `python scripts/mcp_demo.py --all` → transcript in `docs/mcp-session.md`
-- Host configuration (Claude Code, Claude Desktop, Cursor): `docs/mcp-hosts.md`
+Contents: [1 Pitch](#1-axiom-trace-in-one-paragraph) · [2 Use case](#2-use-case) ·
+[3 How it uses Relate](#3-how-it-uses-relate) · [4 Setup and run](#4-setup-and-run) ·
+[5 Where the data lives](#5-where-the-data-lives) · [6 Validation](#6-validation) ·
+[7 Search evaluation](#7-search-evaluation) · [8 MCP](#8-mcp-usage) ·
+[9 Rebuild](#9-rebuild-from-scratch) · [10 Disclosures](#10-disclosures) ·
+[11 License](#11-license-and-attribution)
+
+## 1. Axiom Trace in one paragraph
+
+Every proof in `set.mm` is machine-checked, but the question a reader actually has —
+*does Zorn's lemma need the axiom of choice, and where exactly does it come in?* — is
+answered only implicitly, by the transitive closure of 9.95 million proof steps.
+Axiom Trace parses `set.mm` (pinned commit `e8e63547`), stores every theorem, axiom
+and definition as a node and every "proof of A uses B" as a `USES` edge in one Relate
+store, writes the axiom set of every theorem back onto its node, and lets you walk the
+graph: `axiomtrace why zorn ax-ac2` prints the 4-hop chain
+`zorn → numth3 → cardeqv → axac3 → ax-ac2` with a Metamath Proof Explorer link per
+hop. Similarity search finds theorems that *look* alike; only the graph can say which
+of them avoid an axiom.
+
+## 2. Use case
+
+**The problem.** Theorems that read almost the same can rest on different axioms:
+`zorn` uses the axiom of choice (`ax-ac2`), while `zorng` ("This version of zorn
+avoids the Axiom of Choice by assuming that [the set] is well-orderable") does not.
+In set.mm the answer is buried in the proof DAG; the Metamath site lists a theorem's
+axioms but not which lemma brings each one in, and there is no query interface.
+
+**Which relationships matter.** `(:Theorem)-[:USES]->(:Assertion)` — a label used in
+a proof — and its transitive closure down to `(:Axiom)` nodes. Sections
+(`IN_SECTION`, `CHILD_OF`) give context; the closure (`axioms`, `usesChoice`,
+`depth`) is written back as node properties so it can be filtered inside `SEARCH`.
+
+**Who needs this.**
+- *Metamath contributors and readers*: "does this use choice / `ax-groth`, and via
+  which lemma?" — e.g. 1,423 theorems use a choice axiom, 22 use `ax-groth`
+  (`validation/report.md`).
+- *Teachers and students of set theory*: compare footprints (`axiomtrace compare canth fta`)
+  and find choice-free variants (`axiomtrace alt zorn`).
+- *AI assistants working with formal libraries*: they need real lemma names and
+  checkable claims. Evidence that this matters, from other proof assistants (we did
+  not measure it ourselves):
+  - LLMs inventing library lemma names is reported by users as a common cause of failed
+    proofs ([Lean Zulip "hallucination" thread](https://leanprover-community.github.io/archive/stream/219941-Machine-Learning-for-Theorem-Proving/topic/hallucination.html); forum anecdote, not a study).
+  - In the LeanDojo paper, the retrieval-augmented prover ReProver proved 51.2% vs 47.6%
+    without retrieval (and 29.0% for GPT-4 zero-shot) on their benchmark
+    ([arXiv 2306.15626](https://arxiv.org/pdf/2306.15626)).
+  - Lean has an MCP server with a search tool ([lean-lsp-mcp](https://github.com/project-numina/lean-lsp-mcp));
+    we did not find a Metamath MCP server (not finding one does not prove none exists).
+
+  Axiom Trace answers in a verifiable format: labels, one URL per proof hop, and
+  whether the answer matches metamath-exe.
+
+## 3. How it uses Relate
+
+**Mode: directory store** (`data/axiomtrace/`, Parquet). Why: it is committed to git
+as-is (every file < 50 MB), and several read-only processes can open it at the same
+time — tested: `relate serve --mcp --read-only`, the Python MCP wrapper, two Python
+readers and a `relate --read-only` CLI query all at once (`scripts/concurrency_check.py`,
+Go/No-Go 5(d) in `validation/report.md`).
+
+**Graph model.** `(:Assertion:Theorem|Axiom|Definition {label, text, axioms,
+axiomCount, usesChoice, choiceAxioms, depth, mathbox, embedding, url ...})`,
+`(:Section)`, `(:Build)` (provenance), `(:Check)` (oracle results);
+`USES` 922,775, `IN_SECTION` 50,197, `CHILD_OF` 1,944, `CHECKS` 200.
+
+**What is computed where (honest note).** The axiom sets are computed **client-side**
+by a bitset dynamic program over the proof DAG in file order (7.7 s,
+`axiomtrace/closure.py`) and written back as properties. They are then cross-checked
+**in the graph** (Cypher `SHORTEST` over `USES` agrees with the stored sets on 100/100
+pairs, and on all 126 axioms for `zorn`, below) and **against the official metamath
+program** for all 48,591 theorems. Relate does the storage, traversal, search and
+serving.
+
+| Relate feature | Command | Output (measured) |
+|---|---|---|
+| Directory store, read-only open | `relate info --database data/axiomtrace` | native directory, parquet, 65,298,298 bytes, 52,364 nodes, 975,116 relationships, 5 indexes |
+| `USES` graph + `COUNT {}` | `relate --read-only --database data/axiomtrace "RETURN COUNT { (:Theorem) } AS theorems, ..."` | 48,591 theorems, 922,775 USES edges |
+| `SHORTEST` path | `axiomtrace why zorn ax-ac2` | `zorn → numth3 → cardeqv → axac3 → ax-ac2`, 4 hops, each hop re-checked as a `USES` edge |
+| Full-text `SEARCH` (BM25, english analyzer) | `axiomtrace search "..." --mode fulltext` | recall@10 40% on 30 questions; ~1.1 s/query |
+| Vector `SEARCH`, INT8, cosine, with in-index `WHERE t.usesChoice = false` | `axiomtrace search "every vector space has a basis"` | `lbsex` (choice: yes) first; recall@10 60%; 0.036 s/query |
+| `COMBINE ... USING WRRF` (preview `hybrid-search`) + client RRF fallback | `axiomtrace search "..." --mode hybrid [--hybrid client]` | recall@10 47% (both); identical rankings |
+| Graph filter inside search (FR-36) | `axiomtrace constraint-demo` | search only 29/100 results use choice → with filter 0/100 |
+| Read-only MCP server | `relate serve --database data/axiomtrace --mcp stdio --read-only` | tools `get_schema`, `read_cypher`; writes refused (`docs/mcp-session.md`) |
+
+## 4. Setup and run
+
+Prerequisites: Python 3.11 (`pyproject.toml` allows 3.10+, but only 3.11.9 on
+Windows 10 was tested), git.
+The relate CLI 1.5.0 is only needed for the plain-Cypher commands and the native MCP
+server (`irm https://relatedb.ai/install.ps1 | iex` on Windows; see relatedb.ai).
+
+```sh
+git clone https://github.com/yfdcbigb/axiom-trace-relate.git
+cd axiom-trace-relate
+python -m venv .venv
+.venv\Scripts\Activate.ps1          # PowerShell; Git Bash: source .venv/Scripts/activate; Linux/macOS: source .venv/bin/activate
+pip install .                                       # or: pip install -r requirements.txt, then use `python -m axiomtrace`
+axiomtrace stats
+axiomtrace why zorn ax-ac2
+axiomtrace search "every vector space has a basis" --k 5
+```
+
+The first natural-language search downloads the embedding model once (~65 MB, into
+`.cache/fastembed/`); everything else, including later searches, runs offline.
+
+Measured on a fresh clone in `%TEMP%` (Windows 10, pip cache warm; each line is a
+separate process, so it includes the store open of ~3.6 s):
+
+| Step | Wall time |
+|---|---|
+| `git clone` (store included) | 6.1 s |
+| `python -m venv .venv` | 12.0 s |
+| `pip install .` (pinned deps from the pip cache; a cold install took 11 s + 75 s, `docs/phaseB-notes.md`) | 69.4 s |
+| `axiomtrace stats` | 6.1 s |
+| `axiomtrace why zorn ax-ac2` | 4.6 s (query 0.17 s) |
+| `axiomtrace search ...` first time (model download, 3 s of it) | 12.5 s |
+| `axiomtrace search ...` again (offline) | 6.2 s |
+| `axiomtrace constraint-demo` | 7.0 s |
+| `python -m unittest discover -s tests -t .` | 51 tests OK, 1.0 s |
+
+Real output (trimmed):
+
+```text
+$ axiomtrace stats
+│ Theorem    │ 48,591                                   │
+│ Axiom      │ 126                                      │
+│ Definition │ 1,480                                    │
+│ OtherAxiom │ 0                                        │
+│ Section    │ 1,966                                    │
+│ Check      │ 200                                      │
+│ USES       │ 922,775                                  │
+│ IN_SECTION │ 50,197                                   │
+│ CHILD_OF   │ 1,944                                    │
+│ setmmSha   │ e8e63547b2f5c3f88ca1c484a13ea3e21efc1c33 │
+
+$ axiomtrace why zorn ax-ac2
+zorn -> ax-ac2: 4 hops (0.17 s; every hop re-checked as a USES
+edge: True)
+│ 0   │ zorn    │ https://us.metamath.org/mpeuni/zorn.html    │
+│ 1   │ numth3  │ https://us.metamath.org/mpeuni/numth3.html  │
+│ 2   │ cardeqv │ https://us.metamath.org/mpeuni/cardeqv.html │
+│ 3   │ axac3   │ https://us.metamath.org/mpeuni/axac3.html   │
+│ 4   │ ax-ac2  │ https://us.metamath.org/mpeuni/ax-ac2.html  │
+
+$ axiomtrace search "every vector space has a basis" --k 5
+vector search "every vector space has a basis" (8.07 s incl. query embedding)   [first run]
+│ # │ label   │ score  │ choice │ description
+│ 1 │ lbsex   │ 0.9399 │ yes    │ Every vector space has a basis. This theorem is an AC equivalent.
+│ 2 │ lbsexg  │ 0.9368 │ no     │ Every vector space has a basis. This theorem is an AC equivalent; this is the forward impl...
+│ 3 │ lbsss   │ 0.9217 │ no     │ A basis is a set of vectors.
+│ 4 │ exsslsb │ 0.9189 │ no     │ Any finite generating set of a vector space contains a basis.
+│ 5 │ islbs2  │ 0.9062 │ no     │ An equivalent formulation of the basis predicate in a vector space: ...
+```
+
+More commands: `axiomtrace axioms 2p2e4` (15 axioms), `compare canth fta`,
+`alt zorn` (choice-free look-alikes: `zorng`, `zorn2g`), `constraint-demo`;
+every query command takes `--json` (labels, URLs, chain, oracle status).
+
+### Three commands without Python (FR-43)
+
+Only the relate CLI and the cloned store. (In a terminal the output is a table; when
+piped, relate prints JSON lines — add `--mode table` to force the table.)
+
+```sh
+# 1. node and edge counts
+relate --read-only --database data/axiomtrace "RETURN COUNT { (:Theorem) } AS theorems, COUNT { (:Axiom) } AS axioms, COUNT { (:Definition) } AS definitions, COUNT { ()-[:USES]->() } AS uses_edges"
+# 2. the axioms of a theorem (2 + 2 = 4)
+relate --read-only --database data/axiomtrace "MATCH (t:Theorem {label: '2p2e4'}) RETURN t.axiomCount AS n, t.usesChoice AS choice, t.axioms AS axioms"
+# 3. the shortest proof chain from Zorn's lemma to the axiom of choice
+relate --read-only --database data/axiomtrace "MATCH p = SHORTEST 1 (t:Theorem {label: 'zorn'})-[:USES]->+(a:Axiom {label: 'ax-ac2'}) RETURN [n IN nodes(p) | n.label] AS chain, length(p) AS hops"
+```
+
+Real output from the fresh clone (~4 s each, including process start and store open):
+
+```text
+| theorems | axioms | definitions | uses_edges |
+| 48591    | 126    | 1480        | 922775     |
+
+| n  | choice | axioms                                                                                                 |
+| 15 | false  | ["ax-mp", "ax-1", "ax-2", "ax-3", "ax-gen", "ax-4", "ax-5", "ax-6", "ax-7", "ax-8", "ax-9", "ax-ext",  |
+|    |        | "ax-1cn", "ax-addcl", "ax-addass"]                                                                     |
+
+| chain                                            | hops |
+| ["zorn", "numth3", "cardeqv", "axac3", "ax-ac2"] | 4    |
+```
+
+## 5. Where the data lives
+
+- `data/axiomtrace/` — the Relate directory store, committed with its marker files
+  (`.relate.lock`, `.relate.writer`) and checkpointed WAL segment; 65,298,298 bytes in
+  4 Parquet files, largest 35,502,512 bytes. `relate info --database data/axiomtrace`:
+  layout native directory, codec parquet, format version 5, 52,364 nodes,
+  975,116 relationships, indexes `assertion_label`, `section_sid`, `theorem_choice`,
+  `theorem_text` (full-text), `theorem_vec` (vector), 2 uniqueness constraints.
+- Read-only open: 3.56 s (`validation/report.md`).
+- Source: `set.mm` commit `e8e63547b2f5c3f88ca1c484a13ea3e21efc1c33`, SHA-256
+  `dc5ae229…ddf6ed4b0`, 52,294,133 bytes — recorded in `data/meta.json` and in the
+  store's `(:Build)` node. `set.mm` itself is **not** in the repo (`.cache/`, ignored).
+- `data/meta.json`: every measured number (parse, closure, load, oracle, search eval).
+- `validation/`: oracle output (`oracle/metamath_trace_back_raw.txt.gz`), samples, report.
+- `eval/`: question sets and results.
+
+## 6. Validation
+
+All numbers from `validation/report.md` / `data/meta.json`.
+
+| Check | Result |
+|---|---|
+| Parser vs metamath-exe statement counts (Go/No-Go 1) | `$a` 3,094 / 3,094, `$p` 48,595 / 48,595: **diff 0**; 0 decode errors, 0 unresolved references |
+| Store counts vs parser (Go/No-Go 2) | all equal (48,591 Theorem, 126 Axiom, 1,480 Definition, 922,775 USES, ...) |
+| Oracle, random 200 (seed 20261207) | ax-* **200/200**, df-* **200/200** |
+| Oracle, stratified 500 (200 random + 100 choice + 100 mathbox + 100 deepest) | ax-* **500/500**, df-* **500/500** |
+| Oracle, every theorem | ax-* **48,591/48,591**, df-* **48,591/48,591** |
+| FR-21 in-graph cross-check (50 reachable + 50 unreachable pairs, Cypher `SHORTEST 1`) | **100/100** agree; mean 0.002 s, max 0.153 s |
+| `why` chains for 20 theorems using `ax-ac2` (Go/No-Go 4) | 20/20 found, all < 5 s (max 0.14 s); longest chain 10 hops; every hop a parser `USES` edge |
+| `2p2e4` smoke test | 15 axioms, equal to oracle |
+
+Oracle: metamath-exe commit `580b4bd5ae6f2a0d746398b0033cddccba1b418b`
+("Metamath - Version 0.200.pre 17-Aug-2026"), `show trace_back <label> /axioms /essential`,
+same set.mm commit (`scripts/oracle_metamath.sh`). Re-run the comparison yourself
+(needs `build/` from a rebuild): `axiomtrace verify --stratified --no-checks --skip-graph`
+→ 500/500 (3.8 s, run 2026-12-05).
+
+**In-graph reachability check (G2).** The stored axiom set of a theorem can be checked
+against the graph itself: for every one of the 126 axioms, is it reachable over `USES`
+exactly when it is in `t.axioms`?
+
+```sh
+relate --read-only --database data/axiomtrace "MATCH (t:Theorem {label: 'zorn'}), (a:Axiom) OPTIONAL MATCH p = SHORTEST 1 (t)-[:USES]->+(a) WITH t, a, p IS NOT NULL AS reachable RETURN count(a) AS axioms_checked, sum(CASE WHEN reachable = (a.label IN t.axioms) THEN 1 ELSE 0 END) AS agree, sum(CASE WHEN reachable THEN 1 ELSE 0 END) AS reachable_in_graph, t.axiomCount AS stored"
+```
+
+```text
+| axioms_checked | agree | reachable_in_graph | stored |
+| 126            | 126   | 22                 | 22     |
+```
+
+(3.9 s on the fresh clone.) The same check on 100 random (theorem, axiom) pairs runs in
+`axiomtrace verify` (FR-21 row above).
+
+## 7. Search evaluation
+
+From `eval/results.md` (`python eval/run_eval.py`). 30 questions written by the AI
+author (not yet reviewed by the user), 1–4 acceptable labels each; recall@k = share of
+questions with an acceptable label in the top k. **Small and author-written: the
+numbers show a trend only.**
+
+| Mode | recall@1 | recall@5 | recall@10 | mean s/query |
+|---|---|---|---|---|
+| full-text (BM25) | 17% | 27% | 40% | 1.087 |
+| **vector (INT8, default)** | 20% | 43% | **60%** | 0.036 |
+| hybrid, native `COMBINE` | 20% | 40% | 47% | 1.111 |
+| hybrid, client RRF | 20% | 40% | 47% | 1.072 |
+| hybrid + graph filter (no mathbox) | 27% | 43% | 57% | 1.087 |
+
+- **Go/No-Go 5(a) failed:** full-text search found an acceptable label in the top 10
+  for **5 of the first 10 questions — below the 7/10 threshold.** Questions that
+  paraphrase a statement rarely share words with the cleaned descriptions (math
+  symbols removed). This is why **vector search is the default** in the CLI and the
+  MCP wrapper. Search was not tuned further.
+- Full-text and hybrid take ~1.1 s per query regardless of the query (Relate 1.5
+  full-text cost on this index); the 1 s target is met by vector search only.
+- The "no mathbox" row is favourable by construction (all expected labels are in the
+  main body).
+
+### "Without choice": what the graph adds (FR-36)
+
+10 questions that ask for a result *without* the axiom of choice
+(`eval/constraint_questions.jsonl`). Count the top-10 results that nevertheless use a
+choice axiom (`ax-ac`, `ax-ac2`, `ax-cc`, `ax-dc`):
+
+| Mode | search only | search + graph filter `usesChoice = false` | expected choice-free theorem found (of 6): only / filtered |
+|---|---|---|---|
+| full-text | 33/100 | **0/100** | 2 / 2 |
+| vector | 29/100 | **0/100** | 5 / 5 |
+| hybrid | 32/100 | **0/100** | 4 / 5 |
+
+Live, from the store: `axiomtrace constraint-demo` (vector mode, ~2.6 s for the 10
+questions after model load; `--question c01` shows one question side by side; `--json`):
+
+```text
+search only: 29/100 use a choice axiom · search + graph filter: 0/100   (vector, live from data/axiomtrace, 2.61 s)
+```
+
+What it shows: saying "without choice" in the query does not keep choice-dependent
+theorems out — every one of the 10 questions had at least one in its top 10, in every
+mode — while a one-line graph filter on the written-back closure removes all of them.
+Limits: the 10 questions were written by the AI author around topics where well-known
+choice-dependent theorems exist (Zorn, Tychonoff, Baire, ultrafilters, bases), so
+violations in the unfiltered list are expected by design rather than a measured base
+rate; 4 of the 10 have no known choice-free answer in set.mm; the "0/100" is guaranteed
+by construction once the closure is correct — the closure's correctness is what the
+oracle comparison (48,591/48,591) establishes.
+
+## 8. MCP usage
+
+Two read-only MCP servers over the same store (they can run at the same time).
+
+| Server | Command | Tools |
+|---|---|---|
+| Native | `relate serve --database data/axiomtrace --mcp stdio --read-only` | `get_schema`, `read_cypher` (writes and DDL refused) |
+| Wrapper | `axiomtrace-mcp --store data/axiomtrace` (after `pip install .`) | `search_theorems`, `axiom_footprint`, `why_axiom`, `compare_footprints`, `alternatives_without`, `validation_status` — verifiable-answer JSON, k ≤ 50, 10 s timeout, theorem text marked as untrusted data |
+
+**Verified path (no API key, no LLM):** `python scripts/mcp_demo.py --all` runs the
+official Python `mcp` client against both servers over stdio and answers the example
+questions (2p2e4: 15 axioms; zorn chain; 1,423 theorems use choice; writes refused);
+the transcript is in [`docs/mcp-session.md`](docs/mcp-session.md).
+
+**Host setup — UNVERIFIED, not tested in a real host.** These follow the host
+conventions for stdio servers; replace `<ABS_PATH>` with your clone's absolute path
+(details in [`docs/mcp-hosts.md`](docs/mcp-hosts.md)).
+
+- Claude Code (UNVERIFIED — not tested in a real host):
+  ```sh
+  claude mcp add axiomtrace -- relate serve --database <ABS_PATH>/data/axiomtrace --mcp stdio --read-only
+  claude mcp add axiomtrace-plus -- axiomtrace-mcp --store <ABS_PATH>/data/axiomtrace
+  ```
+- Claude Desktop (UNVERIFIED — not tested in a real host) and Cursor (UNVERIFIED — not
+  tested in a real host), `mcpServers` JSON:
+  ```json
+  {"mcpServers": {
+    "axiomtrace": {"command": "relate",
+      "args": ["serve", "--database", "<ABS_PATH>/data/axiomtrace", "--mcp", "stdio", "--read-only"]},
+    "axiomtrace-plus": {"command": "axiomtrace-mcp",
+      "args": ["--store", "<ABS_PATH>/data/axiomtrace"], "env": {"AXIOMTRACE_HOME": "<ABS_PATH>"}}}}
+  ```
+
+Example questions: "Does the theorem that every vector space has a basis use the axiom
+of choice? Show the proof path." · "Which axioms does 2+2=4 (`2p2e4`) rest on?" ·
+"Find a Zorn-type lemma that does not need choice." · "Compare the axiom footprints of
+`canth` and `fta`." · "How many theorems depend on `ax-groth`, and in which sections?"
+
+## 9. Rebuild from scratch
+
+```sh
+powershell -ExecutionPolicy Bypass -File scripts/build_all.ps1   # Windows
+bash scripts/build_all.sh                                        # Git Bash (tested); Linux untested
+```
+
+Steps: fetch (pinned set.mm, size and SHA-256 checked) → parse → closure → embed →
+load (store + indexes, count check, compaction with `relate clone`) → verify. Needs the
+relate CLI for compaction. Measured: `build_all.sh` 213 s with the embedding cache
+present (fetch 1, parse 15, closure 10, embed 4, load 155, verify 28); a cold
+embedding run takes 163 s more (48,589 descriptions, `docs/phaseB-notes.md`).
+Tests: `python -m unittest discover -s tests -t .` (51 tests).
+The oracle file is regenerated on Linux/macOS with `scripts/oracle_metamath.sh`
+(needs a C compiler); Windows users use the committed `.gz`.
+
+## 10. Disclosures
+
+- **AI use:** code, documentation, the evaluation questions and this README were
+  written with an AI coding assistant (Claude Code) under the author's direction. The
+  30 + 10 evaluation questions are AI-written; user review is pending.
+- **Oracle provenance:** metamath-exe was built from source on Linux (commit
+  `580b4bd5…`, "Metamath - Version 0.200.pre 17-Aug-2026"), not a Windows binary; its
+  raw output is committed as `validation/oracle/metamath_trace_back_raw.txt.gz`.
+- **Preview feature:** hybrid search uses Relate 1.5's preview `hybrid-search`
+  (`COMBINE ... USING WRRF`), enabled in code via `relate.connect(..., preview=...)`;
+  a client-side RRF fallback gives the same rankings.
+- **Model:** `BAAI/bge-small-en-v1.5` through fastembed 0.9.1 (ONNX
+  `Qdrant/bge-small-en-v1.5-onnx-Q`, revision `aa8f8b060edb00e03bfdd08813a2949946c8ba55`),
+  384-d, stored as INT8; first use downloads ~65 MB.
+- **Known gaps:** `SHORTEST k` with k > 1 returned a single path in Relate 1.5.0, so
+  `why --k` shows one chain; full-text/hybrid ~1.1 s per query vs a 1 s target;
+  Go/No-Go 5(a) below threshold (above); MCP host configurations untested.
+- **Telemetry:** the relate CLI prints a notice that it collects anonymous usage
+  metrics. This project does not change that setting; you can check or change it with
+  `relate telemetry status` / `relate telemetry off`.
+- **Sizes:** store 65.3 MB in git; fresh venv with dependencies ~294 MB
+  (`docs/phaseB-notes.md`); model cache ~65 MB.
+- **No Neo4j dependency**, so `relate pull/push` are not used. Not affiliated with or
+  endorsed by Neo4j, Relate or the Metamath project.
+
+## 11. License and attribution
+
+- Code: Apache-2.0 (`LICENSE`).
+- Data: derived from [set.mm](https://github.com/metamath/set.mm), whose header states:
+  "This work is waived of all rights, including copyright, according to the CC0 Public
+  Domain Dedication" (CC0 1.0). Thanks to the Metamath contributors.
+- Oracle: [metamath-exe](https://github.com/metamath/metamath-exe).
+- Libraries: relate-db 1.5.0 (Apache-2.0), fastembed 0.9.1 (Apache-2.0), mcp 2.3.0
+  (MIT), rich 15.0.0 (MIT), numpy 2.4.6 (BSD-3-Clause and others), onnxruntime (MIT) —
+  as declared in their package metadata. Embedding model `BAAI/bge-small-en-v1.5`:
+  see its model card for the license (MIT at the time of writing; not re-checked here).
