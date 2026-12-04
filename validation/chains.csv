@@ -1,0 +1,21 @@
+theorem,axiom,seconds,hops,depth,hopsVerified,chain,cliSeconds,cliExit
+canth3,ax-ac2,0.14,5,129,True,canth3 cardsdom numth3 cardeqv axac3 ax-ac2,2.009,0
+alephreg,ax-ac2,0.001,5,146,True,alephreg iundom numth3 cardeqv axac3 ax-ac2,2.004,0
+brdom3,ax-ac2,0.001,6,132,True,brdom3 fodom fodomg numth3 cardeqv axac3 ax-ac2,1.998,0
+bj-pwcfsdom,ax-ac2,0.001,7,148,True,bj-pwcfsdom pwcfsdom alephreg iundom numth3 cardeqv axac3 ax-ac2,2.0,0
+zart0,ax-ac2,0.001,8,183,True,zart0 zartopn zarcls1 ssmxidl zornn0 numth3 cardeqv axac3 ax-ac2,1.964,0
+fnpreimac,ax-ac2,0.001,5,129,True,fnpreimac ac5b numth3 cardeqv axac3 ax-ac2,1.969,0
+fldextrspundgle,ax-ac2,0.001,4,213,True,fldextrspundgle fldextrspunlem1 lbsex axac3 ax-ac2,2.006,0
+finextalg,ax-ac2,0.001,8,218,True,finextalg extdgfialg extdgfialglem1 islinds4 lbsext numth3 cardeqv axac3 ax-ac2,1.97,0
+acsmap2d,ax-ac2,0.001,6,187,True,acsmap2d acsmapd ac6 numth3 cardeqv axac3 ax-ac2,1.987,0
+ac6,ax-ac2,0.001,4,128,True,ac6 numth3 cardeqv axac3 ax-ac2,2.008,0
+acsinfdimd,ax-ac2,0.001,7,190,True,acsinfdimd acsdomd unirnfdomd infxpidm numth3 cardeqv axac3 ax-ac2,2.071,0
+unidifsnne,ax-ac2,0.001,5,140,True,unidifsnne cardidd cardidg cardeqv axac3 ax-ac2,2.037,0
+tskxp,ax-ac2,0.001,6,151,True,tskxp tskwun tskuni cardidg cardeqv axac3 ax-ac2,2.066,0
+fldextrspunlem2,ax-ac2,0.001,5,212,True,fldextrspunlem2 fldextrspunfld fldextrspunlem1 lbsex axac3 ax-ac2,2.014,0
+zarcmplem,ax-ac2,0.001,6,202,True,zarcmplem elrspunidl ac6 numth3 cardeqv axac3 ax-ac2,1.99,0
+brdom4,ax-ac2,0.001,6,133,True,brdom4 fodom fodomg numth3 cardeqv axac3 ax-ac2,2.24,0
+satef,ax-ac2,0.001,8,140,True,satef satfvel satfun entric domtri numth3 cardeqv axac3 ax-ac2,1.949,0
+zarcls1,ax-ac2,0.001,6,173,True,zarcls1 ssmxidl zornn0 numth3 cardeqv axac3 ax-ac2,1.933,0
+dimval,ax-ac2,0.001,10,193,True,dimval lvecdim acsexdimd acsinfdimd acsdomd unirnfdomd infxpidm numth3 cardeqv axac3 ax-ac2,2.068,0
+abrexdom2,ax-ac2,0.001,6,133,True,abrexdom2 abrexdom fnrndomg numth3 cardeqv axac3 ax-ac2,1.91,0

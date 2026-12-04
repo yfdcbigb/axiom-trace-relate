@@ -1,0 +1,140 @@
+{
+  "format_version": 5,
+  "next_node_id": 52364,
+  "next_rel_id": 975116,
+  "checkpoint_lsn": 215,
+  "commit_ts": 216,
+  "node_parts": [
+    {
+      "path": "nodes/0-262144-331ae8a2a60f1d879f655f01f009a086.parquet",
+      "id_lo": 0,
+      "id_hi": 262144,
+      "rows": 52364,
+      "bytes": 4481511
+    }
+  ],
+  "rel_parts": [
+    {
+      "path": "relationships/0-786432-b7662a1a3bf26693ba331e269cfb3dfd.parquet",
+      "id_lo": 0,
+      "id_hi": 786432,
+      "rows": 786432,
+      "bytes": 7500810
+    },
+    {
+      "path": "relationships/786432-1048576-4452f978a2518a332041c6ae928aaa8a.parquet",
+      "id_lo": 786432,
+      "id_hi": 1048576,
+      "rows": 188684,
+      "bytes": 1755382
+    }
+  ],
+  "bytes_per_node": 85.58381712626996,
+  "bytes_per_rel": 9.492400904097563,
+  "codec": "parquet",
+  "indexes": [
+    {
+      "name": "assertion_label",
+      "label": "Assertion",
+      "property": "label#RANGE#assertion_label"
+    },
+    {
+      "name": "section_sid",
+      "label": "Section",
+      "property": "sid#RANGE#section_sid"
+    },
+    {
+      "name": "theorem_choice",
+      "label": "Theorem",
+      "property": "usesChoice"
+    }
+  ],
+  "constraints": [
+    {
+      "name": "assertion_label",
+      "relationship": false,
+      "label": "Assertion",
+      "properties": [
+        "label"
+      ],
+      "kind": "unique",
+      "property_type": null
+    },
+    {
+      "name": "section_sid",
+      "relationship": false,
+      "label": "Section",
+      "properties": [
+        "sid"
+      ],
+      "kind": "unique",
+      "property_type": null
+    }
+  ],
+  "theater": {
+    "databases": {
+      "neo4j": [
+        25,
+        false
+      ],
+      "system": [
+        25,
+        false
+      ],
+      "system_ontologies": [
+        25,
+        false
+      ]
+    },
+    "index_details": {
+      "assertion_label": {
+        "kind": "Range",
+        "relationship": false,
+        "labels": [
+          "Assertion"
+        ],
+        "properties": [
+          "label"
+        ],
+        "with_properties": []
+      },
+      "section_sid": {
+        "kind": "Range",
+        "relationship": false,
+        "labels": [
+          "Section"
+        ],
+        "properties": [
+          "sid"
+        ],
+        "with_properties": []
+      },
+      "theorem_choice": {
+        "kind": "Range",
+        "relationship": false,
+        "labels": [
+          "Theorem"
+        ],
+        "properties": [
+          "usesChoice"
+        ],
+        "with_properties": []
+      }
+    },
+    "index_options": {
+      "assertion_label": {},
+      "section_sid": {},
+      "theorem_choice": {}
+    },
+    "graph_types": {},
+    "current_graph_type": {
+      "node_types": [],
+      "edge_types": [],
+      "constraints": [],
+      "drop_constraint_names": []
+    },
+    "derived_constraints": {}
+  },
+  "query_engine": "in-memory",
+  "write_engine": "local"
+}
