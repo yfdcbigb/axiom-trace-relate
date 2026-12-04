@@ -1,1 +1,9 @@
+# Runtime (pinned; all have prebuilt wheels for CPython 3.11 on Windows x64)
 relate-db==1.5.0
+fastembed==0.9.1
+onnxruntime==1.30.0
+tokenizers==0.23.3
+huggingface-hub==1.33.0
+numpy==2.4.6
+mcp==2.3.0
+rich==15.0.0
