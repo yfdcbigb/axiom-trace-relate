@@ -14,6 +14,7 @@ vector's direction up to a rounding error of at most 0.5/127 per coordinate.
 import hashlib
 import json
 import os
+import threading
 import time
 
 import numpy as np
@@ -28,14 +29,20 @@ MODEL_CACHE = CACHE_DIR / "fastembed"
 QUERY_PREFIX = "Represent this sentence for searching relevant passages: "
 
 _model = None
+_model_lock = threading.Lock()
 
 
 def get_model(threads=None):
+    """Load the model once; thread-safe (the MCP server preloads it in a background
+    thread while tool calls may already ask for it)."""
     global _model
     if _model is None:
-        from fastembed import TextEmbedding
-        MODEL_CACHE.mkdir(parents=True, exist_ok=True)
-        _model = TextEmbedding(model_name=MODEL, cache_dir=str(MODEL_CACHE), threads=threads)
+        with _model_lock:
+            if _model is None:
+                from fastembed import TextEmbedding
+                MODEL_CACHE.mkdir(parents=True, exist_ok=True)
+                _model = TextEmbedding(model_name=MODEL, cache_dir=str(MODEL_CACHE),
+                                       threads=threads)
     return _model
 
 

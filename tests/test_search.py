@@ -229,6 +229,95 @@ class TestTinyStore(unittest.TestCase):
         with self.assertRaises(Exception):
             self.conn.execute("CREATE (:Evil)").fetchall()
 
+    def test_store_pool_concurrent_calls(self):
+        """Regression: parallel MCP tool calls once broke the wrapper because the
+        thread-affine Relate connection was used from several worker threads."""
+        import asyncio
+        import threading
+        from axiomtrace import mcp_server as M
+        owners = {}
+
+        def opener():
+            c = relate.connect(str(self.path), read_only=True, preview=S.PREVIEW)
+            owners[id(c)] = threading.get_ident()
+            return c
+
+        def checked(fn):
+            def run(conn, *args):
+                assert owners[id(conn)] == threading.get_ident(), "connection used off its thread"
+                return fn(conn, *args)
+            return run
+
+        calls = [(M.tool_footprint, ("idd",)), (M.tool_why, ("idd", "ax-1", 1)),
+                 (M.tool_compare, ("id", "mbthm")), (M.tool_alternatives, ("id", "ax-mp", 5)),
+                 (M.tool_search, ("Identity", 5, None, "fulltext")), (M.tool_validation, ())]
+
+        async def go():
+            pool = M.StorePool(opener)
+            for _ in range(3):
+                res = await asyncio.gather(*(pool.call(checked(f), *a) for f, a in calls * 3))
+                self.assertEqual(len(res), 18)
+            seq = [await pool.call(checked(f), *a) for f, a in calls]
+            return res + seq
+
+        out = asyncio.run(go())
+        self.assertTrue(all(isinstance(r, dict) and "error" not in r or "setmm_sha" in r
+                            for r in out))
+
+    def test_store_pool_timeout_does_not_poison(self):
+        import asyncio
+        import time
+        from axiomtrace import mcp_server as M
+
+        def opener():
+            return relate.connect(str(self.path), read_only=True, preview=S.PREVIEW)
+
+        def slow(conn):
+            time.sleep(1.0)
+            return "late"
+
+        async def go():
+            pool = M.StorePool(opener, timeout=0.3)
+            with self.assertRaises(M.StoreError) as cm:
+                await pool.call(slow)
+            self.assertIn("timed out", str(cm.exception))
+            # calls right after the timeout (old thread still busy) must succeed
+            fp = await asyncio.gather(*(pool.call(M.tool_footprint, "idd") for _ in range(4)))
+            boom = None
+            try:
+                await pool.call(lambda conn: 1 / 0)
+            except M.StoreError as e:
+                boom = str(e)
+            last = await pool.call(M.tool_validation)
+            return pool.stats, fp, boom, last
+
+        stats, fp, boom, last = asyncio.run(go())
+        self.assertEqual(stats["timeouts"], 1)
+        self.assertEqual(stats["replaced"], 1)
+        self.assertTrue(all(r["answer"] for r in fp))
+        self.assertEqual(boom, "ZeroDivisionError: division by zero")
+        self.assertIn("setmm_sha", last)
+
+    def test_store_pool_open_failure_is_fast_and_clear(self):
+        import asyncio
+        import time
+        from axiomtrace import mcp_server as M
+
+        def opener():
+            raise RuntimeError(r"cannot open C:\Users\someone\store\x.db")
+
+        async def go():
+            pool = M.StorePool(opener, queue_timeout=30)
+            t0 = time.perf_counter()
+            with self.assertRaises(M.StoreError) as cm:
+                await pool.call(M.tool_validation)
+            return str(cm.exception), time.perf_counter() - t0
+
+        msg, secs = asyncio.run(go())
+        self.assertLess(secs, 5)
+        self.assertIn("cannot open the store", msg)
+        self.assertNotIn("someone", msg)
+
 
 if __name__ == "__main__":
     unittest.main()
