@@ -12,17 +12,22 @@ Graph model (spec 7.1/7.2):
   (Assertion)-[:IN_SECTION]->(Section)
   (Section)-[:CHILD_OF]->(Section)
 Syntax statements ($a/$p of type wff/class/setvar) get no nodes.
+
+Search (Phase B, spec 7.3): `text` is the cleaned description (clean.py);
+full-text index `theorem_text` on Theorem [text, label] (english analyzer);
+optional INT8 384-d `embedding` on Theorem + vector index `theorem_vec`
+(cosine, filter properties usesChoice and mathbox).
 """
 import datetime as dt
 import json
 import os
-import re
 import shutil
 import subprocess
 import time
 
 import relate
 
+from .clean import clean_comment
 from .closure import CHOICE_AXIOMS, STRONG_AXIOMS
 
 NODE_CLASSES = ("Theorem", "Axiom", "Definition", "OtherAxiom")
@@ -39,9 +44,13 @@ PART_GROUPS = [   # part title prefix -> axiom group
 ]
 
 
-def light_clean(comment):
-    """Placeholder text: whitespace-collapsed description (full cleaning is FR-30)."""
-    return re.sub(r"\s+", " ", comment).strip()
+FULLTEXT_INDEX = "theorem_text"
+VECTOR_INDEX = "theorem_vec"
+FULLTEXT_DDL = ("CREATE FULLTEXT INDEX theorem_text IF NOT EXISTS FOR (t:Theorem) "
+                "ON EACH [t.text, t.label] OPTIONS {indexConfig: {`fulltext.analyzer`: 'english'}}")
+VECTOR_DDL = ("CREATE VECTOR INDEX theorem_vec IF NOT EXISTS FOR (t:Theorem) ON (t.embedding) "
+              "WITH [t.usesChoice, t.mathbox] OPTIONS {indexConfig: "
+              "{`vector.dimensions`: 384, `vector.similarity_function`: 'cosine'}}")
 
 
 def part_title(sections, sid):
@@ -68,8 +77,9 @@ def node_rows(records, closure, sections):
         if r["cls"] not in rows:
             continue                      # Syntax / SyntaxTheorem: counted, no node
         sid = r["section"]
+        text, nmath = clean_comment(r["comment"])
         props = {
-            "label": r["label"], "text": light_clean(r["comment"]),
+            "label": r["label"], "text": text, "mathStrings": nmath,
             "seq": r["seq"], "sid": sid,
             "section": sections[sid]["title"] if sid is not None else None,
             "mathbox": r["mathbox"], "url": URL.format(r["label"]),
@@ -117,8 +127,9 @@ def dir_size(path):
     return total, largest
 
 
-def build_store(path, records, closure, sections, build_props):
-    """Create a fresh directory store at `path`. Returns timing dict."""
+def build_store(path, records, closure, sections, build_props, vectors=None):
+    """Create a fresh directory store at `path`. Returns timing dict.
+    `vectors`: optional {label: int8 array(384)} written as Theorem.embedding."""
     if path.exists():
         shutil.rmtree(path)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -157,6 +168,20 @@ def build_store(path, records, closure, sections, build_props):
             conn, "UNWIND $rows AS r MATCH (a:Assertion {label: r.s}), (b:Assertion {label: r.t}) "
                   "CREATE (a)-[:USES]->(b)", uses, "USES")
 
+        t1 = time.perf_counter()
+        conn.execute(FULLTEXT_DDL)
+        conn.commit()
+        timings["fulltextIndex"] = round(time.perf_counter() - t1, 1)
+        if vectors:
+            vrows = [{"l": lab, "v": [int(x) for x in vec]} for lab, vec in vectors.items()]
+            timings["embeddings"] = run_batched(
+                conn, "UNWIND $rows AS r MATCH (t:Theorem {label: r.l}) "
+                      "SET t.embedding = vector(r.v, 384, INT8)", vrows, "embedding")
+            t1 = time.perf_counter()
+            conn.execute(VECTOR_DDL)
+            conn.commit()
+            timings["vectorIndex"] = round(time.perf_counter() - t1, 1)
+
         conn.execute("CREATE (b:Build) SET b = $p", {"p": build_props})
         conn.commit()
     finally:
@@ -191,6 +216,10 @@ def store_counts(path):
             got[lab] = conn.execute(f"MATCH (n:{lab}) RETURN count(n) AS n").fetchall()[0]["n"]
         for rel in ("USES", "IN_SECTION", "CHILD_OF"):
             got[rel] = conn.execute(f"MATCH ()-[r:{rel}]->() RETURN count(r) AS n").fetchall()[0]["n"]
+        got["withEmbedding"] = conn.execute(
+            "MATCH (t:Theorem) WHERE t.embedding IS NOT NULL RETURN count(t) AS n").fetchall()[0]["n"]
+        got["indexes"] = sorted(r["name"] for r in conn.execute("SHOW INDEXES").fetchall()
+                                if r["type"] in ("FULLTEXT", "VECTOR"))
     finally:
         conn.close()
     return got, round(open_s, 2), round(first_query_s, 2)
@@ -232,10 +261,10 @@ def compact(path):
     return round(time.perf_counter() - t0, 1)
 
 
-def build_props(meta, counts):
+def build_props(meta, counts, model="none (no embeddings in this store)"):
     return {
         "setmmSha": meta.get("setmmSha"), "setmmSha256": meta.get("setmmSha256"),
         "builtAt": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
-        "relateVersion": relate.__version__, "model": "none (Phase A: no embeddings)",
+        "relateVersion": relate.__version__, "model": model,
         "counts": json.dumps(counts, sort_keys=True),
     }

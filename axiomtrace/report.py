@@ -9,6 +9,14 @@ def _fmt_bytes(n):
     return f"{n:,} B ({n / 1e6:.1f} MB)"
 
 
+def _fmt(x):
+    if isinstance(x, int) and not isinstance(x, bool):
+        return f"{x:,}"
+    if isinstance(x, list):
+        return ", ".join(f"`{i}`" for i in x)
+    return str(x)
+
+
 def render(meta):
     p, c, l = meta.get("parse", {}), meta.get("closure", {}), meta.get("load", {})
     v, g = meta.get("verify", {}), meta.get("graphCheck", {})
@@ -47,7 +55,7 @@ def render(meta):
         out += ["## Go/No-Go step 2: Relate store", "",
                 "| Item | Expected (parser) | Store (read-only) |", "|---|---|---|"]
         for k, exp in l["expected"].items():
-            out.append(f"| {k} | {exp:,} | {l['store'].get(k, 'n/a'):,} |")
+            out.append(f"| {k} | {_fmt(exp)} | {_fmt(l['store'].get(k, 'n/a'))} |")
         tot, (lname, lsize) = l["sizeBytes"], l["largestFile"]
         out += ["", f"- Counts equal: **{l['countsEqual']}**",
                 f"- Load time: {l['timings']['total']} s ({l['timings']})",
@@ -99,6 +107,30 @@ def render(meta):
                 f"- Queries: {ch['queries']}, found: {ch['found']}, under 5 s: {ch['under5s']}",
                 f"- Time: max {ch['maxSeconds']} s, mean {ch['meanSeconds']} s; chain length max {ch['maxHops']}",
                 f"- Every hop is a USES edge from the parser: {ch['hopsVerified']}", ""]
+    e, se, cc = meta.get("embed"), meta.get("searchEval"), meta.get("concurrency")
+    if e:
+        out += ["## Embeddings (FR-32)", "",
+                f"- Model: `{e['model']}` (fastembed, HF revision `{e.get('modelRevision')}`), {e['dim']}-d",
+                f"- Vectors: {e['vectors']:,} theorems (without text: {e['theoremsWithoutText']}); "
+                f"last run embedded {e['embedded']:,}, reused {e['reused']:,} from the cache, {e['seconds']} s",
+                "- Stored as INT8 (per-vector L2 normalise, x127, round); vector index `theorem_vec` (cosine)", ""]
+    if se:
+        out += ["## Search evaluation (FR-35/36; details in `eval/results.md`)", "",
+                "| Mode | recall@1 | recall@5 | recall@10 | mean s |", "|---|---|---|---|---|"]
+        for name, r in se.get("results", {}).items():
+            out.append(f"| {name} | {r['r@1']:.0%} | {r['r@5']:.0%} | {r['r@10']:.0%} | {r['meanSeconds']} |")
+        g = se.get("goNoGo5a")
+        if g:
+            out += ["", f"- Go/No-Go 5(a), full-text q01-q10 in top 10: {g['fulltextTop10']}/10 "
+                        f"(threshold {g['threshold']})"]
+        for mode, r in se.get("fr36", {}).items():
+            out.append(f"- FR-36 {mode}: choice-using results in top 10 over 10 questions: "
+                       f"search only {r['violOnly']}/100, with graph filter {r['violFiltered']}/100")
+        out.append("")
+    if cc:
+        out += ["## Go/No-Go 5(d): concurrent read-only opens", "",
+                f"- Setup: {cc['setup']}",
+                f"- All succeeded: **{cc['allOk']}**", ""]
     return "\n".join(out)
 
 

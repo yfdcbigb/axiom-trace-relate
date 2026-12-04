@@ -1,4 +1,4 @@
-"""Command line: axiomtrace fetch|parse|closure|load|stats|axioms|why|verify."""
+"""Command line: axiomtrace fetch|parse|closure|embed|load|stats|axioms|why|search|alt|verify."""
 import argparse
 import json
 import sys
@@ -45,14 +45,53 @@ def cmd_closure(args):
     report.write()
 
 
+def cmd_embed(args):
+    """FR-32: embed cleaned theorem descriptions into the .cache vector cache."""
+    from . import embed
+    records = closure_mod.read_records(PARSED_PATH)
+    items = embed.theorem_items(records)
+    sha = load_meta().get("setmmSha")
+    labels, vecs, info = embed.embed_items(items, sha, threads=args.threads)
+    info.update(model=embed.MODEL, modelRevision=embed.model_revision(), vectors=len(labels),
+                theoremsWithoutText=sum(1 for r in records if r["cls"] == "Theorem")
+                - len(labels), dim=embed.DIM)
+    print(json.dumps(info, indent=1))
+    update_meta(embed=info)
+
+
+def load_vectors(records, required=False):
+    """INT8 vectors from the embedding cache, or None (vector-less store)."""
+    from . import embed
+    items = embed.theorem_items(records)
+    cached = embed.load_cache(load_meta().get("setmmSha"))
+    if cached is None:
+        if required:
+            sys.exit("no embedding cache; run `axiomtrace embed` first")
+        print("warning: no embedding cache (run `axiomtrace embed`); building a vector-less store")
+        return None
+    missing = [lab for lab, text in items
+               if lab not in cached or cached[lab][0] != embed.text_hash(text)]
+    if missing:
+        sys.exit(f"embedding cache is stale for {len(missing)} theorems (e.g. {missing[:3]}); "
+                 "run `axiomtrace embed`")
+    labels = [lab for lab, _ in items]
+    q = embed.quantize([cached[lab][1] for lab in labels])
+    return dict(zip(labels, q))
+
+
 def cmd_load(args):
-    from . import load
+    from . import embed, load
     records = closure_mod.read_records(PARSED_PATH)
     closure = closure_mod.read_rows(CLOSURE_PATH)
     sections = json.loads((BUILD_DIR / "sections.json").read_text(encoding="utf-8"))
+    vectors = None if args.no_vectors else load_vectors(records)
     expected = load.expected_counts(records, sections)
-    props = load.build_props(load_meta(), expected)
-    timings = load.build_store(STAGING_PATH, records, closure, sections, props)
+    model = (f"{embed.MODEL} (fastembed, rev {embed.model_revision()}, INT8 x127)"
+             if vectors else "none (no embeddings in this store)")
+    props = load.build_props(load_meta(), expected, model=model)
+    expected["withEmbedding"] = len(vectors) if vectors else 0
+    expected["indexes"] = sorted([load.FULLTEXT_INDEX] + ([load.VECTOR_INDEX] if vectors else []))
+    timings = load.build_store(STAGING_PATH, records, closure, sections, props, vectors=vectors)
     timings["compact"] = load.compact(STAGING_PATH)
     got, open_s, first_s = load.store_counts(STAGING_PATH)
     equal = all(got.get(k) == v for k, v in expected.items())
@@ -85,46 +124,163 @@ def record_store_size(compacted=False):
     print(f"store size {size:,} bytes, largest file {largest}")
 
 
+def _console():
+    try:
+        from rich.console import Console
+        return Console(highlight=False)
+    except ImportError:          # rich is optional for --json / plain use
+        return None
+
+
+def _print_json(obj):
+    print(json.dumps(obj, indent=1, ensure_ascii=False, default=str))
+
+
+def _table(title, columns, rows):
+    """Render rows with rich if available, else plain text."""
+    con = _console()
+    if con is None:
+        print(title)
+        for r in rows:
+            print("  " + "  ".join(str(x) for x in r))
+        return
+    from rich.table import Table
+    t = Table(title=title, title_justify="left", show_lines=False)
+    for c in columns:
+        t.add_column(c, overflow="fold")
+    for r in rows:
+        t.add_row(*[str(x) for x in r])
+    con.print(t)
+
+
 def cmd_stats(args):
     from .query import open_store, stats
     conn = open_store()
     try:
-        print(json.dumps(stats(conn), indent=1))
+        out = stats(conn)
     finally:
         conn.close()
+    if args.json:
+        _print_json(out)
+        return
+    _table("Axiom Trace store (data/axiomtrace)", ["item", "count"],
+           [(k, f"{v:,}" if isinstance(v, int) else v) for k, v in out.items()])
 
 
 def cmd_axioms(args):
-    from .query import axioms, open_store
+    from . import answer
+    from .query import open_store
     conn = open_store()
     try:
-        row = axioms(conn, args.label)
+        out = answer.footprint(conn, args.label)
     finally:
         conn.close()
-    if row is None:
-        sys.exit(f"no theorem {args.label}")
+    if "error" in out:
+        sys.exit(out["error"])
     if args.json:
-        print(json.dumps(row, indent=1))
+        _print_json(out)
         return
-    print(f"{args.label}: {row['n']} axioms, {row['defs']} definitions, depth {row['depth']}, "
-          f"uses choice: {row['choice']}\n  {row['url']}")
-    for ax in row["axioms"]:
-        print(f"  {ax:<14} {URL.format(ax)}")
+    print(f"{args.label}: {out['axiom_count']} axioms, {out['definition_count']} definitions, "
+          f"uses choice: {out['answer']}  {out['theorem']['url']}")
+    print(f"oracle: {out['evidence']['oracle_match']} ({out['evidence']['oracle']})")
+    _table(f"ax-* used by {args.label}", ["axiom", "url"], [(ax, URL.format(ax)) for ax in out["axioms"]])
+    if out["chain"]:
+        _table(f"one chain to {out['choice_axioms'][0]}", ["hop", "label", "url"],
+               [(i, h["label"], h["url"]) for i, h in enumerate(out["chain"])])
 
 
 def cmd_why(args):
-    from .query import open_store, why
+    from . import answer
+    from .query import open_store
+    import time
     conn = open_store()
     try:
-        chain, secs = why(conn, args.label, args.axiom)
+        t0 = time.perf_counter()
+        out = answer.why(conn, args.label, args.axiom, args.k)
+        secs = time.perf_counter() - t0
     finally:
         conn.close()
-    if not chain:
+    if "error" in out:
+        sys.exit(out["error"])
+    out["seconds"] = round(secs, 3)
+    if args.json:
+        _print_json(out)
+        return
+    if not out["chains"]:
         print(f"{args.label} does not use {args.axiom} ({secs:.2f} s)")
         return
-    print(f"{args.label} -> {args.axiom}: {len(chain) - 1} hops ({secs:.2f} s)")
-    for lab in chain:
-        print(f"  {lab:<20} {URL.format(lab)}")
+    for c in out["chains"]:
+        _table(f"{args.label} -> {args.axiom}: {c['hops']} hops ({secs:.2f} s; every hop re-checked as a "
+               f"USES edge: {out['evidence']['chain_each_hop_in_proof']})",
+               ["hop", "label", "url"], [(i, h["label"], h["url"]) for i, h in enumerate(c["chain"])])
+
+
+def cmd_compare(args):
+    from . import answer
+    from .query import open_store
+    conn = open_store()
+    try:
+        out = answer.compare(conn, args.a, args.b)
+    finally:
+        conn.close()
+    if "error" in out:
+        sys.exit(out["error"])
+    if args.json:
+        _print_json(out)
+        return
+    _table(f"axiom footprints: {args.a} vs {args.b}", ["set", "axioms"],
+           [(f"only {args.a}", " ".join(out["only_a"]) or "-"),
+            (f"only {args.b}", " ".join(out["only_b"]) or "-"),
+            ("both", f"{len(out['both'])} axioms")])
+    for key, hops in out["chains"].items():
+        print(f"  {key}: " + " -> ".join(h["label"] for h in hops))
+
+
+def _search_rows(rows):
+    return [(r["rank"], r["label"], f"{r['score']:.4f}", "yes" if r["usesChoice"] else "no",
+             (r["text"] or "")[:90], r["url"]) for r in rows]
+
+
+def cmd_search(args):
+    from . import search as S
+    conn = S.open_search()
+    try:
+        flt = S.Filters(without=args.without, section=args.section, no_mathbox=args.no_mathbox)
+        mode = args.mode
+        if mode in ("vector", "hybrid") and not S.has_vectors(conn):
+            print("note: store has no vector index; falling back to full-text", file=sys.stderr)
+            mode = "fulltext"
+        rows, secs = S.search(conn, args.query, mode, args.k, flt, args.hybrid)
+    finally:
+        conn.close()
+    if args.json:
+        _print_json({"query": args.query, "mode": mode,
+                     "hybrid": (args.hybrid or S.HYBRID_DEFAULT) if mode == "hybrid" else None,
+                     "filters": vars(flt), "seconds": round(secs, 3), "results": rows})
+        return
+    note = " incl. query embedding" if mode != "fulltext" else ""
+    _table(f'{mode} search "{args.query}" ({secs:.2f} s{note})',
+           ["#", "label", "score", "choice", "description", "url"], _search_rows(rows))
+
+
+def cmd_alt(args):
+    from . import answer, search as S
+    conn = S.open_search()
+    try:
+        out = answer.alternatives(conn, args.label, args.without, args.k)
+    finally:
+        conn.close()
+    if "error" in out:
+        sys.exit(out["error"])
+    if args.json:
+        _print_json(out)
+        return
+    t = out["theorem"]
+    print(f"{args.label} uses {args.without}: {t['uses_axiom']}  {t['url']}")
+    _table(f"similar to {args.label}, without {args.without} ({out['evidence']['filter']})",
+           ["label", "score", "choice", "description", "url"],
+           [(r["label"], f"{r['score']:.4f}", "yes" if r["uses_choice"] else "no",
+             (r["text"] or "")[:90], r["url"]) for r in out["results"]])
 
 
 def cmd_verify(args):
@@ -209,16 +365,49 @@ def main(argv=None):
     p.set_defaults(fn=cmd_fetch)
     sub.add_parser("parse", help="parse set.mm, check counts").set_defaults(fn=cmd_parse)
     sub.add_parser("closure", help="compute axiom/definition closure").set_defaults(fn=cmd_closure)
-    sub.add_parser("load", help="build the Relate store").set_defaults(fn=cmd_load)
-    sub.add_parser("stats", help="node/edge counts of the store").set_defaults(fn=cmd_stats)
-    p = sub.add_parser("axioms", help="axioms a theorem depends on")
+    p = sub.add_parser("embed", help="embed theorem descriptions (fastembed, cached in .cache/)")
+    p.add_argument("--threads", type=int, default=None)
+    p.set_defaults(fn=cmd_embed)
+    p = sub.add_parser("load", help="build the Relate store (uses the embedding cache if present)")
+    p.add_argument("--no-vectors", action="store_true", help="build without embeddings")
+    p.set_defaults(fn=cmd_load)
+    p = sub.add_parser("stats", help="node/edge counts of the store")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(fn=cmd_stats)
+    p = sub.add_parser("axioms", help="axioms a theorem depends on (verifiable answer)")
     p.add_argument("label")
     p.add_argument("--json", action="store_true")
     p.set_defaults(fn=cmd_axioms)
-    p = sub.add_parser("why", help="shortest USES chain from a theorem to an axiom")
+    p = sub.add_parser("why", help="shortest USES chain(s) from a theorem to an axiom")
     p.add_argument("label")
     p.add_argument("axiom")
+    p.add_argument("--k", type=int, default=1, help="number of shortest chains (max 5)")
+    p.add_argument("--json", action="store_true")
     p.set_defaults(fn=cmd_why)
+    p = sub.add_parser("compare", help="compare the axiom footprints of two theorems")
+    p.add_argument("a")
+    p.add_argument("b")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(fn=cmd_compare)
+    p = sub.add_parser("search", help="find theorems by natural language")
+    p.add_argument("query")
+    p.add_argument("--mode", choices=("fulltext", "vector", "hybrid"), default="vector",
+                   help="default: vector (best recall@10 in eval/results.md)")
+    p.add_argument("--hybrid", choices=("native", "client"), default=None,
+                   help="hybrid fusion: native COMBINE (preview) or client-side RRF")
+    p.add_argument("--k", type=int, default=10)
+    p.add_argument("--without", help="exclude theorems using this axiom label, or 'choice'")
+    p.add_argument("--section", help="only theorems whose section path contains this text")
+    p.add_argument("--no-mathbox", action="store_true")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(fn=cmd_search)
+    p = sub.add_parser("alt", help="similar theorems that do not use an axiom")
+    p.add_argument("label")
+    p.add_argument("--without", default="choice",
+                   help="axiom label or 'choice' (= none of ax-ac/ac2/cc/dc; default)")
+    p.add_argument("--k", type=int, default=5)
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(fn=cmd_alt)
     p = sub.add_parser("verify", help="compare with metamath-exe trace_back output")
     p.add_argument("--sample", type=int, default=200)
     p.add_argument("--stratified", action="store_true", help="500 stratified sample (spec 12)")
