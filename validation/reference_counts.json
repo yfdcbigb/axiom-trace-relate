@@ -1,0 +1,14 @@
+{
+  "dollarA": 3094,
+  "dollarP": 48595,
+  "statements": 257465,
+  "rawOutput": "The source has 257465 statements; 3094 are $a and 48595 are $p.",
+  "tool": "metamath (official C program, metamath-exe)",
+  "toolCommit": "580b4bd5ae6f2a0d746398b0033cddccba1b418b",
+  "toolVersion": "Metamath - Version 0.200.pre 17-Aug-2026",
+  "builtOn": "Linux, built from source by the project orchestrator",
+  "setmmSha": "e8e63547b2f5c3f88ca1c484a13ea3e21efc1c33",
+  "setmmSha256": "dc5ae229d8c4b6d0b97111d6c527b2a87739222bd5625772b05a5caddf6ed4b0",
+  "setmmBytes": 52294133,
+  "note": "Independent reference counts for Go/No-Go step 1: the axiomtrace parser must report exactly these $a and $p counts. 'statements' uses metamath's own definition of a statement and is not compared."
+}
