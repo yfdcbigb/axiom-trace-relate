@@ -1,0 +1,32 @@
+# Axiom Trace demo commands, in recording order (docs/video-script.md).
+# Run from the repository root after `pip install .` (or replace `axiomtrace`
+# with `python -m axiomtrace`). Lines starting with # are comments in both
+# PowerShell and bash. Wall times measured on the development PC, 2026-12-05,
+# one process per line (each includes the ~3.6 s store open). Warm-up: 4.5 s + 6.1 s.
+
+# --- warm-up, not recorded (first store open / model load is slower) ---
+axiomtrace stats
+axiomtrace search "warm up" --k 1
+
+# 0:10-0:20  one Relate store in the repo, opened by the relate CLI (4.9 s)
+relate --read-only --database data/axiomtrace "RETURN COUNT { (:Theorem) } AS theorems, COUNT { (:Axiom) } AS axioms, COUNT { ()-[:USES]->() } AS uses_edges"
+
+# 0:20-0:35  natural-language search with a choice column (6.2 s wall, 1.67 s search incl. query embedding)
+axiomtrace search "Zorn's lemma: every chain has an upper bound, so there is a maximal element" --k 5
+
+# 0:35-0:55  where does the axiom of choice come from? (4.6 s)
+axiomtrace why zorn ax-ac2
+
+# 0:55-1:15  MCP segment: recorded by the user in Claude Code (see docs/video-script.md).
+# Optional fallback on screen, no host needed (11.1 s, exit 0; --no-save keeps docs/mcp-session.md unchanged):
+# python scripts/mcp_demo.py --wrapper --no-save
+
+# 1:15-1:25  what does it NOT need? (5.3 s), then the FR-36 line (7.7 s)
+axiomtrace alt zorn
+axiomtrace constraint-demo
+
+# 1:25-1:37  ground truth from metamath-exe: stratified 500 (3.8 s; the Check query below 3.8 s).
+# Needs build/ from scripts/build_all (present on the development PC); writes no tracked file
+# with --no-checks. Store-only alternative for a fresh clone: the relate query below.
+axiomtrace verify --stratified --no-checks --skip-graph
+relate --read-only --database data/axiomtrace "MATCH (c:Check) RETURN c.oracleVersion AS oracle, c.axMatch AS ax_equal, c.dfMatch AS df_equal, count(*) AS theorems"

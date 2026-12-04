@@ -1,0 +1,55 @@
+# Phase C notes: README, FR-36 on screen, video script
+
+Measured on the development PC (Windows 10, Python 3.11.9, relate CLI 1.5.0) on
+2026-12-05 (UTC+8). No search tuning, no store rebuild: every Phase A/B number is
+unchanged, so `docs/phaseB-notes.md`, `eval/results.md`, `validation/report.md` and
+`data/meta.json` were not modified.
+
+## What was added
+
+| Piece | File(s) | Notes |
+|---|---|---|
+| README | `README.md` | Replaces the stub; spec 13's 11-section outline; capability → command → output table; FR-43 commands; G2 in-graph check; results with file pointers; FR-36 section with limits; MCP (hosts marked UNVERIFIED); disclosures; license (set.mm header: CC0 1.0 public-domain dedication). |
+| FR-36 command | `axiomtrace/constraint.py`, `axiomtrace/cli.py` (`constraint-demo`) | Runs the 10 `eval/constraint_questions.jsonl` questions live: search only vs search + `usesChoice = false`; each result's choice mark comes from a separate `MATCH` on the store, not from the search row. Options `--mode` (default vector), `--question cNN` (top k side by side), `--k`, `--without <ax>`, `--json`. No cached eval data is used. |
+| Tests | `tests/test_search.py` | +2 tests (tiny store: filter removes all violations in all 3 modes, summary line format; constraint file has c01–c10). 51 tests total, all pass. |
+| Video | `docs/video-script.md`, `docs/demo-commands.txt` | Spec 11 timings, demo theorem `zorn`; MCP segment scripted for the user to record. |
+
+## Commands run and measured outputs
+
+- `axiomtrace constraint-demo --mode {fulltext,vector,hybrid} --json`: search only
+  33/100, 29/100, 32/100 choice-using results; with the graph filter 0/100 in every mode;
+  10/10 questions with ≥ 1 violation; expected choice-free label found 2/2, 5/5, 4/5 (of 6)
+  — identical to `eval/results.md`. Time for 10 questions: vector 2.6 s, full-text 23.1 s,
+  hybrid 24.3 s (two ~1.1 s SEARCHes per question).
+- Fresh clone from GitHub (commit `76c6452`) into `%TEMP%`, Phase C code copied over:
+  clone 6.1 s, venv 12.0 s, `pip install .` 69.4 s (pip cache warm), `stats` 6.1 s,
+  `why zorn ax-ac2` 4.6 s, first `search` 12.5 s (model download ~3 s), second 6.2 s,
+  `constraint-demo` 7.0 s (29/100 → 0/100), `axioms 2p2e4 --json` 4.6 s, unit tests
+  51 OK. `git status` after the run showed only the copied files (no tracked file changed).
+- FR-43 relate commands on the clone (~3.9–4.7 s each): 48,591 / 126 / 1,480 / 922,775;
+  `2p2e4` 15 axioms, no choice; `zorn → numth3 → cardeqv → axac3 → ax-ac2`, 4 hops.
+- G2 query (zorn vs all 126 axioms): agree 126/126, reachable 22 = stored 22.
+- `relate info`: 65,298,298 bytes, 52,364 nodes, 975,116 relationships, 5 indexes.
+- `axiomtrace verify --stratified --no-checks --skip-graph`: 500/500 ax and df, 3.8 s,
+  no tracked file changed.
+- `docs/demo-commands.txt`: all 9 command lines exit 0 (durations in the file);
+  `python scripts/mcp_demo.py --wrapper --no-save` exit 0 in 11.1 s.
+- `https://us.metamath.org/mpeuni/zorn.html` (fetched 2026-12-05): "This proof depends on
+  axioms:" lists 22 axioms including `ax-ac2`, the same 22 as the store.
+- Demo theorem choice: hops to `ax-ac2` — `zorn` 4, `ttukey` 4, `weth`/`numth3`/`ac5` 3,
+  `lbsex`/`ptcmp` 2. `zorn` chosen (well known, clean chain, `alt zorn` → `zorng` 0.9906,
+  `zorn2g` 0.9203, both choice-free). Search phrasing "Zorn's lemma: every chain has an
+  upper bound, so there is a maximal element" returns `zorng` (no), `zorn` (yes), `zorn2` (yes).
+
+## Left for the user
+
+- Review the 30 + 10 AI-written evaluation questions (spec 16).
+- Record the video; the MCP segment (0:55–1:15) needs a real Claude Code session —
+  host configurations are still untested (README marks them UNVERIFIED).
+- Telemetry decision for the relate CLI (unchanged; README only states the notice
+  exists and how to turn it off).
+- Optional: a `NOTICE` file (spec 13); attributions are in README §11 for now. The
+  embedding model's license (MIT per its model card) was not re-checked here.
+- Spec 19 G9 `scripts/check_clean_clone.ps1` was not added; the fresh-clone run above
+  was done by hand and its timings are in README §4.
+- Commit and push (not done by the AI).
