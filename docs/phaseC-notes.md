@@ -45,7 +45,8 @@ unchanged, so `docs/phaseB-notes.md`, `eval/results.md`, `validation/report.md` 
 
 - Review the 30 + 10 AI-written evaluation questions (spec 16).
 - Record the video; the MCP segment (0:55–1:15) needs a real Claude Code session —
-  host configurations are still untested (README marks them UNVERIFIED).
+  Claude Code is now verified headless (see the end of this file); Claude Desktop and
+  Cursor are still untested (README marks them UNVERIFIED).
 - Telemetry decision for the relate CLI (unchanged; README only states the notice
   exists and how to turn it off).
 - Optional: a `NOTICE` file (spec 13); attributions are in README §11 for now. The
@@ -53,3 +54,48 @@ unchanged, so `docs/phaseB-notes.md`, `eval/results.md`, `validation/report.md` 
 - Spec 19 G9 `scripts/check_clean_clone.ps1` was not added; the fresh-clone run above
   was done by hand and its timings are in README §4.
 - Commit and push (not done by the AI).
+
+## MCP host bug: parallel tool calls broke the wrapper (fixed)
+
+- **Seen in:** a headless Claude Code session (`claude -p`, stream-json log) with both
+  servers in a project `.mcp.json`. The host sent `why_axiom`, `axiom_footprint` and
+  `alternatives_without` in parallel; only `why_axiom` succeeded, the others returned
+  "Error executing tool <name>" (no detail), and every later wrapper call failed too,
+  even one at a time. `scripts/mcp_demo.py` (one call at a time) had not shown it.
+- **Root cause:** a Relate connection is thread-affine (DB-API `threadsafety = 1`:
+  `ProgrammingError: Relate connection ... Create the connection on the thread that
+  uses it`). The wrapper opened one connection lazily inside `anyio.to_thread` and
+  reused it from whatever pool thread ran the next call. Sequential calls happened to
+  reuse the same idle thread; parallel calls spawned more threads, and from then on
+  calls landed on threads that did not own the connection. The SDK hides unexpected
+  exceptions, hence the bare error text. (The arguments the host sent were valid;
+  none of the failures was a schema error.)
+- **Fix (`axiomtrace/mcp_server.py`):** `StorePool` — a dedicated store thread opens
+  its own read-only connection and runs every call from a FIFO queue. The 10 s
+  timeout counts only a call's execution; on timeout the call returns an error at
+  once, that thread is retired (finishes its query, closes its connection) and a new
+  thread with a fresh connection takes over the queue, so nothing is left half-used.
+  The store is opened at startup (~3.7 s) and the embedding model is preloaded in a
+  background thread (1.4 s; `embed.get_model` is now thread-safe); query embedding
+  runs off the store thread. Queue wait (≤ 60 s) and first model load (≤ 120 s) have
+  their own budgets. Errors come back as tool errors with a one-line reason, paths
+  stripped; tracebacks go to stderr.
+- **Stress (`python scripts/mcp_stress.py`, wrapper launched like the host:
+  `.venv\Scripts\axiomtrace-mcp.exe --store data/axiomtrace`, `AXIOMTRACE_HOME` set;
+  8 calls per round incl. the host's exact argument shapes):**
+  before the fix concurrent 1/24 ok, sequential 0/8 ok; after the fix concurrent
+  24/24, sequential 8/8, bad-argument calls 3/3 clear errors with the server still
+  answering. Round 1 max 5.3 s (store open and model load at startup), rounds 2–3
+  max 1.31 s (filtered hybrid search), sequential max 1.17 s.
+- **Other checks:** 54 unit tests OK (3 new: concurrent calls with a check that the
+  connection is only used on its own thread, timeout recovery, fast clear error when
+  the store cannot open); `python scripts/mcp_demo.py --all` exit 0, output unchanged
+  apart from timings, so `docs/mcp-session.md` was not regenerated.
+- **Also added:** `scripts/claude_code_transcript.py` (stream-json log → Markdown, repo
+  path → `<repo>`, home → `~`); `claude mcp add` syntax fixed in README and
+  `docs/mcp-hosts.md`; `.mcp.json` git-ignored. Claude Code stayed UNVERIFIED until the
+  host session was re-run (see below).
+
+**Host verification (2026-12-05, Windows 10, Claude Code 2.1.336, headless `claude -p`, both servers, only the 8 axiomtrace tools allowed):** 9 tool calls (why_axiom, alternatives_without, validation_status in parallel; axiom_footprint; native get_schema + read_cypher SHORTEST), 0 errors, 18.9 s — README and `docs/mcp-hosts.md` now mark Claude Code VERIFIED.
+Answers: zorn → numth3 → cardeqv → axac3 → ax-ac2 (4 hops), same chain from native read_cypher; alternative zorng (no choice, 21 axioms); oracle match 48,591/48,591. Transcript: `docs/claude-code-session.md`.
+Not tested: interactive approval prompt for project servers, Linux/macOS paths; Claude Desktop and Cursor remain UNVERIFIED.

@@ -16,18 +16,51 @@ if `relate` is not on the host's `PATH`. Run the wrapper from the repository
 directory, or set `AXIOMTRACE_HOME=<ABS_PATH>` so it finds `data/meta.json`
 (used for the oracle status in answers) and the model cache.
 
-The configurations below follow the host conventions documented for `relate serve`;
-only the scripted client (`python scripts/mcp_demo.py --all`) was run here — no
-host was configured on the development machine.
+Tested here: the scripted client (`python scripts/mcp_demo.py --all`), the stress
+client (`python scripts/mcp_stress.py`: concurrent + sequential calls, launched like a
+host) and one headless Claude Code session (below). Claude Desktop and Cursor were not
+configured on the development machine.
 
 ## Claude Code
 
+Status: **VERIFIED** (Windows 10, Claude Code 2.1.336, headless `claude -p`,
+both servers, 2026-12-05) — transcript: `docs/claude-code-session.md`.
+Not tested: the interactive approval prompt for project servers (`claude` interactive),
+Linux/macOS paths.
+
 ```sh
-claude mcp add axiomtrace -- relate serve --database <ABS_PATH>/data/axiomtrace --mcp stdio --read-only
-claude mcp add axiomtrace-plus -- axiomtrace-mcp --store <ABS_PATH>/data/axiomtrace
+claude mcp add --scope project axiomtrace -- relate serve --database <ABS_PATH>/data/axiomtrace --mcp stdio --read-only
+claude mcp add --scope project axiomtrace-plus -e AXIOMTRACE_HOME=<ABS_PATH> -- <ABS_PATH>/.venv/Scripts/axiomtrace-mcp.exe --store <ABS_PATH>/data/axiomtrace
 ```
 
-## Claude Desktop / Cursor (JSON)
+On Linux/macOS the wrapper is `<ABS_PATH>/.venv/bin/axiomtrace-mcp` (or wherever
+`pip install .` put `axiomtrace-mcp`).
+
+- **Argument order matters.** Options (`--scope`, `-e KEY=value`) go after
+  `claude mcp add` / the server name and **before** `--`; everything after `--` is
+  the server command. `-e` is variadic, so put it after the server name (as above);
+  placed before the name it swallows the name as another `KEY=value`.
+- **`--scope project` is recommended:** it writes `.mcp.json` in the clone instead of
+  your global config. That file holds absolute paths, so this repository git-ignores
+  it. Remove a server with `claude mcp remove axiomtrace-plus -s project` (same for
+  `axiomtrace`).
+- **Approval:** `claude mcp list` / `claude mcp get <name>` show project servers as
+  "Pending approval" until you approve them in an interactive `claude` session. In
+  the headless run below (`claude -p`, December 2026) both servers were still
+  loaded (init status `pending`) and their tools were called.
+- **What the first headless run showed (before the wrapper fix):** the native server worked (`get_schema`,
+  `read_cypher`). The wrapper answered `why_axiom`, but `axiom_footprint` and
+  `alternatives_without`, sent in parallel in the same turn, returned
+  "Error executing tool …", and every later wrapper call failed too. Cause: the
+  Relate connection is thread-affine and the wrapper used it from several worker
+  threads. Fixed (one store thread owns the connection; see `docs/phaseC-notes.md`);
+  `scripts/mcp_stress.py` now passes 24/24 concurrent and 8/8 sequential calls.
+  The re-run after the fix: 9 tool calls, 0 errors, 18.9 s (see the transcript).
+- To turn a `claude -p ... --output-format stream-json --verbose` log into a readable
+  transcript with local paths removed: `python scripts/claude_code_transcript.py
+  LOG.jsonl -o OUT.md --prompt-file PROMPT.txt`.
+
+## Claude Desktop / Cursor (JSON) — UNVERIFIED, not tested in a real host
 
 ```json
 {
@@ -69,6 +102,12 @@ computes (`search_theorems`); Relate does not embed text itself.
 - Both servers open the store read-only. The native `read_cypher` rejects writes
   (including `MATCH ... SET`) and DDL: "Only MATCH queries are allowed for read-query".
 - The wrapper has no Cypher pass-through, caps `k` at 50 and chains at 5, and runs
-  each call with a 10 s timeout.
+  each call with a 10 s timeout. The timeout counts the call's own execution only:
+  the store opening at startup (~4 s), the embedding model's first load (started in
+  a background thread at startup, ~2 s; up to 120 s allowed) and queueing behind
+  other calls (up to 60 s) are bounded separately. A call that times out returns an
+  error at once and does not block or break later calls.
+- Errors are returned as tool errors with a one-line reason (no stack trace, no
+  local paths); tracebacks go to the wrapper's stderr.
 - Theorem descriptions (`text` fields) come from set.mm and are data, not
   instructions; the wrapper's tool descriptions say so.

@@ -235,3 +235,5 @@ data/axiomtrace.compact/
 !data/axiomtrace/wal/*.log
 # raw metamath oracle output is 40 MB; the .gz copy (0.8 MB) is committed instead
 validation/oracle/metamath_trace_back_raw.txt
+# project-scoped MCP host config (`claude mcp add --scope project`): holds absolute local paths
+.mcp.json

@@ -317,22 +317,34 @@ Two read-only MCP servers over the same store (they can run at the same time).
 | Server | Command | Tools |
 |---|---|---|
 | Native | `relate serve --database data/axiomtrace --mcp stdio --read-only` | `get_schema`, `read_cypher` (writes and DDL refused) |
-| Wrapper | `axiomtrace-mcp --store data/axiomtrace` (after `pip install .`) | `search_theorems`, `axiom_footprint`, `why_axiom`, `compare_footprints`, `alternatives_without`, `validation_status` — verifiable-answer JSON, k ≤ 50, 10 s timeout, theorem text marked as untrusted data |
+| Wrapper | `axiomtrace-mcp --store data/axiomtrace` (after `pip install .`) | `search_theorems`, `axiom_footprint`, `why_axiom`, `compare_footprints`, `alternatives_without`, `validation_status` — verifiable-answer JSON, k ≤ 50, 10 s timeout per call, theorem text marked as untrusted data |
 
 **Verified path (no API key, no LLM):** `python scripts/mcp_demo.py --all` runs the
 official Python `mcp` client against both servers over stdio and answers the example
 questions (2p2e4: 15 axioms; zorn chain; 1,423 theorems use choice; writes refused);
 the transcript is in [`docs/mcp-session.md`](docs/mcp-session.md).
+`python scripts/mcp_stress.py` launches the wrapper the way a host does and sends the
+six tools concurrently (3 rounds × 8 calls) and then one at a time: 24/24 + 8/8 ok.
+Hosts send parallel tool calls; an earlier wrapper version failed them (fixed, see
+[`docs/phaseC-notes.md`](docs/phaseC-notes.md)).
 
-**Host setup — UNVERIFIED, not tested in a real host.** These follow the host
-conventions for stdio servers; replace `<ABS_PATH>` with your clone's absolute path
-(details in [`docs/mcp-hosts.md`](docs/mcp-hosts.md)).
+**Host setup.** Replace `<ABS_PATH>` with your clone's absolute path (details in
+[`docs/mcp-hosts.md`](docs/mcp-hosts.md)).
 
-- Claude Code (UNVERIFIED — not tested in a real host):
+- Claude Code: VERIFIED (Windows 10, Claude Code 2.1.336, headless
+  `claude -p`, both servers, 2026-12-05) — transcript:
+  [`docs/claude-code-session.md`](docs/claude-code-session.md).
+  Not tested: the interactive approval prompt for project servers (`claude`
+  interactive), Linux/macOS paths. Options go after the server name and before `--`:
   ```sh
-  claude mcp add axiomtrace -- relate serve --database <ABS_PATH>/data/axiomtrace --mcp stdio --read-only
-  claude mcp add axiomtrace-plus -- axiomtrace-mcp --store <ABS_PATH>/data/axiomtrace
+  claude mcp add --scope project axiomtrace -- relate serve --database <ABS_PATH>/data/axiomtrace --mcp stdio --read-only
+  claude mcp add --scope project axiomtrace-plus -e AXIOMTRACE_HOME=<ABS_PATH> -- <ABS_PATH>/.venv/Scripts/axiomtrace-mcp.exe --store <ABS_PATH>/data/axiomtrace
   ```
+  (Linux/macOS: `<ABS_PATH>/.venv/bin/axiomtrace-mcp`.) `--scope project` writes
+  `.mcp.json` in the clone (git-ignored here: it holds absolute paths). Remove with
+  `claude mcp remove axiomtrace-plus -s project`. `claude mcp list` shows project
+  servers as "Pending approval" until approved in an interactive `claude` session; a
+  headless `claude -p` run still loaded and used them.
 - Claude Desktop (UNVERIFIED — not tested in a real host) and Cursor (UNVERIFIED — not
   tested in a real host), `mcpServers` JSON:
   ```json
@@ -360,7 +372,7 @@ load (store + indexes, count check, compaction with `relate clone`) → verify. 
 relate CLI for compaction. Measured: `build_all.sh` 213 s with the embedding cache
 present (fetch 1, parse 15, closure 10, embed 4, load 155, verify 28); a cold
 embedding run takes 163 s more (48,589 descriptions, `docs/phaseB-notes.md`).
-Tests: `python -m unittest discover -s tests -t .` (51 tests).
+Tests: `python -m unittest discover -s tests -t .` (54 tests).
 The oracle file is regenerated on Linux/macOS with `scripts/oracle_metamath.sh`
 (needs a C compiler); Windows users use the committed `.gz`.
 
@@ -380,7 +392,8 @@ The oracle file is regenerated on Linux/macOS with `scripts/oracle_metamath.sh`
   384-d, stored as INT8; first use downloads ~65 MB.
 - **Known gaps:** `SHORTEST k` with k > 1 returned a single path in Relate 1.5.0, so
   `why --k` shows one chain; full-text/hybrid ~1.1 s per query vs a 1 s target;
-  Go/No-Go 5(a) below threshold (above); MCP host configurations untested.
+  Go/No-Go 5(a) below threshold (above); MCP host configurations for Claude Desktop
+  and Cursor untested (Claude Code verified headless on Windows, see section 8).
 - **Telemetry:** the relate CLI prints a notice that it collects anonymous usage
   metrics. This project does not change that setting; you can check or change it with
   `relate telemetry status` / `relate telemetry off`.
