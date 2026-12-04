@@ -146,7 +146,7 @@
       "ax-dc"
     ],
     "closureDpSeconds": 0.34,
-    "closureSeconds": 7.9,
+    "closureSeconds": 7.74,
     "maxDepth": 464,
     "strongAxiomsPresent": [
       "ax-groth"
@@ -154,10 +154,46 @@
     "theoremsUsingChoice": 1423,
     "theoremsUsingGroth": 22
   },
-  "fetchedAt": "2026-12-04T17:23:02+00:00",
+  "concurrency": {
+    "allOk": true,
+    "nativeBefore": true,
+    "nativeDuring": true,
+    "pythonReaders": [
+      {
+        "exit": 0,
+        "stderr": "",
+        "stdout": "1423 22 5.53"
+      },
+      {
+        "exit": 0,
+        "stderr": "",
+        "stdout": "1423 22 5.53"
+      }
+    ],
+    "readersWallSeconds": 10.3,
+    "relateCli": {
+      "exit": 0,
+      "ok": true
+    },
+    "setup": "native relate serve --mcp stdio --read-only + axiomtrace-mcp wrapper open; 2 Python read-only processes holding the store 4 s each (overlapping); relate CLI --read-only query during the overlap",
+    "wrapperBefore": true,
+    "wrapperDuring": true
+  },
+  "embed": {
+    "cache": "embeddings-bge-small-en-v1.5-e8e63547.npy",
+    "dim": 384,
+    "embedded": 0,
+    "model": "BAAI/bge-small-en-v1.5",
+    "modelRevision": "aa8f8b060edb00e03bfdd08813a2949946c8ba55",
+    "reused": 48589,
+    "seconds": 0.0,
+    "theoremsWithoutText": 2,
+    "vectors": 48589
+  },
+  "fetchedAt": "2026-12-04T18:11:50+00:00",
   "graphCheck": {
     "agree": 100,
-    "maxSeconds": 0.136,
+    "maxSeconds": 0.153,
     "maxSecondsUnreachable": 0.002,
     "meanSeconds": 0.002,
     "pairs": 100,
@@ -176,16 +212,21 @@
       "OtherAxiom": 0,
       "Section": 1966,
       "Theorem": 48591,
-      "USES": 922775
+      "USES": 922775,
+      "indexes": [
+        "theorem_text",
+        "theorem_vec"
+      ],
+      "withEmbedding": 48589
     },
-    "firstQuerySeconds": 1.8,
+    "firstQuerySeconds": 3.56,
     "largestFile": [
-      "relationships/0-786432-b7662a1a3bf26693ba331e269cfb3dfd.parquet",
-      7500810
+      "nodes/0-32974-1fcc91f69ba0f717ebca70e2052423e5.parquet",
+      35502512
     ],
-    "lastCompactSeconds": 4.9,
-    "openSeconds": 1.8,
-    "sizeBytes": 13740853,
+    "lastCompactSeconds": 9.7,
+    "openSeconds": 3.56,
+    "sizeBytes": 65298298,
     "store": {
       "Assertion": 50197,
       "Axiom": 126,
@@ -196,20 +237,28 @@
       "OtherAxiom": 0,
       "Section": 1966,
       "Theorem": 48591,
-      "USES": 922775
+      "USES": 922775,
+      "indexes": [
+        "theorem_text",
+        "theorem_vec"
+      ],
+      "withEmbedding": 48589
     },
     "storePath": "data/axiomtrace",
     "timings": {
       "childOf": 0.1,
-      "compact": 4.7,
-      "inSection": 2.9,
+      "compact": 9.8,
+      "embeddings": 13.8,
+      "fulltextIndex": 0.3,
+      "inSection": 3.0,
       "nodesAxiom": 0.0,
       "nodesDefinition": 0.2,
       "nodesOtherAxiom": 0.0,
-      "nodesTheorem": 20.2,
+      "nodesTheorem": 22.2,
       "sections": 0.2,
-      "total": 91.5,
-      "uses": 60.3
+      "total": 131.5,
+      "uses": 67.0,
+      "vectorIndex": 0.6
     }
   },
   "parse": {
@@ -236,7 +285,7 @@
     "mathboxTheorems": 17248,
     "mathboxes": 58,
     "normalProofs": 0,
-    "parseSeconds": 13.9,
+    "parseSeconds": 14.2,
     "proofSteps": 9952790,
     "referenceDiff": {
       "dollarA": 0,
@@ -248,6 +297,129 @@
     "unresolvedRefs": 0,
     "usesEdges": 922775,
     "zMarkers": 1064061
+  },
+  "searchEval": {
+    "errors": {},
+    "extra": {
+      "exact": {
+        "FLOAT32": {
+          "r@1": 0.2,
+          "r@10": 0.5666666666666667,
+          "r@5": 0.4
+        },
+        "INT8": {
+          "r@1": 0.2,
+          "r@10": 0.6,
+          "r@5": 0.43333333333333335
+        }
+      },
+      "float32Store": {
+        "largestFile": [
+          "nodes/18384-34403-ce40e3c7c6d87fe590f6c369a14e348c.parquet",
+          102374608
+        ],
+        "meanSeconds": 0.034,
+        "r@1": 0.2,
+        "r@10": 0.5666666666666667,
+        "r@5": 0.4,
+        "sizeBytes": 311183956,
+        "writeSeconds": 86.1
+      },
+      "noQueryInstruction": {
+        "r@1": 0.13333333333333333,
+        "r@10": 0.3,
+        "r@5": 0.26666666666666666
+      },
+      "sectionPrefix": {
+        "embedSeconds": 208.5,
+        "r@1": 0.1,
+        "r@10": 0.4666666666666667,
+        "r@5": 0.3333333333333333
+      }
+    },
+    "fr36": {
+      "fulltext": {
+        "violFiltered": 0,
+        "violOnly": 33
+      },
+      "hybrid": {
+        "violFiltered": 0,
+        "violOnly": 32
+      },
+      "vector": {
+        "violFiltered": 0,
+        "violOnly": 29
+      }
+    },
+    "goNoGo5a": {
+      "fulltextTop10": 5,
+      "of": 10,
+      "threshold": 7
+    },
+    "nameQueries": {
+      "fulltext": {
+        "maxSeconds": 1.035,
+        "meanSeconds": 0.992,
+        "r@1": 0.3,
+        "r@10": 0.8,
+        "r@5": 0.8
+      },
+      "hybrid": {
+        "maxSeconds": 1.071,
+        "meanSeconds": 1.029,
+        "r@1": 0.3,
+        "r@10": 0.8,
+        "r@5": 0.7
+      },
+      "vector": {
+        "maxSeconds": 0.037,
+        "meanSeconds": 0.036,
+        "r@1": 0.2,
+        "r@10": 0.9,
+        "r@5": 0.7
+      }
+    },
+    "nondeterministic": {
+      "client": 0,
+      "native": 0
+    },
+    "results": {
+      "fulltext": {
+        "maxSeconds": 1.174,
+        "meanSeconds": 1.087,
+        "r@1": 0.16666666666666666,
+        "r@10": 0.4,
+        "r@5": 0.26666666666666666
+      },
+      "hybrid (client RRF)": {
+        "maxSeconds": 1.141,
+        "meanSeconds": 1.072,
+        "r@1": 0.2,
+        "r@10": 0.4666666666666667,
+        "r@5": 0.4
+      },
+      "hybrid (native COMBINE)": {
+        "maxSeconds": 1.198,
+        "meanSeconds": 1.111,
+        "r@1": 0.2,
+        "r@10": 0.4666666666666667,
+        "r@5": 0.4
+      },
+      "hybrid + graph filter (no mathbox)": {
+        "maxSeconds": 1.276,
+        "meanSeconds": 1.087,
+        "r@1": 0.26666666666666666,
+        "r@10": 0.5666666666666667,
+        "r@5": 0.43333333333333335
+      },
+      "vector": {
+        "maxSeconds": 0.038,
+        "meanSeconds": 0.036,
+        "r@1": 0.2,
+        "r@10": 0.6,
+        "r@5": 0.43333333333333335
+      }
+    }
   },
   "setmmBytes": 52294133,
   "setmmSha": "e8e63547b2f5c3f88ca1c484a13ea3e21efc1c33",

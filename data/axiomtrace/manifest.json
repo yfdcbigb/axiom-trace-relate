@@ -2,34 +2,41 @@
   "format_version": 5,
   "next_node_id": 52364,
   "next_rel_id": 975116,
-  "checkpoint_lsn": 215,
-  "commit_ts": 216,
+  "checkpoint_lsn": 227,
+  "commit_ts": 228,
   "node_parts": [
     {
-      "path": "nodes/0-262144-331ae8a2a60f1d879f655f01f009a086.parquet",
+      "path": "nodes/0-32974-1fcc91f69ba0f717ebca70e2052423e5.parquet",
       "id_lo": 0,
+      "id_hi": 32974,
+      "rows": 32974,
+      "bytes": 35502512
+    },
+    {
+      "path": "nodes/32974-262144-4f233df4b873e36af3a6b69482f6be4a.parquet",
+      "id_lo": 32974,
       "id_hi": 262144,
-      "rows": 52364,
-      "bytes": 4481511
+      "rows": 19390,
+      "bytes": 20533874
     }
   ],
   "rel_parts": [
     {
-      "path": "relationships/0-786432-b7662a1a3bf26693ba331e269cfb3dfd.parquet",
+      "path": "relationships/0-786432-0fedc13046d50e64caeb7e3f27831528.parquet",
       "id_lo": 0,
       "id_hi": 786432,
       "rows": 786432,
       "bytes": 7500810
     },
     {
-      "path": "relationships/786432-1048576-4452f978a2518a332041c6ae928aaa8a.parquet",
+      "path": "relationships/786432-1048576-07f8747359da7a9fa37ee4fbafc7fbed.parquet",
       "id_lo": 786432,
       "id_hi": 1048576,
       "rows": 188684,
       "bytes": 1755382
     }
   ],
-  "bytes_per_node": 85.58381712626996,
+  "bytes_per_node": 1070.131884500802,
   "bytes_per_rel": 9.492400904097563,
   "codec": "parquet",
   "indexes": [
@@ -47,6 +54,16 @@
       "name": "theorem_choice",
       "label": "Theorem",
       "property": "usesChoice"
+    },
+    {
+      "name": "theorem_text",
+      "label": "Theorem",
+      "property": "text,label#FULLTEXT#theorem_text"
+    },
+    {
+      "name": "theorem_vec",
+      "label": "Theorem",
+      "property": "embedding#VECTOR#theorem_vec"
     }
   ],
   "constraints": [
@@ -119,12 +136,84 @@
           "usesChoice"
         ],
         "with_properties": []
+      },
+      "theorem_text": {
+        "kind": "Fulltext",
+        "relationship": false,
+        "labels": [
+          "Theorem"
+        ],
+        "properties": [
+          "text",
+          "label"
+        ],
+        "with_properties": []
+      },
+      "theorem_vec": {
+        "kind": "Vector",
+        "relationship": false,
+        "labels": [
+          "Theorem"
+        ],
+        "properties": [
+          "embedding"
+        ],
+        "with_properties": [
+          "usesChoice",
+          "mathbox"
+        ]
       }
     },
     "index_options": {
       "assertion_label": {},
       "section_sid": {},
-      "theorem_choice": {}
+      "theorem_choice": {},
+      "theorem_text": {
+        "indexConfig": {
+          "t": "map",
+          "v": {
+            "fulltext.analyzer": {
+              "t": "string",
+              "v": "english"
+            },
+            "fulltext.eventually_consistent": {
+              "t": "bool",
+              "v": false
+            }
+          }
+        }
+      },
+      "theorem_vec": {
+        "indexConfig": {
+          "t": "map",
+          "v": {
+            "vector.default_search_expansion_factor": {
+              "t": "float",
+              "v": 3.0
+            },
+            "vector.dimensions": {
+              "t": "int",
+              "v": 384
+            },
+            "vector.hnsw.ef_construction": {
+              "t": "int",
+              "v": 100
+            },
+            "vector.hnsw.m": {
+              "t": "int",
+              "v": 16
+            },
+            "vector.quantization.type": {
+              "t": "string",
+              "v": "BINARY"
+            },
+            "vector.similarity_function": {
+              "t": "string",
+              "v": "COSINE"
+            }
+          }
+        }
+      }
     },
     "graph_types": {},
     "current_graph_type": {

@@ -1,9 +1,9 @@
 theorem,axiom,expected,graph,agree,hops,seconds
-logdivle,ax-1cn,True,True,True,3,0.136
+logdivle,ax-1cn,True,True,True,3,0.153
 ordtypelem5,ax-2,True,True,True,4,0.001
 splcl,ax-mulass,True,True,True,7,0.001
 offn,ax-rep,True,True,True,8,0.0
-lspsn0,ax-7,True,True,True,8,0.002
+lspsn0,ax-7,True,True,True,8,0.0
 corclrtrcl,ax-rep,True,True,True,8,0.0
 xorass,ax-1,True,True,True,3,0.0
 lvolnleat,ax-5,True,True,True,5,0.0
@@ -29,7 +29,7 @@ mpocurryd,ax-7,True,True,True,6,0.0
 cvrp,ax-mp,True,True,True,4,0.0
 finxp3o,ax-ext,True,True,True,7,0.0
 frege30,ax-frege8,True,True,True,2,0.0
-vdegp1ci,ax-11,True,True,True,9,0.001
+vdegp1ci,ax-11,True,True,True,9,0.002
 ellnop,ax-gen,True,True,True,5,0.0
 frrlem11,ax-9,True,True,True,10,0.001
 disjimres,ax-7,True,True,True,10,0.0
@@ -70,7 +70,7 @@ rsp3,ax-bj-adj,False,False,True,,0.0
 intmin,ax-prv3,False,False,True,,0.0
 fldc,ax-frege58a,False,False,True,,0.0
 fonum,ax-frege58a,False,False,True,,0.0
-f1ocnv,ax-addcl,False,False,True,,0.0
+f1ocnv,ax-addcl,False,False,True,,0.001
 ssopab2,ax-8d,False,False,True,,0.0
 sprvalpwle2,ax-wl-cleq,False,False,True,,0.0
 dmwf,ax-1rid,False,False,True,,0.002
@@ -97,5 +97,5 @@ fprodmul,ax-hvmul0,False,False,True,,0.001
 lt3addmuld,ax-c11,False,False,True,,0.0
 tgbtwnswapid,ax-ac,False,False,True,,0.0
 addsub4i,ax-c7,False,False,True,,0.0
-elfix,ax-1ne0,False,False,True,,0.0
+elfix,ax-1ne0,False,False,True,,0.001
 mat1scmat,ax-10d,False,False,True,,0.0

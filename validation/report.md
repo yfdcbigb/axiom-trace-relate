@@ -22,11 +22,11 @@ Reference: metamath (official C program, metamath-exe), commit `580b4bd5ae6f2a0d
 - USES edges (Theorem -> `|-` assertion, deduplicated): 922,775; syntax references (not loaded): 616,262
 - Sections: 1966; mathboxes: 58; mathbox theorems: 17,248
 - Theorems with an empty description comment: 0
-- Parse time: 13.9 s
+- Parse time: 14.2 s
 
 ## Closure (client-side bitset DP)
 
-- Time: 7.9 s (DP alone 0.34 s)
+- Time: 7.74 s (DP alone 0.34 s)
 - Deepest USES chain (`depth` max): 464 (default traversal limit 500)
 - Choice axioms present: ['ax-ac', 'ax-ac2', 'ax-cc', 'ax-dc']; strong axioms: ['ax-groth']
 - Theorems using choice (ax-ac/ac2/cc/dc): 1,423; using ax-groth: 22
@@ -46,11 +46,13 @@ Reference: metamath (official C program, metamath-exe), commit `580b4bd5ae6f2a0d
 | Section | 1,966 | 1,966 |
 | Theorem | 48,591 | 48,591 |
 | USES | 922,775 | 922,775 |
+| indexes | `theorem_text`, `theorem_vec` | `theorem_text`, `theorem_vec` |
+| withEmbedding | 48,589 | 48,589 |
 
 - Counts equal: **True**
-- Load time: 91.5 s ({'childOf': 0.1, 'compact': 4.7, 'inSection': 2.9, 'nodesAxiom': 0.0, 'nodesDefinition': 0.2, 'nodesOtherAxiom': 0.0, 'nodesTheorem': 20.2, 'sections': 0.2, 'total': 91.5, 'uses': 60.3})
-- Directory size: 13,740,853 B (13.7 MB); largest file `relationships/0-786432-b7662a1a3bf26693ba331e269cfb3dfd.parquet` 7,500,810 B (7.5 MB)
-- Read-only open: 1.8 s; open + first query: 1.8 s
+- Load time: 131.5 s ({'childOf': 0.1, 'compact': 9.8, 'embeddings': 13.8, 'fulltextIndex': 0.3, 'inSection': 3.0, 'nodesAxiom': 0.0, 'nodesDefinition': 0.2, 'nodesOtherAxiom': 0.0, 'nodesTheorem': 22.2, 'sections': 0.2, 'total': 131.5, 'uses': 67.0, 'vectorIndex': 0.6})
+- Directory size: 65,298,298 B (65.3 MB); largest file `nodes/0-32974-1fcc91f69ba0f717ebca70e2052423e5.parquet` 35,502,512 B (35.5 MB)
+- Read-only open: 3.56 s; open + first query: 3.56 s
 
 ## Go/No-Go step 3: oracle comparison
 
@@ -78,10 +80,36 @@ Oracle: metamath-exe show trace_back /axioms /essential, "Metamath - Version 0.2
 
 - Pairs: 100 (50 reachable + 50 unreachable per our closure)
 - Agreement with the closure: **100/100**
-- Query time: mean 0.002 s, max 0.136 s (max for unreachable pairs 0.002 s)
+- Query time: mean 0.002 s, max 0.153 s (max for unreachable pairs 0.002 s)
 
 ## Go/No-Go step 4: `why` chain timing (theorems that use ax-ac2)
 
 - Queries: 20, found: 20, under 5 s: 20
 - Time: max 0.14 s, mean 0.008 s; chain length max 10
 - Every hop is a USES edge from the parser: True
+
+## Embeddings (FR-32)
+
+- Model: `BAAI/bge-small-en-v1.5` (fastembed, HF revision `aa8f8b060edb00e03bfdd08813a2949946c8ba55`), 384-d
+- Vectors: 48,589 theorems (without text: 2); last run embedded 0, reused 48,589 from the cache, 0.0 s
+- Stored as INT8 (per-vector L2 normalise, x127, round); vector index `theorem_vec` (cosine)
+
+## Search evaluation (FR-35/36; details in `eval/results.md`)
+
+| Mode | recall@1 | recall@5 | recall@10 | mean s |
+|---|---|---|---|---|
+| fulltext | 17% | 27% | 40% | 1.087 |
+| hybrid (client RRF) | 20% | 40% | 47% | 1.072 |
+| hybrid (native COMBINE) | 20% | 40% | 47% | 1.111 |
+| hybrid + graph filter (no mathbox) | 27% | 43% | 57% | 1.087 |
+| vector | 20% | 43% | 60% | 0.036 |
+
+- Go/No-Go 5(a), full-text q01-q10 in top 10: 5/10 (threshold 7)
+- FR-36 fulltext: choice-using results in top 10 over 10 questions: search only 33/100, with graph filter 0/100
+- FR-36 hybrid: choice-using results in top 10 over 10 questions: search only 32/100, with graph filter 0/100
+- FR-36 vector: choice-using results in top 10 over 10 questions: search only 29/100, with graph filter 0/100
+
+## Go/No-Go 5(d): concurrent read-only opens
+
+- Setup: native relate serve --mcp stdio --read-only + axiomtrace-mcp wrapper open; 2 Python read-only processes holding the store 4 s each (overlapping); relate CLI --read-only query during the overlap
+- All succeeded: **True**
