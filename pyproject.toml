@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "axiomtrace"
+version = "0.1.0"
+description = "Which axioms does this theorem really need? A Relate graph of Metamath set.mm proofs."
+requires-python = ">=3.10"
+license = { text = "Apache-2.0" }
+dependencies = ["relate-db==1.5.0"]
+
+[project.scripts]
+axiomtrace = "axiomtrace.cli:main"
+
+[tool.setuptools]
+packages = ["axiomtrace"]

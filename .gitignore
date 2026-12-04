@@ -221,3 +221,17 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Axiom Trace
+# set.mm and other downloads (never commit set.mm)
+.cache/
+# intermediate build files and the staging store
+build/
+build/staging/
+data/axiomtrace.old/
+.claude/settings.local.json
+data/axiomtrace.compact/
+# the published store is committed as-is, including its (checkpointed) WAL segment
+!data/axiomtrace/wal/*.log
+# raw metamath oracle output is 40 MB; the .gz copy (0.8 MB) is committed instead
+validation/oracle/metamath_trace_back_raw.txt
