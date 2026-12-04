@@ -197,6 +197,34 @@ class TestTinyStore(unittest.TestCase):
         self.assertIn("setmm_sha", M.tool_validation(self.conn))
         json.dumps([fp, why, cmp_, alt, srch])                # all JSON-serialisable
 
+    def test_constraint_demo_filter_removes_violations(self):
+        from axiomtrace import constraint as C
+        qs = [{"id": "t1", "question": "Identity", "expected": ["idd"]},
+              {"id": "t2", "question": "inference", "expected": []}]
+        for mode in ("fulltext", "vector", "hybrid"):
+            res = C.run(self.conn, qs, mode, 10, without="ax-2", qvecs={"t1": self.qvec, "t2": self.qvec})
+            t = res["totals"]
+            self.assertGreaterEqual(t["violations_only"], 1, mode)        # `id` uses ax-2
+            self.assertEqual(t["violations_filtered"], 0, mode)
+            self.assertEqual(t["questions"], 2)
+            for q in res["questions"]:
+                self.assertNotIn("id", [h["label"] for h in q["search_filtered"]])
+                self.assertEqual(q["violations_only"], sum(h["violates"] for h in q["search_only"]))
+            line = C.summary_line(res)
+            self.assertTrue(line.startswith(f"search only: {t['violations_only']}/{t['results_only']} use ax-2"))
+            self.assertTrue(line.endswith(f"search + graph filter: 0/{t['results_filtered']}"))
+            json.dumps(res)
+        # tiny.mm has no choice axiom: the default 'choice' constraint finds no violations
+        res = C.run(self.conn, qs, "fulltext", 10)
+        self.assertEqual(res["filter"], "t.usesChoice = false")
+        self.assertEqual(res["totals"]["violations_only"], 0)
+
+    def test_constraint_questions_file(self):
+        from axiomtrace import constraint as C
+        qs = C.read_questions()
+        self.assertEqual([q["id"] for q in qs], [f"c{i:02d}" for i in range(1, 11)])
+        self.assertTrue(all("without" in q["question"] or "choice" in q["question"] for q in qs))
+
     def test_store_is_read_only(self):
         with self.assertRaises(Exception):
             self.conn.execute("CREATE (:Evil)").fetchall()

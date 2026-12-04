@@ -1,4 +1,5 @@
-"""Command line: axiomtrace fetch|parse|closure|embed|load|stats|axioms|why|search|alt|verify."""
+"""Command line: axiomtrace fetch|parse|closure|embed|load|stats|axioms|why|compare|search|alt|
+constraint-demo|verify."""
 import argparse
 import json
 import sys
@@ -283,6 +284,61 @@ def cmd_alt(args):
              (r["text"] or "")[:90], r["url"]) for r in out["results"]])
 
 
+def _say(text):
+    """print() that survives a console without UTF-8 (falls back to ASCII)."""
+    try:
+        print(text)
+    except UnicodeEncodeError:
+        print(text.replace("·", "|").encode("ascii", "replace").decode("ascii"))
+
+
+def cmd_constraint_demo(args):
+    """FR-36 on screen: search only vs search + graph filter, live from the store."""
+    from . import constraint as C, search as S
+    questions = C.read_questions()
+    if args.question:
+        questions = [q for q in questions if q["id"] == args.question]
+        if not questions:
+            sys.exit(f"no constraint question {args.question!r} in {C.QUESTIONS_PATH.name}")
+    conn = S.open_search()
+    try:
+        mode = args.mode
+        if mode in ("vector", "hybrid") and not S.has_vectors(conn):
+            print("note: store has no vector index; falling back to full-text", file=sys.stderr)
+            mode = "fulltext"
+        res = C.run(conn, questions, mode, args.k, args.without)
+    finally:
+        conn.close()
+    if args.json:
+        res["summary"] = C.summary_line(res)
+        _print_json(res)
+        return
+    mark = lambda h: f"{h['label']}*" if h["violates"] else h["label"]   # noqa: E731
+    col = "uses choice" if args.without.lower() == "choice" else f"uses {args.without}"
+    if args.question:
+        q = res["questions"][0]
+        print(f'{q["id"]}: "{q["question"]}"  ({mode} search, top {args.k}; YES = {col})')
+        a, b = q["search_only"], q["search_filtered"]
+        rows = []
+        for i in range(max(len(a), len(b))):
+            ha = a[i] if i < len(a) else None
+            hb = b[i] if i < len(b) else None
+            rows.append((i + 1, ha["label"] if ha else "", ("YES" if ha["violates"] else "no") if ha else "",
+                         hb["label"] if hb else "", ("YES" if hb["violates"] else "no") if hb else ""))
+        _table(f"search only vs search + graph filter ({res['filter']})",
+               ["#", "search only", col, "search + graph filter", col], rows)
+    else:
+        rows = [(q["id"], q["question"][:46], f"{q['violations_only']}/{len(q['search_only'])}",
+                 ", ".join(mark(h) for h in q["search_only"][:3]),
+                 f"{q['violations_filtered']}/{len(q['search_filtered'])}",
+                 ", ".join(mark(h) for h in q["search_filtered"][:3])) for q in res["questions"]]
+        _table(f"FR-36: {len(rows)} \"without choice\" questions, {mode} search, top {args.k} "
+               f"(* = {col}; filter {res['filter']})",
+               ["id", "question", "only: choice", "search only (top 3)", "filtered: choice",
+                "search + graph filter (top 3)"], rows)
+    _say(f"{C.summary_line(res)}   ({mode}, live from data/axiomtrace, {res['seconds']} s)")
+
+
 def cmd_verify(args):
     from . import verify
     from .query import open_store
@@ -408,6 +464,14 @@ def main(argv=None):
     p.add_argument("--k", type=int, default=5)
     p.add_argument("--json", action="store_true")
     p.set_defaults(fn=cmd_alt)
+    p = sub.add_parser("constraint-demo",
+                       help="FR-36: 'without choice' questions, search only vs + graph filter")
+    p.add_argument("--mode", choices=("fulltext", "vector", "hybrid"), default="vector")
+    p.add_argument("--question", help="one question id (c01..c10): top k side by side")
+    p.add_argument("--k", type=int, default=10)
+    p.add_argument("--without", default="choice", help="'choice' (default) or an axiom label")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(fn=cmd_constraint_demo)
     p = sub.add_parser("verify", help="compare with metamath-exe trace_back output")
     p.add_argument("--sample", type=int, default=200)
     p.add_argument("--stratified", action="store_true", help="500 stratified sample (spec 12)")
