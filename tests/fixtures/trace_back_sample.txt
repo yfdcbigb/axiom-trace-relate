@@ -1,0 +1,4 @@
+MM> Statement "2p2e4" assumes the following axioms ($a statements):
+  ax-mp ax-1 ax-2 ax-3 df-bi df-an df-or df-3an df-tru df-fal df-ex ax-gen ax-4 ax-5 ax-6 ax-7 df-sb ax-8 ax-9 ax-ext df-clab df-cleq df-clel df-rab df-v df-ss df-dif df-un df-nul df-if df-sn df-pr df-op df-uni df-br df-iota df-fv df-ov ax-1cn ax-addcl ax-addass df-2 df-3 df-4
+MM> Statement "idi" assumes the following axioms ($a statements):
+  (None)
