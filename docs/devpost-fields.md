@@ -1,0 +1,134 @@
+# Devpost fields (draft for the owner to paste)
+
+Draft written 2026-12-06. Every number is from `README.md` / `validation/report.md` /
+`eval/results.md`. Items marked **[CHECK]** need the owner's confirmation before
+submitting.
+
+---
+
+## Project title
+
+Axiom Trace
+
+## Tagline (≤ 200 characters)
+
+Which axioms does this theorem really need? 48,591 machine-checked Metamath proofs as a
+Relate graph: axiom closures, proof chains and "what depends on X", verified against
+Metamath's own program.
+
+## Description
+
+### The problem
+
+Metamath's `set.mm` holds 48,591 machine-checked theorems. A question readers actually
+ask, such as *does Zorn's lemma need the axiom of choice, and where does it come in?*,
+is answered only implicitly, by the transitive closure of about 10 million proof steps.
+Theorems that read almost the same can rest on different axioms: `zorn` uses the axiom
+of choice, `zorng` does not. The Metamath site lists a theorem's axioms, but not which
+lemma brings each one in, and there is no query interface.
+
+### What it does
+
+- **Which axioms?** `axiomtrace axioms zorn` computes the axiom set live in the graph
+  (a quantified path pattern over `USES`) and compares it with the stored set.
+- **Why?** `axiomtrace why zorn ax-ac2` prints the shortest proof chain
+  `zorn → numth3 → cardeqv → axac3 → ax-ac2`, with a Metamath Proof Explorer link per
+  hop; every hop is re-checked as a `USES` edge.
+- **Without it?** `axiomtrace alt zorn` and `search ... --without choice` find similar
+  theorems that avoid an axiom, by filtering vector search on the graph-derived closure.
+  On 10 "without choice" questions, search alone returned 29/100 choice-dependent
+  results in the top 10; with the graph filter 0/100.
+- **For AI assistants:** two read-only MCP servers over the same store (Relate's native
+  `relate serve --mcp --read-only`, and a wrapper with six task tools whose answers carry
+  labels, URLs and evidence). Verified in a headless Claude Code session.
+
+### What connects to what
+
+Nodes: 48,591 `Theorem`, 126 `Axiom`, 1,480 `Definition`, 1,966 `Section`, plus
+provenance (`Build`, `Check`). Edges: 922,775 `USES` (the proof of A uses B),
+`IN_SECTION`, `CHILD_OF`, `CHECKS`. The closure of `USES` down to `Axiom` nodes is the
+answer to "which axioms"; a path in it is the answer to "why".
+
+### Is it correct?
+
+The axiom set of every one of the 48,591 theorems equals the output of the official
+`metamath-exe show trace_back /axioms /essential` (48,591/48,591). Inside Relate, one
+Cypher statement recomputes the closure of every theorem from the 126 axioms and finds
+all 1,362,649 theorem–axiom pairs identical to the stored sets (126/126 axioms).
+
+### Honest limits
+
+Search recall is modest: vector search finds an acceptable theorem in the top 10 for
+57% of 30 AI-written questions; full-text search missed its own threshold (5/10 < 7/10).
+The audience is narrow: Metamath contributors and readers, set-theory teachers, and AI
+tools that work with formal libraries.
+
+---
+
+## Built with
+
+Relate (relate CLI 1.5.0, `relate-db` 1.5.0 Python package), Python 3.11, Cypher,
+fastembed + BAAI/bge-small-en-v1.5, MCP (official Python SDK), rich, numpy, Metamath
+`set.mm`, metamath-exe (validation only).
+
+## Statement of Relate Product capabilities used (required)
+
+| Capability | Where |
+|---|---|
+| **Directory store** (persistent, committed to the repo: `data/axiomtrace/`, 65.3 MB Parquet), opened read-only by several processes at once | everything |
+| **Embedded Python API** (`relate-db` 1.5.0, `relate.connect(..., read_only=True)`) | the `axiomtrace` CLI and MCP wrapper |
+| **relate CLI** (`relate --read-only --database ... "<Cypher>"`, `relate info`, `relate clone` for compaction during the build) | README commands, build |
+| **Cypher**: `MATCH`, `COUNT {}`, `CALL (x) { ... }` subqueries, **quantified path patterns** (`-[:USES]->+`) for forward and reverse reachability, **`SHORTEST 1`** paths | closure, `why`, in-graph verification |
+| **Full-text index** (BM25, english analyzer) and `SEARCH` | `search --mode fulltext` |
+| **Vector index** (INT8, cosine) with an in-index `WHERE` filter on graph-derived node properties | default search, `alt`, `constraint-demo` |
+| **Hybrid search** `COMBINE ... USING WRRF` (preview feature `hybrid-search`) | `search --mode hybrid` |
+| **MCP server** `relate serve --mcp stdio --read-only` (tools `get_schema`, `read_cypher`; writes refused) | AI assistant access |
+
+Not used: Bolt/HTTP server, WebAssembly, Neo4j/Aura connection, `relate pull/push`.
+
+## Third-party tools, datasets and models
+
+Licenses as declared in package metadata / repository license files, checked
+2026-12-06.
+
+| Item | Use | License |
+|---|---|---|
+| Metamath `set.mm`, commit `e8e63547` | the dataset | CC0 1.0 (stated in the `set.mm` header; GitHub reports "NOASSERTION" for the repo) |
+| metamath-exe, commit `580b4bd5` | validation oracle only, built from source on Linux | GPL-2.0 (GitHub license API) |
+| relate CLI 1.5.0 / `relate-db` 1.5.0 | database | Apache-2.0 (CLI `--version`; package classifier) |
+| fastembed 0.9.1 | embeddings | Apache-2.0 |
+| BAAI/bge-small-en-v1.5 (ONNX `Qdrant/bge-small-en-v1.5-onnx-Q`) | embedding model | MIT (Hugging Face model card metadata, both repos) |
+| onnxruntime 1.32.0 | model runtime (fastembed dependency) | MIT |
+| tokenizers 0.23.3, huggingface-hub 1.33.0 | fastembed dependencies | Apache-2.0 |
+| mcp 2.3.0 | MCP server/client | MIT |
+| rich 15.0.0 | terminal tables | MIT |
+| numpy 2.4.6 | vectors | BSD-3-Clause and others |
+| ffmpeg | demo video assembly | **[CHECK]** build/license of the ffmpeg binary used (not checked) |
+
+No paid service, no LLM and no API key is needed to run the project.
+
+## AI tools used (required)
+
+Code, documentation, the evaluation questions and the audit of the 30 search questions
+were written with Claude Code (Anthropic) under the author's direction. The 30 + 10
+evaluation questions are AI-written and were not reviewed by a human; the question
+audit was a separate AI pass (`eval/question-audit.md`). The demo video's subtitles
+were written with AI help, and its screen capture and editing were scripted with Claude
+Code; all footage is live output of the project. No AI voice is used.
+**[CHECK]** The current draft pipeline in `video/` uses edge-tts (a synthetic voice);
+the "No AI voice" sentence is only true if the final video uses the author's own voice
+or subtitles only.
+
+## One-line AI disclosure for the video description
+
+Built, documented and scripted for screen capture with an AI coding assistant (Claude
+Code) under the author's direction; subtitles written with AI help; all footage is live
+output of the project; no AI voice.
+
+## Links **[CHECK]**
+
+- Repository: https://github.com/yfdcbigb/axiom-trace-relate (public, topics `relate`,
+  `relate-neo4j-hackathon`)
+- Video: (to add)
+- Screenshots: 3–5, e.g. `axiomtrace why zorn ax-ac2`, `axiomtrace axioms zorn` with
+  the in-graph line, `constraint-demo`, the MCP session (to add)
