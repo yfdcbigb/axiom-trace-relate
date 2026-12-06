@@ -88,7 +88,7 @@ PATH; Claude Code logged in.
 
 ## Capture (the owner runs this; the PC must be left alone)
 
-From this checkout (`D:\makefun\relate2026\atr-video`, branch `video-subs`):
+From the repository root (`D:\makefun\relate2026\axiom-trace-relate`):
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File video\record_all.ps1 -Assemble

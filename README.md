@@ -296,8 +296,8 @@ installer (it takes the latest release, v1.5.0 on 2026-12-06; the version is pri
 search` after `pip install .`, asserts their key outputs (`scripts/ci_quickstart.sh`,
 `scripts/ci_assert.py`: the counts, 2p2e4's 15 axioms, the zorn → ax-ac2 chain, zorn's
 22 axioms in the graph = stored, 339 dependents of ax-ac2, `lbsex` first), then the unit
-tests. Both script modes passed locally on Windows (Git Bash) on 2026-12-06; the
-GitHub-hosted runs are not yet confirmed here (see the badge).
+tests. Both script modes passed locally on Windows (Git Bash), and the first GitHub-hosted run
+(run 47614688005, commit 51784f1, 2026-12-06) passed on both ubuntu-latest and macos-latest.
 
 ```sh
 git clone https://github.com/yfdcbigb/axiom-trace-relate.git
