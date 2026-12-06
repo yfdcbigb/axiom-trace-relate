@@ -31,7 +31,10 @@ import time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-REPO = HERE.parent
+# CODE = this checkout (video/, docs/); REPO = the checkout whose
+# .venv, data/ and build/ the commands use: $AXT_REPO (set by record_all.ps1 -Repo), else CODE.
+CODE = HERE.parent
+REPO = Path(os.environ.get("AXT_REPO") or CODE).resolve()
 PROMPT = "PS axiom-trace> "
 GREEN, DIM, RESET, BOLD = "\x1b[38;5;114m", "\x1b[38;5;245m", "\x1b[0m", "\x1b[1m"
 CLEAR = "\x1b[2J\x1b[3J\x1b[H"
@@ -252,7 +255,10 @@ def to_argv(typed):
     if head == "relate":
         return [resolve_relate()] + argv[1:]
     if head == "python":
-        return [sys.executable] + argv[1:]
+        rest = argv[1:]
+        if rest and rest[0].replace("\\", "/").startswith("video/"):
+            rest[0] = str(HERE / rest[0].replace("\\", "/")[len("video/"):])   # this checkout's scripts
+        return [sys.executable] + rest
     return argv
 
 
@@ -428,7 +434,8 @@ class Runner:
         self.wait_go()
         self.sleep(self.a.lead)
         for seg in plan["segments"]:
-            self.run_segment(seg)
+            if seg.get("kind") != "card":      # cards are drawn by assemble.py
+                self.run_segment(seg)
         self.log["end"] = self.now()
         self.w(SHOW_CURSOR)
         text = json.dumps(self.log, indent=1)
@@ -449,10 +456,10 @@ def parse(argv=None):
     ap.add_argument("--cols", type=int, default=120)
     ap.add_argument("--rows", type=int, default=33)
     ap.add_argument("--font-px", type=int, default=28, help="console font height in px (Consolas, fallback Lucida Console)")
-    ap.add_argument("--cps", type=float, default=30.0, help="typing speed, chars/s (jittered)")
+    ap.add_argument("--cps", type=float, default=45.0, help="typing speed, chars/s (jittered)")
     ap.add_argument("--pause-before-exec", type=float, default=0.6)
     ap.add_argument("--hold", type=float, default=4.0, help="default hold after output")
-    ap.add_argument("--lead", type=float, default=0.5, help="blank time at segment start")
+    ap.add_argument("--lead", type=float, default=0.4, help="blank time at segment start")
     ap.add_argument("--caption-hold", type=float, default=3.0)
     ap.add_argument("--only", help="comma-separated segment ids")
     ap.add_argument("--single", help="run just this one command (dry-run capture)")

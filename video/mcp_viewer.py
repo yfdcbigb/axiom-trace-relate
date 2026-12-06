@@ -33,9 +33,12 @@ import time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-REPO = HERE.parent
-SESSION_DOC = REPO / "docs" / "claude-code-session.md"
-MCP_JSON = REPO / ".mcp.json"
+# CODE = this checkout (video/, docs/); REPO = the checkout whose
+# .venv, data/ and build/ the commands use: $AXT_REPO (set by record_all.ps1 -Repo), else CODE.
+CODE = HERE.parent
+REPO = Path(os.environ.get("AXT_REPO") or CODE).resolve()
+SESSION_DOC = CODE / "docs" / "claude-code-session.md"
+MCP_JSON = REPO / ".mcp.json"   # claude runs in REPO (the setup validated in the headless runs)
 TOOLS = [
     "mcp__axiomtrace__get_schema",
     "mcp__axiomtrace__read_cypher",
@@ -98,7 +101,7 @@ def mcp_config():
 class Scrub:
     def __init__(self):
         pats = []
-        for p, r in ((str(REPO), "<repo>"), (str(Path.home()), "~")):
+        for p, r in ((str(REPO), "<repo>"), (str(CODE), "<repo>"), (str(Path.home()), "~")):
             for v in {p, p.replace("\\", "/"), p.replace("\\", "\\\\")}:
                 pats.append((v, r))
         pats.sort(key=lambda x: -len(x[0]))
@@ -335,7 +338,7 @@ def run_live(a, v):
     prompt = session_prompt()
     argv = [find_claude(), "-p", prompt, "--allowedTools", ",".join(TOOLS),
             "--output-format", "stream-json", "--verbose"]
-    (out / "mcp_command.json").write_text(json.dumps({"argv": argv[1:], "cwd": str(REPO)}, indent=1),
+    (out / "mcp_command.json").write_text(json.dumps({"argv": argv[1:], "cwd": str(REPO), "code": str(CODE)}, indent=1),
                                           encoding="utf-8")
     backup = REPO / ".mcp.json.video-backup"
     moved = False

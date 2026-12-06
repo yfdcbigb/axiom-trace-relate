@@ -1,8 +1,9 @@
 """TEST ONLY: a synthetic raw capture + fake timing log for testing video/assemble.py
-without a screen capture. The clip is an ffmpeg test pattern labelled SYNTHETIC; the
-timing log mimics term_runner.py (typing at 30 chars/s, the command times measured in a
---dry run, holds from segments.json, MCP waits shaped like the 18.9 s headless run).
-Never used for the real video.
+without a screen capture. The clip is a dark terminal-coloured frame with a SYNTHETIC
+label, a running clock and a few text lines at the top (so the auto-zoom has something to
+measure); the timing log mimics term_runner.py using the estimates of video/timing.py
+(typing speed, command run times from the --dry runs, holds from segments.json, MCP waits
+shaped like the headless run). Never used for the real video.
 
   python video/make_synthetic.py [--out D:\\makefun\\relate2026\\video\\test\\capture_synth]
 """
@@ -11,31 +12,33 @@ import json
 import subprocess
 from pathlib import Path
 
+import timing
+
 HERE = Path(__file__).resolve().parent
-EXEC = {"store": [5.25], "search": [6.24], "why": [4.62], "mcp": [28.0], "web": [5.9],
-        "alt": [4.95, 6.86], "verify": [4.02]}       # seconds, from the --dry run (mcp: estimate)
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--out", default=r"D:\makefun\relate2026\video\test\capture_synth")
-    ap.add_argument("--size", default="1680x924")
+    ap.add_argument("--size", default="1680x1232", help="raw size (120x44 cells of Consolas 28 px)")
     a = ap.parse_args()
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
-    plan = json.loads((HERE / "segments.json").read_text(encoding="utf-8"))
+    plan = timing.load_plan()
     t = 1.0
     segs = []
     for seg in plan["segments"]:
+        if seg.get("kind") == "card":
+            continue
         s = {"id": seg["id"], "start": round(t, 3), "commands": []}
-        t += 0.5
+        t += timing.EST_LEAD
         for i, cmd in enumerate(seg["commands"]):
             c = {"type": cmd["type"], "type_start": round(t, 3)}
-            t += len(cmd["type"]) / 30.0
+            t += len(cmd["type"]) / timing.EST_CPS
             c["type_end"] = round(t, 3)
-            t += 0.6
+            t += timing.EST_PAUSE
             c["exec_start"] = round(t, 3)
-            dur = EXEC[seg["id"]][i]
+            dur = timing.EST_EXEC[seg["id"]][i]
             if seg.get("kind") == "mcp":
                 st = t
                 waits = [(0.6, 6.5), (7.0, 10.0), (10.5, 14.0), (14.5, 18.0), (18.5, 22.0)]
@@ -48,22 +51,27 @@ def main():
             t += cmd["hold"]
             c["hold_end"] = round(t, 3)
             s["commands"].append(c)
-        if seg.get("caption"):
-            t += 3.0
         s["end"] = round(t, 3)
         segs.append(s)
     total = t + 1.0
-    timing = {"cols": 120, "capture_start_epoch": 0, "synthetic": True, "segments": segs, "end": round(t, 3)}
-    (out / "timing.json").write_text(json.dumps(timing, indent=1), encoding="utf-8")
+    timing_log = {"cols": 120, "font": {"rows": 44}, "capture_start_epoch": 0, "synthetic": True,
+                  "segments": segs, "end": round(t, 3)}
+    (out / "timing.json").write_text(json.dumps(timing_log, indent=1), encoding="utf-8")
     (out / "mcp_events.json").write_text(json.dumps({"mode": "synthetic-test", "synthetic": True,
                                                      "result": "success", "tool_errors": 0}), encoding="utf-8")
+    lines = out / "lines.txt"
+    lines.write_text("PS axiom-trace> axiomtrace why zorn ax-ac2\n" +
+                     "\n".join(f"| {i} | synthetic output row {i:02d} | https://us.metamath.org/mpeuni/x.html |"
+                               for i in range(1, 15)), encoding="utf-8", newline="\n")
     font = "C\\:/Windows/Fonts/consola.ttf"
-    vf = (f"drawtext=fontfile='{font}':text='SYNTHETIC TEST CLIP  t=%{{pts\\:hms}}':fontsize=48:"
-          f"fontcolor=white:box=1:boxcolor=black@0.6:x=40:y=40")
+    vf = (f"drawtext=fontfile='{font}':text='SYNTHETIC TEST CLIP  t=%{{pts\\:hms}}':fontsize=28:"
+          f"fontcolor=0xB8D7A3:x=10:y=6,"
+          f"drawtext=fontfile='{font}':textfile='{lines.name}':fontsize=28:line_spacing=0:"
+          f"fontcolor=0xD4D4D4:x=10:y=40")
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i",
-                    f"testsrc2=size={a.size}:rate=30:duration={total:.3f}", "-vf", vf,
+                    f"color=c=0x161616:size={a.size}:rate=30:duration={total:.3f}", "-vf", vf,
                     "-c:v", "libx264", "-preset", "ultrafast", "-crf", "23", "-pix_fmt", "yuv420p",
-                    str(out / "raw.mkv")], check=True)
+                    "raw.mkv"], check=True, cwd=out)
     print(f"synthetic capture {total:.1f} s -> {out}")
 
 

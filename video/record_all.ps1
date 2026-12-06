@@ -21,7 +21,12 @@
   5. Cleanup (always, in finally): ffmpeg stopped with 'q' on stdin (its exact PID is
      killed only as a last resort), runner PID stopped only if it hangs, both console
      registry keys restored exactly (created keys removed), .mcp.json removed if this run created it.
-  6. -Assemble: make_voice.py (if needed), make_srt.py, assemble.py.
+  6. -Assemble: assemble.py (subtitles only, no audio; timing rule in video\timing.py).
+
+  -Repo: the checkout whose .venv, data\axiomtrace and build\ the commands use (default: this
+  checkout if it has .venv, else D:\makefun\relate2026\axiom-trace-relate, so the capture
+  also works from the video-subs worktree). The commands run with that checkout as working
+  directory; the video scripts and docs come from this checkout.
 
 .PARAMETER DryRun10s
   Styled window, types and runs `axiomtrace stats`, captures ~10 s, extracts one PNG
@@ -35,14 +40,16 @@
 param(
     [switch]$DryRun10s,
     [switch]$Assemble,
-    [switch]$Revoice,
+    [string]$Repo = "",
     [string]$Out = "D:\makefun\relate2026\video",
     [int]$Cols = 120,
-    [int]$Rows = 33,
+    # 44 rows: the longest shot (axiomtrace axioms zorn, ~43 rows) keeps its first lines on screen;
+    # assemble.py zooms shorter outputs back up (auto-zoom)
+    [int]$Rows = 44,
     [int]$FontPx = 28,
     [int]$PosX = 40,
     [int]$PosY = 40,
-    [int]$MaxCaptureSeconds = 420,
+    [int]$MaxCaptureSeconds = 360,
     # rect: capture the window's client rectangle (physical pixels, DPI-aware). If the
     # dry-run PNG is shifted/cropped, try -RectScale (1/scale, e.g. 0.8 at 125 %) or -CaptureMode title.
     [ValidateSet("rect", "title")] [string]$CaptureMode = "rect",
@@ -52,7 +59,12 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
-$Repo = Split-Path -Parent $PSScriptRoot
+$Code = Split-Path -Parent $PSScriptRoot
+if (-not $Repo) {
+    if (Test-Path (Join-Path $Code ".venv\Scripts\axiomtrace.exe")) { $Repo = $Code }
+    else { $Repo = "D:\makefun\relate2026\axiom-trace-relate" }
+}
+$Repo = (Resolve-Path $Repo).Path
 $VideoDir = $PSScriptRoot
 $VPy = Join-Path $Out ".venv\Scripts\python.exe"
 $Title = "AxiomTrace Demo"
@@ -110,7 +122,9 @@ $need = @{
     "mcp wrapper"= (Join-Path $Repo ".venv\Scripts\axiomtrace-mcp.exe");
     "video venv" = $VPy
 }
+if (-not $DryRun10s) { $need["build (verify --stratified)"] = (Join-Path $Repo "build") }
 foreach ($k in $need.Keys) { if (-not (Test-Path $need[$k])) { Stop-Abort "$k missing: $($need[$k])" } }
+Write-Step "commands run in $Repo (venv, store, build); video scripts from $VideoDir"
 if (-not (Get-Command ffmpeg -ErrorAction SilentlyContinue)) { Stop-Abort "ffmpeg not on PATH" }
 $relate = Get-Command relate -ErrorAction SilentlyContinue
 if (-not $relate -and -not (Test-Path "$env:LOCALAPPDATA\Programs\relate\relate.exe")) { Stop-Abort "relate CLI not found" }
@@ -177,7 +191,7 @@ try {
     $launcher = Join-Path $Cap "launch.ps1"
     # no chcp here: the runner sets code page 65001 itself, immediately before it sets the font
     Write-Utf8NoBom $launcher ("Set-Location '$Repo'`r`n" +
-        "`$env:PYTHONIOENCODING = 'utf-8'; `$env:PYTHONUTF8 = '1'`r`n" +
+        "`$env:PYTHONIOENCODING = 'utf-8'; `$env:PYTHONUTF8 = '1'; `$env:AXT_REPO = '$Repo'`r`n" +
         "& '$VPy' '$VideoDir\term_runner.py' $runnerArgs`r`n")
     Write-Step "opening the styled console window"
     Start-Process -FilePath "cmd.exe" -WindowStyle Hidden -ArgumentList @(
@@ -374,14 +388,7 @@ if ($DryRun10s) {
 }
 
 if ($Assemble) {
-    Push-Location $Repo
-    try {
-        if ($Revoice -or -not (Test-Path (Join-Path $Out "voice\voice_timing.json"))) {
-            & $VPy "$VideoDir\make_voice.py" --out $Out; if ($LASTEXITCODE -ne 0) { exit 1 }
-        }
-        & $VPy "$VideoDir\make_srt.py" --out $Out; if ($LASTEXITCODE -ne 0) { exit 1 }
-        & $VPy "$VideoDir\assemble.py" --capture $Cap --voice-dir (Join-Path $Out "voice") --output (Join-Path $Out "axiom-trace-demo.mp4")
-        if ($LASTEXITCODE -ne 0) { exit 1 }
-    } finally { Pop-Location }
+    & $VPy "$VideoDir\assemble.py" --capture $Cap --output (Join-Path $Out "axiom-trace-demo.mp4")
+    if ($LASTEXITCODE -ne 0) { exit 1 }
 }
 Write-Step "done"

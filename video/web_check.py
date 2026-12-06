@@ -18,7 +18,8 @@ import time
 import urllib.request
 from pathlib import Path
 
-REPO = Path(__file__).resolve().parent.parent
+# the checkout with .venv and data/: $AXT_REPO (record_all.ps1 -Repo), else this checkout
+REPO = Path(os.environ.get("AXT_REPO") or Path(__file__).resolve().parent.parent).resolve()
 HEADING = "This proof depends on axioms:"
 
 

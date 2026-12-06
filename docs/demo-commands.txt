@@ -1,32 +1,50 @@
-# Axiom Trace demo commands, in recording order (docs/video-script.md).
+# Axiom Trace demo commands, in recording order (docs/video-script.md, video/segments.json).
 # Run from the repository root after `pip install .` (or replace `axiomtrace`
 # with `python -m axiomtrace`). Lines starting with # are comments in both
-# PowerShell and bash. Wall times measured on the development PC, 2026-12-05,
-# one process per line (each includes the ~3.6 s store open). Warm-up: 4.5 s + 6.1 s.
+# PowerShell and bash. Wall times measured on the development PC (Windows 10),
+# 2026-12-05/06, one process per line (each includes the ~3.6 s store open).
+# The video is subtitles only; video/record_all.ps1 types and runs these lines live.
 
 # --- warm-up, not recorded (first store open / model load is slower) ---
 axiomtrace stats
 axiomtrace search "warm up" --k 1
 
-# 0:10-0:20  one Relate store in the repo, opened by the relate CLI (4.9 s)
+# store: one Relate store in the repo, opened by the relate CLI, no Python (4.9-5.3 s)
 relate --read-only --database data/axiomtrace "RETURN COUNT { (:Theorem) } AS theorems, COUNT { (:Axiom) } AS axioms, COUNT { ()-[:USES]->() } AS uses_edges"
 
-# 0:20-0:35  natural-language search with a choice column (6.2 s wall, 1.67 s search incl. query embedding)
+# search: natural-language search with a choice column (6.2 s wall, 1.67 s search incl. query embedding)
 axiomtrace search "Zorn's lemma: every chain has an upper bound, so there is a maximal element" --k 5
 
-# 0:35-0:55  where does the axiom of choice come from? (4.6 s)
+# why: where does the axiom of choice come from? zorn -> numth3 -> cardeqv -> axac3 -> ax-ac2 (4.6 s)
 axiomtrace why zorn ax-ac2
 
-# 0:55-1:15  MCP segment: recorded by the user in Claude Code (see docs/video-script.md).
-# Optional fallback on screen, no host needed (11.1 s, exit 0; --no-save keeps docs/mcp-session.md unchanged):
-# python scripts/mcp_demo.py --wrapper --no-save
+# chain card (no command): docs/img/zorn-ax-ac2-chain.png, rendered from the store by
+# python scripts/render_chain_png.py zorn ax-ac2
 
-# 1:15-1:25  what does it NOT need? (5.3 s), then the FR-36 line (7.7 s)
-axiomtrace alt zorn
+# closure: Zorn's axioms recomputed live in the graph (-[:USES]->+), compared with the stored set
+# (6.4-7.7 s; prints "in-graph: 22 axioms (6-10 ms) = stored: 22 (match)"; ~43 console rows)
+axiomtrace axioms zorn
+
+# impact: reverse reachability, 339 theorems depend on ax-ac2 (7.3 s; 8-15 ms in the graph)
+axiomtrace impact ax-ac2 --limit 5 --sections 3
+
+# mcp: a live headless Claude Code run calling the axiomtrace MCP tools (video/mcp_viewer.py;
+# prompt from docs/claude-code-session.md; 20-40 s)
+python video/mcp_viewer.py --live
+
+# filter: the FR-36 line, "without choice": search only 29/100 -> with the graph filter 0/100 (7.7 s)
 axiomtrace constraint-demo
 
-# 1:25-1:37  ground truth from metamath-exe: stratified 500 (3.8 s; the Check query below 3.8 s).
-# Needs build/ from scripts/build_all (present on the development PC); writes no tracked file
-# with --no-checks. Store-only alternative for a fresh clone: the relate query below.
+# verify: ground truth from metamath-exe, stratified 500 (3.8 s). Needs build/ from
+# scripts/build_all (present on the development PC); writes no tracked file with --no-checks.
 axiomtrace verify --stratified --no-checks --skip-graph
-relate --read-only --database data/axiomtrace "MATCH (c:Check) RETURN c.oracleVersion AS oracle, c.axMatch AS ax_equal, c.dfMatch AS df_equal, count(*) AS theorems"
+
+# --- not in the video (kept for reference) ---
+# what does it NOT need? choice-free look-alikes zorng / zorn2g (5.3 s)
+# axiomtrace alt zorn
+# live check against Metamath's web page (video/web_check.py, needs internet, ~6 s)
+# python video/web_check.py zorn ax-ac2
+# store-only alternative to verify for a fresh clone (no build/):
+# relate --read-only --database data/axiomtrace "MATCH (c:Check) RETURN c.oracleVersion AS oracle, c.axMatch AS ax_equal, c.dfMatch AS df_equal, count(*) AS theorems"
+# in-graph closure of ALL theorems in one statement: 45.7 s in the engine, too long for the video
+# axiomtrace verify --in-graph

@@ -1,54 +1,93 @@
 {
-  "comment": "Segment plan for video/term_runner.py. Commands are the real ones from docs/demo-commands.txt, run live from the repository root. 'type' = typed text; 'run' (optional) = argv actually executed when it differs only by resolving the installed entry point. Holds are seconds of reading time after the output (the assembler may trim them, never the typing).",
+  "comment": "The video plan, in order (docs/video-script.md). Terminal segments are run live by video/term_runner.py from the repository root: 'type' = the typed command (docs/demo-commands.txt), 'hold' = seconds recorded after the output (capture margin; video/assemble.py trims every hold to the reading rule of video/timing.py). Cards (kind=card) are drawn by video/assemble.py and skipped by the runner. 'subtitle' is the only text channel (no voiceover): every number in it and on the cards is checked against README.md / eval/results.md / validation/report.md by video/tests/test_video.py.",
   "warmup": [
     "axiomtrace stats",
     "axiomtrace search \"warm up\" --k 1"
   ],
   "segments": [
     {
+      "id": "title",
+      "kind": "card",
+      "lines": [
+        ["Which axioms does this theorem really need?", "title"],
+        ["set.mm @ e8e6354   ·   48,591 theorems   ·   126 axioms", "mono"],
+        ["Axiom Trace  ·  one Relate graph store  ·  checked against metamath-exe", "note"]
+      ],
+      "subtitle": "Metamath machine-checks every proof. But which axioms does a theorem really rest on?"
+    },
+    {
       "id": "store",
       "commands": [
-        {"type": "relate --read-only --database data/axiomtrace \"RETURN COUNT { (:Theorem) } AS theorems, COUNT { (:Axiom) } AS axioms, COUNT { ()-[:USES]->() } AS uses_edges\"", "hold": 4.0}
-      ]
+        {"type": "relate --read-only --database data/axiomtrace \"RETURN COUNT { (:Theorem) } AS theorems, COUNT { (:Axiom) } AS axioms, COUNT { ()-[:USES]->() } AS uses_edges\"", "hold": 8.0}
+      ],
+      "subtitle": "One Relate graph store in the repo. The relate CLI opens it: no Python needed."
     },
     {
       "id": "search",
       "commands": [
-        {"type": "axiomtrace search \"Zorn's lemma: every chain has an upper bound, so there is a maximal element\" --k 5", "hold": 6.0}
-      ]
+        {"type": "axiomtrace search \"Zorn's lemma: every chain has an upper bound, so there is a maximal element\" --k 5", "hold": 7.5}
+      ],
+      "subtitle": "Plain-English search finds Zorn's lemma. Look-alikes differ: zorng needs no choice, zorn does."
     },
     {
       "id": "why",
       "commands": [
         {"type": "axiomtrace why zorn ax-ac2", "hold": 9.0}
-      ]
+      ],
+      "subtitle": "Where does choice come in? The graph gives the path: zorn to ax-ac2 in 4 proof steps."
+    },
+    {
+      "id": "chain",
+      "kind": "card",
+      "image": "docs/img/zorn-ax-ac2-chain.png",
+      "subtitle": "The same chain, drawn from the store."
+    },
+    {
+      "id": "closure",
+      "commands": [
+        {"type": "axiomtrace axioms zorn", "hold": 8.5}
+      ],
+      "subtitle": "Recomputed live in the graph by one path query: 22 axioms, equal to the stored set."
+    },
+    {
+      "id": "impact",
+      "commands": [
+        {"type": "axiomtrace impact ax-ac2 --limit 5 --sections 3", "hold": 6.5}
+      ],
+      "subtitle": "The reverse: 339 theorems depend on ax-ac2, found in milliseconds."
     },
     {
       "id": "mcp",
       "kind": "mcp",
       "commands": [
-        {"type": "python video/mcp_viewer.py --live", "hold": 3.5}
-      ]
+        {"type": "python video/mcp_viewer.py --live", "hold": 9.5}
+      ],
+      "subtitle": "A real AI host: Claude Code calls the axiomtrace MCP tools and gets the same chain, with evidence."
     },
     {
-      "id": "web",
+      "id": "filter",
       "commands": [
-        {"type": "python video/web_check.py zorn ax-ac2", "hold": 4.0}
-      ]
-    },
-    {
-      "id": "alt",
-      "commands": [
-        {"type": "axiomtrace alt zorn", "hold": 2.5},
-        {"type": "axiomtrace constraint-demo", "hold": 4.0}
-      ]
+        {"type": "axiomtrace constraint-demo", "hold": 9.0}
+      ],
+      "subtitle": "10 questions asking for 'without choice': search alone, 29/100 hits use choice. With the graph filter: 0/100."
     },
     {
       "id": "verify",
       "commands": [
-        {"type": "axiomtrace verify --stratified --no-checks --skip-graph", "hold": 3.0}
+        {"type": "axiomtrace verify --stratified --no-checks --skip-graph", "hold": 9.0}
       ],
-      "caption": "All 48,591 theorems: 48,591/48,591 axiom sets equal to metamath-exe (validation/report.md)"
+      "subtitle": "Ground truth is Metamath's own program: 500 sampled theorems match here, all 48,591 in the full run."
+    },
+    {
+      "id": "end",
+      "kind": "card",
+      "lines": [
+        ["Vector search recall@10 57%   ·   hybrid 47%", "head"],
+        ["(30 questions, trend only)", "note"],
+        ["github.com/yfdcbigb/axiom-trace-relate", "url"],
+        ["No API key needed", "accent"]
+      ],
+      "subtitle": "Search recall is modest; the graph answers are exact and checked. No API key needed."
     }
   ]
 }
