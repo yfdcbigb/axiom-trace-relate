@@ -113,3 +113,17 @@ Oracle: metamath-exe show trace_back /axioms /essential, "Metamath - Version 0.2
 
 - Setup: native relate serve --mcp stdio --read-only + axiomtrace-mcp wrapper open; 2 Python read-only processes holding the store 4 s each (overlapping); relate CLI --read-only query during the overlap
 - All succeeded: **True**
+
+## README quick-start timings
+
+Measured 2026-12-06 (UTC+8) on Windows 10 Pro 19045, Xeon E5-2686 v4, relate CLI 1.5.0, Python 3.11.9, dev checkout. wall = whole process incl. ~4 s store open; engine = relate --timings elapsed_ms.
+
+| Command | Wall | Engine |
+|---|---|---|
+| 1. node and edge counts | 5.69 s / 5.18 s |  |
+| 2. stored axioms of 2p2e4 | 4.37 s / 4.4 s |  |
+| 3. SHORTEST 1 zorn -> ax-ac2 | 4.26 s / 4.3 s | 32.6 ms |
+| 4. in-graph closure of zorn vs stored (22 = 22, same set) | 4.31 s / 4.23 s | 37.4 ms |
+| axiomtrace why zorn ax-ac2 | 5.09 s | query 0.17 s |
+| axiomtrace axioms 2p2e4 | 5.04 s |  |
+| axiomtrace search "every vector space has a basis" --k 5 (model cached) | 7.45 s |  |

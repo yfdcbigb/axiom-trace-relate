@@ -131,7 +131,28 @@ def render(meta):
         out += ["## Go/No-Go 5(d): concurrent read-only opens", "",
                 f"- Setup: {cc['setup']}",
                 f"- All succeeded: **{cc['allOk']}**", ""]
+    out += _render_extra(meta)
     return "\n".join(out)
+
+
+def _secs(x):
+    return " / ".join(f"{s} s" for s in x) if isinstance(x, list) else f"{x} s"
+
+
+def _render_extra(meta):
+    """Sections added in the 2026-12-06 run: README timings, in-graph closure, impact."""
+    out = []
+    qt = meta.get("quickstartTimings")
+    if qt:
+        out += ["## README quick-start timings", "",
+                f"Measured {qt['measuredAt']} on {qt['machine']}. {qt['note']}.", "",
+                "| Command | Wall | Engine |", "|---|---|---|"]
+        for r in qt.get("relateCli", []) + qt.get("python", []):
+            eng = (f"{r['engineMs']} ms" if "engineMs" in r
+                   else f"query {r['querySeconds']} s" if "querySeconds" in r else "")
+            out.append(f"| {r['what']} | {_secs(r['wallSeconds'])} | {eng} |")
+        out.append("")
+    return out
 
 
 def write():

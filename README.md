@@ -2,19 +2,61 @@
 
 **Which axioms does this theorem really need?** Axiom Trace turns the 48,591
 machine-checked theorems of Metamath's `set.mm` into a [Relate](https://relatedb.ai)
-graph of who-uses-whom, so you can ask which axioms a theorem rests on, *why*
-(the shortest proof chain to that axiom), and which similar theorems avoid it —
-from a CLI, from plain `relate` Cypher, or from an AI assistant over MCP.
+graph of who-uses-whom, so you can ask which axioms a theorem rests on, *why* (the
+shortest proof chain to that axiom), and which similar theorems avoid it — from plain
+`relate` Cypher, a Python CLI, or an AI assistant over MCP.
 
-- **In the repo:** the finished Relate directory store `data/axiomtrace/` (65.3 MB,
-  with full-text and INT8 vector indexes). No `set.mm` download, no build, no API key
-  needed to use it.
-- **Checked against Metamath's own program:** the axiom set of every one of the
-  48,591 theorems equals `metamath-exe show trace_back /axioms /essential`
-  (`validation/report.md`).
-- **Honest limits:** search recall is modest (best: vector, 57% recall@10 on 30
-  questions, after fixing 4 answer lists flagged by an AI audit) and full-text search missed its own Go/No-Go threshold (5/10 < 7/10).
-  See [Results](#7-search-evaluation) and [Disclosures](#10-disclosures).
+**How we use Relate, and why**
+
+| | |
+|---|---|
+| Mode | **Directory store** `data/axiomtrace/` (65.3 MB Parquet, committed). Why: the finished graph comes with the clone (no `set.mm` download, no build, no API key); every file is < 50 MB, so it fits in git; several read-only processes (relate CLI, Python, two MCP servers) can open it at once (tested). |
+| Graph | 48,591 `:Theorem`, 126 `:Axiom`, 1,480 `:Definition` nodes; 922,775 `USES` edges (the proof of A uses B); 1,966 `:Section` nodes; provenance (`:Build`, `:Check`). |
+| What Relate does | Axiom closure with a quantified path pattern (`-[:USES]->+`, Zorn's lemma: 22 axioms in 37 ms in the engine); proof chains with `SHORTEST`; full-text and INT8 vector `SEARCH` with an in-index graph filter; read-only MCP (`relate serve`); embedded `relate-db` from Python. |
+| Why a graph | "Which axioms" is a transitive closure over 922,775 proof edges, and "why" is a path. Similarity search can find look-alike theorems but cannot say which of them avoid an axiom. |
+
+Checked against Metamath's own program: the axiom set of every one of the 48,591
+theorems equals `metamath-exe show trace_back /axioms /essential`
+([`validation/report.md`](validation/report.md)). Honest limits: search recall is
+modest (best: vector, 57% recall@10 on 30 AI-written questions) and full-text search
+missed its own Go/No-Go threshold (5/10 < 7/10); see [Results](#7-search-evaluation)
+and [Disclosures](#10-disclosures).
+
+### Try it in 5 minutes
+
+**(i) relate CLI only, no Python.** Install the relate CLI 1.5.0 (Windows:
+`irm https://relatedb.ai/install.ps1 | iex`; Linux/macOS: see relatedb.ai), clone, run:
+
+```sh
+git clone https://github.com/yfdcbigb/axiom-trace-relate.git && cd axiom-trace-relate
+# 1. node and edge counts
+relate --read-only --database data/axiomtrace --timeout 60 "RETURN COUNT { (:Theorem) } AS theorems, COUNT { (:Axiom) } AS axioms, COUNT { (:Definition) } AS definitions, COUNT { ()-[:USES]->() } AS uses_edges"
+# 2. the stored axioms of 2 + 2 = 4
+relate --read-only --database data/axiomtrace --timeout 60 "MATCH (t:Theorem {label: '2p2e4'}) RETURN t.axiomCount AS n, t.usesChoice AS choice, t.axioms AS axioms"
+# 3. the shortest proof chain from Zorn's lemma to the axiom of choice
+relate --read-only --database data/axiomtrace --timeout 60 "MATCH p = SHORTEST 1 (t:Theorem {label: 'zorn'})-[:USES]->+(a:Axiom {label: 'ax-ac2'}) RETURN [n IN nodes(p) | n.label] AS chain, length(p) AS hops"
+# 4. compute Zorn's axioms live in the graph and compare with the stored set
+relate --read-only --database data/axiomtrace --timeout 60 "MATCH (t:Theorem {label: 'zorn'})-[:USES]->+(a:Axiom) WITH t, collect(DISTINCT a.label) AS live RETURN size(live) AS in_graph, t.axiomCount AS stored, all(x IN live WHERE x IN t.axioms) AS same_set, live AS axioms"
+```
+
+Expected: 48,591 / 126 / 1,480 / 922,775; 15 axioms, no choice;
+`zorn → numth3 → cardeqv → axac3 → ax-ac2` (4 hops); `in_graph 22, stored 22,
+same_set true`. Measured on Windows 10 (each is a new process, ~4 s of which is
+opening the store): 5.2–5.7 s, 4.4 s, 4.3 s (33 ms in the engine), 4.2–4.3 s
+(37 ms in the engine).
+
+**(ii) Python** (3.11; `pip install .` pulls relate-db, fastembed, mcp, rich):
+
+```sh
+python -m venv .venv && .venv\Scriptsctivate     # Linux/macOS: source .venv/bin/activate
+pip install .
+axiomtrace why zorn ax-ac2                         # 5.1 s (query 0.17 s)
+axiomtrace axioms 2p2e4                            # 5.0 s
+axiomtrace search "every vector space has a basis" --k 5   # 7.5 s; first run downloads a 65 MB model
+```
+
+Times are wall-clock per command on Windows 10 (Xeon E5-2686 v4), store open included.
+Details and real output: [4 Setup and run](#4-setup-and-run).
 
 Contents: [1 Pitch](#1-axiom-trace-in-one-paragraph) · [2 Use case](#2-use-case) ·
 [3 How it uses Relate](#3-how-it-uses-relate) · [4 Setup and run](#4-setup-and-run) ·
@@ -175,19 +217,13 @@ More commands: `axiomtrace axioms 2p2e4` (15 axioms), `compare canth fta`,
 `alt zorn` (choice-free look-alikes: `zorng`, `zorn2g`), `constraint-demo`;
 every query command takes `--json` (labels, URLs, chain, oracle status).
 
-### Three commands without Python (FR-43)
+### Four commands without Python (FR-43)
 
-Only the relate CLI and the cloned store. (In a terminal the output is a table; when
-piped, relate prints JSON lines — add `--mode table` to force the table.)
-
-```sh
-# 1. node and edge counts
-relate --read-only --database data/axiomtrace "RETURN COUNT { (:Theorem) } AS theorems, COUNT { (:Axiom) } AS axioms, COUNT { (:Definition) } AS definitions, COUNT { ()-[:USES]->() } AS uses_edges"
-# 2. the axioms of a theorem (2 + 2 = 4)
-relate --read-only --database data/axiomtrace "MATCH (t:Theorem {label: '2p2e4'}) RETURN t.axiomCount AS n, t.usesChoice AS choice, t.axioms AS axioms"
-# 3. the shortest proof chain from Zorn's lemma to the axiom of choice
-relate --read-only --database data/axiomtrace "MATCH p = SHORTEST 1 (t:Theorem {label: 'zorn'})-[:USES]->+(a:Axiom {label: 'ax-ac2'}) RETURN [n IN nodes(p) | n.label] AS chain, length(p) AS hops"
-```
+Only the relate CLI and the cloned store; the commands are in
+[Try it in 5 minutes](#try-it-in-5-minutes). (In a terminal the output is a table; when
+piped, relate prints JSON lines — add `--mode table` to force the table. `--timeout`
+is a safety net for your own variations: always anchor a path at the named theorem or
+axiom, as these commands do.)
 
 Real output from the fresh clone (~4 s each, including process start and store open):
 
@@ -201,7 +237,13 @@ Real output from the fresh clone (~4 s each, including process start and store o
 
 | chain                                            | hops |
 | ["zorn", "numth3", "cardeqv", "axac3", "ax-ac2"] | 4    |
+
+| in_graph | stored | same_set | axioms                                              |
+| 22       | 22     | true     | ["ax-mp", "ax-1", "ax-5", "ax-2", "ax-gen", ... ]   |
 ```
+
+(Outputs 1–3 from the fresh clone; output 4 from the dev checkout, 2026-12-06, 4.2 s
+wall, 37 ms in the engine.)
 
 ## 5. Where the data lives
 

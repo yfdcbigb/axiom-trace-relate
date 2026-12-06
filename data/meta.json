@@ -298,6 +298,58 @@
     "usesEdges": 922775,
     "zMarkers": 1064061
   },
+  "quickstartTimings": {
+    "machine": "Windows 10 Pro 19045, Xeon E5-2686 v4, relate CLI 1.5.0, Python 3.11.9, dev checkout",
+    "measuredAt": "2026-12-06 (UTC+8)",
+    "note": "wall = whole process incl. ~4 s store open; engine = relate --timings elapsed_ms",
+    "python": [
+      {
+        "querySeconds": 0.17,
+        "wallSeconds": 5.09,
+        "what": "axiomtrace why zorn ax-ac2"
+      },
+      {
+        "wallSeconds": 5.04,
+        "what": "axiomtrace axioms 2p2e4"
+      },
+      {
+        "wallSeconds": 7.45,
+        "what": "axiomtrace search \"every vector space has a basis\" --k 5 (model cached)"
+      }
+    ],
+    "relateCli": [
+      {
+        "wallSeconds": [
+          5.69,
+          5.18
+        ],
+        "what": "1. node and edge counts"
+      },
+      {
+        "wallSeconds": [
+          4.37,
+          4.4
+        ],
+        "what": "2. stored axioms of 2p2e4"
+      },
+      {
+        "engineMs": 32.6,
+        "wallSeconds": [
+          4.26,
+          4.3
+        ],
+        "what": "3. SHORTEST 1 zorn -> ax-ac2"
+      },
+      {
+        "engineMs": 37.4,
+        "wallSeconds": [
+          4.31,
+          4.23
+        ],
+        "what": "4. in-graph closure of zorn vs stored (22 = 22, same set)"
+      }
+    ]
+  },
   "searchEval": {
     "errors": {},
     "extra": {
