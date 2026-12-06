@@ -135,7 +135,7 @@ separate process, so it includes the store open of ~3.6 s):
 | `axiomtrace search ...` first time (model download, 3 s of it) | 12.5 s |
 | `axiomtrace search ...` again (offline) | 6.2 s |
 | `axiomtrace constraint-demo` | 7.0 s |
-| `python -m unittest discover -s tests -t .` | 51 tests OK, 1.0 s |
+| `python -m unittest discover -s tests -t .` | 54 tests OK, 1.0 s (re-run 2026-12-06 in the dev checkout) |
 
 Real output (trimmed):
 

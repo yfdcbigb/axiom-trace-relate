@@ -98,11 +98,11 @@ Oracle: metamath-exe show trace_back /axioms /essential, "Metamath - Version 0.2
 
 | Mode | recall@1 | recall@5 | recall@10 | mean s |
 |---|---|---|---|---|
-| fulltext | 17% | 27% | 40% | 1.087 |
-| hybrid (client RRF) | 20% | 40% | 47% | 1.072 |
-| hybrid (native COMBINE) | 20% | 40% | 47% | 1.111 |
-| hybrid + graph filter (no mathbox) | 27% | 43% | 57% | 1.087 |
-| vector | 20% | 43% | 60% | 0.036 |
+| fulltext | 17% | 27% | 40% | 1.079 |
+| hybrid (client RRF) | 20% | 40% | 47% | 1.068 |
+| hybrid (native COMBINE) | 20% | 40% | 47% | 1.103 |
+| hybrid + graph filter (no mathbox) | 27% | 43% | 53% | 1.091 |
+| vector | 20% | 40% | 57% | 0.034 |
 
 - Go/No-Go 5(a), full-text q01-q10 in top 10: 5/10 (threshold 7)
 - FR-36 fulltext: choice-using results in top 10 over 10 questions: search only 33/100, with graph filter 0/100

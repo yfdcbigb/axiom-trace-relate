@@ -1,5 +1,7 @@
 # Phase B notes: search + MCP + Go/No-Go step 5
 
+> **Search recall numbers below are historical and superseded by [`eval/results.md`](../eval/results.md)** (after the 2026-12-06 label fix of q04/q17/q19/q22: vector recall@10 57%, hybrid + graph filter 53%; see `eval/question-audit.md`).
+
 All numbers were measured on the development PC (Windows 10, Xeon E5-2686 v4,
 36 logical CPUs, Python 3.11.9, relate-db 1.5.0, relate CLI 1.5.0, fastembed 0.9.1,
 mcp 2.3.0) on 2026-12-05 (UTC+8). Machine-readable copies: `data/meta.json`
