@@ -38,7 +38,9 @@ lemma brings each one in, and there is no query interface.
   proofs depend on the axiom, directly or transitively (they would need a new proof if
   it were removed), with the most-used ones and a section breakdown, computed in the
   graph in 8 ms. Checked against the client-side closure for all 126 axioms and against
-  a client-side reverse search for 20 sampled theorems: all identical.
+  a client-side reverse search for 20 sampled theorems: all identical; and against
+  metamath-exe's own `show usage <label> /recursive` for all 126 axioms and 37
+  theorems: 163/163 identical (1,566,514 dependent pairs).
 - **Without it?** `axiomtrace alt zorn` and `search ... --without choice` find similar
   theorems that avoid an axiom, by filtering vector search on the graph-derived closure.
   On 10 "without choice" questions, search alone returned 29/100 choice-dependent
