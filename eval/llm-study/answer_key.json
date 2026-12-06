@@ -1,0 +1,261 @@
+{
+ "meta": {
+  "seed": 20261206,
+  "setmm_commit": "e8e63547b2f5c3f88ca1c484a13ea3e21efc1c33",
+  "oracle": "metamath-exe 580b4bd5 show trace_back /axioms /essential",
+  "n_setmm_labels": 122001,
+  "template": "This is a question about the Metamath database set.mm (the version of December 2026, git commit e8e63547).\n\nQuestion: {question}\n\nUse any tools available to you if they help. Be concise. Whenever you mention a set.mm label, write it in backticks, for example `ax-mp`.\nEnd your reply with exactly one final line of the form\nANSWER: {fmt}"
+ },
+ "questions": {
+  "q01": {
+   "type": 1,
+   "task": "choice",
+   "stratum": "wellknown",
+   "label": "infpn",
+   "expected": "no",
+   "id": "q01"
+  },
+  "q02": {
+   "type": 2,
+   "task": "count",
+   "stratum": "wellknown",
+   "label": "sbth",
+   "expected": 17,
+   "id": "q02"
+  },
+  "q03": {
+   "type": 3,
+   "task": "chain",
+   "stratum": "wellknown",
+   "label": "lagsubg",
+   "axiom": "ax-inf2",
+   "axiom_users": 5585,
+   "valid": [
+    "fsum",
+    "fsumadd",
+    "fsumcl",
+    "fsumcl2lem",
+    "fsumcllem",
+    "fsumconst",
+    "fsumcvg",
+    "fsumf1o",
+    "fsumiun",
+    "fsumsplit",
+    "fsumss",
+    "hashiun",
+    "hashuni",
+    "lagsubg2",
+    "omex",
+    "qshash",
+    "seqex",
+    "sum0",
+    "summo",
+    "summolem2",
+    "summolem2a",
+    "sumrb",
+    "sumsn",
+    "sumsnf",
+    "sumss",
+    "sumss2",
+    "zfinf2",
+    "zsum"
+   ],
+   "n_valid": 28,
+   "id": "q03"
+  },
+  "q04": {
+   "type": 4,
+   "task": "control",
+   "stratum": "wellknown",
+   "label": "fermltl",
+   "expected": null,
+   "id": "q04"
+  },
+  "q05": {
+   "type": 1,
+   "task": "choice",
+   "stratum": "wellknown",
+   "label": "pnt",
+   "expected": "no",
+   "id": "q05"
+  },
+  "q06": {
+   "type": 2,
+   "task": "count",
+   "stratum": "choice",
+   "label": "pjssdif1i",
+   "expected": 66,
+   "id": "q06"
+  },
+  "q07": {
+   "type": 3,
+   "task": "chain",
+   "stratum": "choice",
+   "label": "itg1climres",
+   "axiom": "ax-cc",
+   "axiom_users": 1016,
+   "valid": [
+    "axcc2",
+    "axcc2lem",
+    "axcc3",
+    "axcc4",
+    "iunmbl",
+    "ovoliun",
+    "ovoliunlem3",
+    "voliun",
+    "voliunlem2",
+    "voliunlem3",
+    "volsup"
+   ],
+   "n_valid": 11,
+   "id": "q07"
+  },
+  "q08": {
+   "type": 4,
+   "task": "control",
+   "stratum": "choice",
+   "label": "eigvec1",
+   "expected": null,
+   "id": "q08"
+  },
+  "q09": {
+   "type": 1,
+   "task": "choice",
+   "stratum": "choice",
+   "label": "htth",
+   "expected": "yes",
+   "id": "q09"
+  },
+  "q10": {
+   "type": 2,
+   "task": "count",
+   "stratum": "choice",
+   "label": "pjssge0i",
+   "expected": 66,
+   "id": "q10"
+  },
+  "q11": {
+   "type": 3,
+   "task": "chain",
+   "stratum": "mathbox",
+   "label": "fourierdlem50",
+   "axiom": "ax-addf",
+   "axiom_users": 3735,
+   "valid": [
+    "addcn",
+    "dvadd",
+    "dvaddbr",
+    "dvaddf",
+    "dvcn",
+    "dvcnp2",
+    "dvcobr",
+    "dvef",
+    "dvmptadd",
+    "dvmptcmul",
+    "dvmptmul",
+    "dvmptneg",
+    "dvmptsub",
+    "dvmul",
+    "dvmulbr",
+    "dvmulf",
+    "efcn",
+    "pilem3",
+    "pire",
+    "sincn"
+   ],
+   "n_valid": 20,
+   "id": "q11"
+  },
+  "q12": {
+   "type": 4,
+   "task": "control",
+   "stratum": "mathbox",
+   "label": "press",
+   "expected": null,
+   "id": "q12"
+  },
+  "q13": {
+   "type": 1,
+   "task": "choice",
+   "stratum": "mathbox",
+   "label": "pm10.56",
+   "expected": "no",
+   "id": "q13"
+  },
+  "q14": {
+   "type": 2,
+   "task": "count",
+   "stratum": "mathbox",
+   "label": "dia2dimlem6",
+   "expected": 44,
+   "id": "q14"
+  },
+  "q15": {
+   "type": 3,
+   "task": "chain",
+   "stratum": "mathbox",
+   "label": "pridlval",
+   "axiom": "ax-nul",
+   "axiom_users": 34786,
+   "valid": [
+    "0ex",
+    "fvex",
+    "iotaex"
+   ],
+   "n_valid": 3,
+   "id": "q15"
+  },
+  "q16": {
+   "type": 4,
+   "task": "control",
+   "stratum": "random",
+   "label": "ricrcl",
+   "expected": null,
+   "id": "q16"
+  },
+  "q17": {
+   "type": 1,
+   "task": "choice",
+   "stratum": "random",
+   "label": "cleqh",
+   "expected": "no",
+   "id": "q17"
+  },
+  "q18": {
+   "type": 2,
+   "task": "count",
+   "stratum": "random",
+   "label": "fsnd",
+   "expected": 14,
+   "id": "q18"
+  },
+  "q19": {
+   "type": 3,
+   "task": "chain",
+   "stratum": "random",
+   "label": "clelab",
+   "axiom": "ax-10",
+   "axiom_users": 36969,
+   "valid": [
+    "hbe1",
+    "hbe1a",
+    "hbn1",
+    "nf5-1",
+    "nf5i",
+    "nfe1",
+    "sb5",
+    "sbalex"
+   ],
+   "n_valid": 8,
+   "id": "q19"
+  },
+  "q20": {
+   "type": 4,
+   "task": "control",
+   "stratum": "random",
+   "label": "simp3r3",
+   "expected": null,
+   "id": "q20"
+  }
+ }
+}
