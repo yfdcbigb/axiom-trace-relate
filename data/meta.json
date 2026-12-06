@@ -304,26 +304,26 @@
       "exact": {
         "FLOAT32": {
           "r@1": 0.2,
-          "r@10": 0.5666666666666667,
-          "r@5": 0.4
+          "r@10": 0.5333333333333333,
+          "r@5": 0.36666666666666664
         },
         "INT8": {
           "r@1": 0.2,
-          "r@10": 0.6,
-          "r@5": 0.43333333333333335
+          "r@10": 0.5666666666666667,
+          "r@5": 0.4
         }
       },
       "float32Store": {
         "largestFile": [
-          "nodes/18384-34403-ce40e3c7c6d87fe590f6c369a14e348c.parquet",
+          "nodes/18384-34403-5e495b3f4dca340315fd62901d16d093.parquet",
           102374608
         ],
-        "meanSeconds": 0.034,
+        "meanSeconds": 0.036,
         "r@1": 0.2,
-        "r@10": 0.5666666666666667,
-        "r@5": 0.4,
+        "r@10": 0.5333333333333333,
+        "r@5": 0.36666666666666664,
         "sizeBytes": 311183956,
-        "writeSeconds": 86.1
+        "writeSeconds": 87.1
       },
       "noQueryInstruction": {
         "r@1": 0.13333333333333333,
@@ -331,10 +331,10 @@
         "r@5": 0.26666666666666666
       },
       "sectionPrefix": {
-        "embedSeconds": 208.5,
-        "r@1": 0.1,
-        "r@10": 0.4666666666666667,
-        "r@5": 0.3333333333333333
+        "embedSeconds": 212.9,
+        "r@1": 0.13333333333333333,
+        "r@10": 0.43333333333333335,
+        "r@5": 0.3
       }
     },
     "fr36": {
@@ -358,21 +358,21 @@
     },
     "nameQueries": {
       "fulltext": {
-        "maxSeconds": 1.035,
-        "meanSeconds": 0.992,
+        "maxSeconds": 1.449,
+        "meanSeconds": 1.177,
         "r@1": 0.3,
         "r@10": 0.8,
         "r@5": 0.8
       },
       "hybrid": {
-        "maxSeconds": 1.071,
-        "meanSeconds": 1.029,
+        "maxSeconds": 1.067,
+        "meanSeconds": 1.044,
         "r@1": 0.3,
         "r@10": 0.8,
         "r@5": 0.7
       },
       "vector": {
-        "maxSeconds": 0.037,
+        "maxSeconds": 0.036,
         "meanSeconds": 0.036,
         "r@1": 0.2,
         "r@10": 0.9,
@@ -385,39 +385,39 @@
     },
     "results": {
       "fulltext": {
-        "maxSeconds": 1.174,
-        "meanSeconds": 1.087,
+        "maxSeconds": 1.126,
+        "meanSeconds": 1.079,
         "r@1": 0.16666666666666666,
         "r@10": 0.4,
         "r@5": 0.26666666666666666
       },
       "hybrid (client RRF)": {
-        "maxSeconds": 1.141,
-        "meanSeconds": 1.072,
+        "maxSeconds": 1.159,
+        "meanSeconds": 1.068,
         "r@1": 0.2,
         "r@10": 0.4666666666666667,
         "r@5": 0.4
       },
       "hybrid (native COMBINE)": {
-        "maxSeconds": 1.198,
-        "meanSeconds": 1.111,
+        "maxSeconds": 1.181,
+        "meanSeconds": 1.103,
         "r@1": 0.2,
         "r@10": 0.4666666666666667,
         "r@5": 0.4
       },
       "hybrid + graph filter (no mathbox)": {
-        "maxSeconds": 1.276,
-        "meanSeconds": 1.087,
+        "maxSeconds": 1.18,
+        "meanSeconds": 1.091,
         "r@1": 0.26666666666666666,
-        "r@10": 0.5666666666666667,
+        "r@10": 0.5333333333333333,
         "r@5": 0.43333333333333335
       },
       "vector": {
-        "maxSeconds": 0.038,
-        "meanSeconds": 0.036,
+        "maxSeconds": 0.036,
+        "meanSeconds": 0.034,
         "r@1": 0.2,
-        "r@10": 0.6,
-        "r@5": 0.43333333333333335
+        "r@10": 0.5666666666666667,
+        "r@5": 0.4
       }
     }
   },

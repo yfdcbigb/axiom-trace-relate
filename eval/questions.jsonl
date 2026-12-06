@@ -1,7 +1,7 @@
 {"id": "q01", "question": "there is no surjection from a set onto its power set", "expected": ["canth"]}
 {"id": "q02", "question": "Zorn's lemma: a partially ordered set in which every chain has an upper bound has a maximal element", "expected": ["zorn", "zorn2", "zorng", "zorn2g"]}
 {"id": "q03", "question": "every non-constant polynomial with complex coefficients has a root", "expected": ["fta"]}
-{"id": "q04", "question": "there are infinitely many prime numbers", "expected": ["infpn", "infpn2", "prmunb"]}
+{"id": "q04", "question": "there are infinitely many prime numbers", "expected": ["infpn", "infpn2", "prmunb", "prminf", "prminf2", "prmunb2"]}
 {"id": "q05", "question": "the square root of two is not a rational number", "expected": ["sqrt2irr", "sqrt2irr0"]}
 {"id": "q06", "question": "the greatest common divisor of two integers is an integer linear combination of them", "expected": ["bezout"]}
 {"id": "q07", "question": "p is prime if and only if (p-1) factorial is congruent to minus one modulo p", "expected": ["wilth"]}
@@ -14,12 +14,12 @@
 {"id": "q14", "question": "every bounded infinite set of real numbers has an accumulation point", "expected": ["bwth"]}
 {"id": "q15", "question": "a set of complex numbers is compact exactly when it is closed and bounded", "expected": ["cnheibor"]}
 {"id": "q16", "question": "expanding (a+b) to the n as a sum with binomial coefficients", "expected": ["binom"]}
-{"id": "q17", "question": "e raised to i times pi equals minus one", "expected": ["eulerid"]}
+{"id": "q17", "question": "e raised to i times pi equals minus one", "expected": ["eulerid", "efipi"]}
 {"id": "q18", "question": "the absolute value of a sum is at most the sum of the absolute values", "expected": ["abstri", "abstrii", "abstrid"]}
-{"id": "q19", "question": "the set of real numbers is not countable", "expected": ["ruc"]}
+{"id": "q19", "question": "the set of real numbers is not countable", "expected": ["ruc", "rucALT"]}
 {"id": "q20", "question": "if a prime divides a product of two integers it divides one of the factors", "expected": ["euclemma"]}
 {"id": "q21", "question": "every positive integer factors uniquely into primes", "expected": ["1arith", "1arith2"]}
-{"id": "q22", "question": "integrating the derivative of a function over an interval gives the difference of its endpoint values", "expected": ["ftc2", "ftc1"]}
+{"id": "q22", "question": "integrating the derivative of a function over an interval gives the difference of its endpoint values", "expected": ["ftc2", "ftc2nc", "ftc2re", "ftc2ditg"]}
 {"id": "q23", "question": "a differentiable function has a point where the derivative equals the average rate of change", "expected": ["mvth"]}
 {"id": "q24", "question": "the number of primes up to x grows like x divided by log x", "expected": ["pnt"]}
 {"id": "q25", "question": "the sum of the reciprocals of the squares of the positive integers equals pi squared over six", "expected": ["basel"]}

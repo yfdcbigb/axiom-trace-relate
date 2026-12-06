@@ -176,7 +176,7 @@ def main():
         try:
             res = run_mode(conn, qs, mode, qvecs, how, flt)
             results[name] = summarize(res)
-            per_q[name] = {r["id"]: (r["rank"], r["labels"][:3]) for r in res}
+            per_q[name] = {r["id"]: (r["rank"], r["labels"][:10]) for r in res}
         except Exception as e:  # spec 9.3: any error on the eval set counts
             errors[name] = f"{type(e).__name__}: {e}"
     det = {how: determinism(conn, qs, qvecs, how) for how in ("native", "client")}

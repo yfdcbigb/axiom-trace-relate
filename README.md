@@ -12,8 +12,8 @@ from a CLI, from plain `relate` Cypher, or from an AI assistant over MCP.
 - **Checked against Metamath's own program:** the axiom set of every one of the
   48,591 theorems equals `metamath-exe show trace_back /axioms /essential`
   (`validation/report.md`).
-- **Honest limits:** search recall is modest (best: vector, 60% recall@10 on 30
-  questions) and full-text search missed its own Go/No-Go threshold (5/10 < 7/10).
+- **Honest limits:** search recall is modest (best: vector, 57% recall@10 on 30
+  questions, after fixing 4 answer lists flagged by an AI audit) and full-text search missed its own Go/No-Go threshold (5/10 < 7/10).
   See [Results](#7-search-evaluation) and [Disclosures](#10-disclosures).
 
 Contents: [1 Pitch](#1-axiom-trace-in-one-paragraph) · [2 Use case](#2-use-case) ·
@@ -96,7 +96,7 @@ serving.
 | `USES` graph + `COUNT {}` | `relate --read-only --database data/axiomtrace "RETURN COUNT { (:Theorem) } AS theorems, ..."` | 48,591 theorems, 922,775 USES edges |
 | `SHORTEST` path | `axiomtrace why zorn ax-ac2` | `zorn → numth3 → cardeqv → axac3 → ax-ac2`, 4 hops, each hop re-checked as a `USES` edge |
 | Full-text `SEARCH` (BM25, english analyzer) | `axiomtrace search "..." --mode fulltext` | recall@10 40% on 30 questions; ~1.1 s/query |
-| Vector `SEARCH`, INT8, cosine, with in-index `WHERE t.usesChoice = false` | `axiomtrace search "every vector space has a basis"` | `lbsex` (choice: yes) first; recall@10 60%; 0.036 s/query |
+| Vector `SEARCH`, INT8, cosine, with in-index `WHERE t.usesChoice = false` | `axiomtrace search "every vector space has a basis"` | `lbsex` (choice: yes) first; recall@10 57%; 0.034 s/query |
 | `COMBINE ... USING WRRF` (preview `hybrid-search`) + client RRF fallback | `axiomtrace search "..." --mode hybrid [--hybrid client]` | recall@10 47% (both); identical rankings |
 | Graph filter inside search (FR-36) | `axiomtrace constraint-demo` | search only 29/100 results use choice → with filter 0/100 |
 | Read-only MCP server | `relate serve --database data/axiomtrace --mcp stdio --read-only` | tools `get_schema`, `read_cypher`; writes refused (`docs/mcp-session.md`) |
@@ -259,29 +259,34 @@ relate --read-only --database data/axiomtrace "MATCH (t:Theorem {label: 'zorn'})
 ## 7. Search evaluation
 
 From `eval/results.md` (`python eval/run_eval.py`). 30 questions written by the AI
-author, 1–4 acceptable labels each; recall@k = share of questions with an acceptable
+author, 1–6 acceptable labels each; recall@k = share of questions with an acceptable
 label in the top k. **Small and AI-written: the numbers show a trend only.**
 
 **Question audit** ([`eval/question-audit.md`](eval/question-audit.md)): a separate AI
 pass (a fresh Claude Code session, i.e. the same tool that wrote them, which saw the
 questions, expected labels and set.mm statements/comments, but no search results) checked each question for match,
-ambiguity, name leaks and naturalness: **17 ok, 9 minor, 4 problem**. The 4 problems are
-expected-label lists that miss an equally valid theorem or include a wrong one — q04
-(missing `prminf`), q17 (missing `efipi`, the literal "e^(iπ) = −1"), q19 (missing
-`rucALT`, identical statement), q22 (`ftc1` is FTC part 1 and should not count; missing
-`ftc2nc`). No question leaks a label name. **Not human-reviewed.** Questions and labels
-were left unchanged and nothing was re-tuned; excluding the 4 problem questions,
-recall@10 is full-text 42%, vector 58%, hybrid 50%, hybrid + graph filter 58% (vs 40 /
-60 / 47 / 57% on all 30) — a sensitivity note, not the reported result. Note that the
-vector hit on q22 (rank 2) is `ftc1`, which the audit would not accept.
+ambiguity, name leaks and naturalness: **17 ok, 9 minor, 4 problem**. The 4 problems were
+expected-label lists that missed an equally valid theorem or included a wrong one.
+**Lists for q04, q17, q19 and q22 were fixed after this independent AI audit and
+re-scored with no tuning** (same model, indexes, modes and parameters): q04 + `prminf`,
+`prminf2`, `prmunb2`; q17 + `efipi` (the literal "e^(iπ) = −1"); q19 + `rucALT`
+(identical statement); q22 − `ftc1` (FTC part 1, does not match the question) + `ftc2nc`,
+`ftc2re`, `ftc2ditg`. Question wording and the 9 "minor" items were not changed. The added
+labels turned no miss into a hit (q04 was already a hit; `prminf` also appears at rank
+3-4, `efipi` and `rucALT` in no top 10). The only change in recall comes from q22:
+the earlier vector hit (rank 2) and graph-filter hit (rank 8) were `ftc1`, so q22 is now
+a miss in every mode. Vector recall@10 went from 60% to 57%, and hybrid + graph filter
+from 57% to 53%. Full-text and hybrid are unchanged. The old numbers are kept in
+`eval/question-audit.md` (changelog). No question leaks a label name. **Not
+human-reviewed.**
 
 | Mode | recall@1 | recall@5 | recall@10 | mean s/query |
 |---|---|---|---|---|
-| full-text (BM25) | 17% | 27% | 40% | 1.087 |
-| **vector (INT8, default)** | 20% | 43% | **60%** | 0.036 |
-| hybrid, native `COMBINE` | 20% | 40% | 47% | 1.111 |
-| hybrid, client RRF | 20% | 40% | 47% | 1.072 |
-| hybrid + graph filter (no mathbox) | 27% | 43% | 57% | 1.087 |
+| full-text (BM25) | 17% | 27% | 40% | 1.079 |
+| **vector (INT8, default)** | 20% | 40% | **57%** | 0.034 |
+| hybrid, native `COMBINE` | 20% | 40% | 47% | 1.103 |
+| hybrid, client RRF | 20% | 40% | 47% | 1.068 |
+| hybrid + graph filter (no mathbox) | 27% | 43% | 53% | 1.091 |
 
 - **Go/No-Go 5(a) failed:** full-text search found an acceptable label in the top 10
   for **5 of the first 10 questions — below the 7/10 threshold.** Questions that
@@ -290,8 +295,10 @@ vector hit on q22 (rank 2) is `ftc1`, which the audit would not accept.
   MCP wrapper. Search was not tuned further.
 - Full-text and hybrid take ~1.1 s per query regardless of the query (Relate 1.5
   full-text cost on this index); the 1 s target is met by vector search only.
-- The "no mathbox" row is favourable by construction (all expected labels are in the
-  main body).
+- The "no mathbox" row is favourable to the question set: every question has at least
+  one expected label in the main body. Four of the labels added in the fix (`prminf2`,
+  `prmunb2`, `ftc2nc`, `ftc2re`) are mathbox theorems and cannot be returned by this
+  mode.
 
 ### "Without choice": what the graph adds (FR-36)
 
@@ -393,8 +400,10 @@ The oracle file is regenerated on Linux/macOS with `scripts/oracle_metamath.sh`
 - **AI use:** code, documentation, the evaluation questions and this README were
   written with an AI coding assistant (Claude Code) under the author's direction. The
   30 + 10 evaluation questions are AI-written. The 30 search questions were audited by a
-  separate AI pass (`eval/question-audit.md`: 17 ok, 9 minor, 4 problem); they have
-  **not** been reviewed by a human, and the 10 constraint questions were not audited.
+  separate AI pass (`eval/question-audit.md`: 17 ok, 9 minor, 4 problem). The expected
+  labels of the 4 problem questions were then fixed and re-scored with no tuning (old
+  numbers in the audit's changelog). The questions have **not** been reviewed by a
+  human, and the 10 constraint questions were not audited.
 - **Oracle provenance:** metamath-exe was built from source on Linux (commit
   `580b4bd5…`, "Metamath - Version 0.200.pre 17-Aug-2026"), not a Windows binary; its
   raw output is committed as `validation/oracle/metamath_trace_back_raw.txt.gz`.

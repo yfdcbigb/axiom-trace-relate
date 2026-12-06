@@ -10,6 +10,7 @@
 > ftc2nc, basellem9, cayley) were re-checked afterwards to exist as `$p` statements in `set.mm`.
 > The questions and expected labels were **not changed** after this audit and nothing was re-tuned;
 > `eval/results.md` still scores against the original lists.
+> **Update 2026-12-06:** the lists of q04, q17, q19 and q22 were later fixed and re-scored; see the changelog at the end.
 
 This audit was done by a separate AI pass (Claude), not a human, in a session separate from the one that wrote the questions. I read each question's expected label(s), statement, and comment from `audit_input.json`. I then grepped `set.mm` for three things: the `$e` hypotheses of deduction-form theorems (`ph -> ...`), other theorems with the same or equivalent statement (closed, deduction, and biconditional forms, ALT/choice-free versions, lemmas with identical conclusions, and mathbox variants), and other theorems whose comments name the same result. Every alternative label listed below was confirmed to exist in `set.mm` as a `$p` statement. Under the scoring rule (any expected label in the top 10), a missing alternative matters most when it has the same statement as an expected label or matches the question's wording more literally. In those cases I gave the verdict "problem". Missing variants that are weaker, more specialised, or lemmas got "minor".
 
@@ -121,6 +122,8 @@ PROBLEM_IDS q04,q17,q19,q22
 
 ## Sensitivity note (not a re-scoring)
 
+> **Superseded** by the 2026-12-06 label fix and re-score (see the changelog below); kept for the record.
+
 Computed from the per-question ranks in `eval/results.md`, unchanged. Dropping the 4 "problem"
 questions (q04, q17, q19, q22) leaves 26 questions:
 
@@ -137,3 +140,64 @@ The ranking of the modes does not change. Two caveats, in opposite directions:
   Whether `ftc2` is also in that top 10 is not recorded (`results.json` keeps only the top 3).
 - Missing equivalent labels (efipi, rucALT, prminf, ...) can only turn misses into hits; they were
   not added, so the official numbers may understate recall slightly on those items.
+
+## Changelog: 2026-12-06 label fix and re-score
+
+The owner approved fixing the expected-label lists of the 4 "problem" questions. Every new
+label was first checked to exist as a `Theorem` node (with a vector) in `data/axiomtrace`. All 8 exist.
+`prminf2`, `prmunb2`, `ftc2nc` and `ftc2re` are mathbox theorems, so the
+"no mathbox" mode cannot return them.
+
+| id | old expected | new expected | why (from the audit) |
+|---|---|---|---|
+| q04 | infpn, infpn2, prmunb | infpn, infpn2, prmunb, prminf, prminf2, prmunb2 | prminf (`Prime ~~ NN`) is the most direct match; prminf2 and prmunb2 state the same result |
+| q17 | eulerid | eulerid, efipi | efipi (`exp(i·π) = -1`) is the literal statement of the question |
+| q19 | ruc | ruc, rucALT | rucALT has the identical statement `NN ~< RR` |
+| q22 | ftc2, ftc1 | ftc2, ftc2nc, ftc2re, ftc2ditg | ftc1 is FTC part 1 and does not match; ftc2nc (identical), ftc2re and ftc2ditg are FTC part 2 variants |
+
+Not changed: the wording of every question, the other 26 expected lists (including the 9
+"minor" items q01, q02, q07, q10, q12, q13, q14, q25, q28), the model, the indexes, the
+modes and every search parameter. Nothing was tuned. The only code change was that
+`eval/run_eval.py` now stores the top-10 labels per question in `results.json`, not just the top 3.
+Re-run: `.venv\Scripts\python.exe eval\run_eval.py --float32 --experiments` (the same flags
+as the previous run; 11.9 min). The old numbers come from the previous `eval/results.md`.
+
+### Recall, old -> new (30 questions)
+
+| Mode | recall@1 | recall@5 | recall@10 |
+|---|---|---|---|
+| fulltext | 17% -> 17% | 27% -> 27% | 40% -> 40% |
+| vector (INT8, store) | 20% -> 20% | 43% -> 40% | 60% -> 57% |
+| hybrid (native COMBINE) | 20% -> 20% | 40% -> 40% | 47% -> 47% |
+| hybrid (client RRF) | 20% -> 20% | 40% -> 40% | 47% -> 47% |
+| hybrid + graph filter (no mathbox) | 27% -> 27% | 43% -> 43% | 57% -> 53% |
+| FLOAT32 in a temp store, Relate vector index | 20% -> 20% | 40% -> 37% | 57% -> 53% |
+| FLOAT32 exact (numpy) | 20% -> 20% | 40% -> 37% | 57% -> 53% |
+| INT8 exact (numpy) | 20% -> 20% | 43% -> 40% | 60% -> 57% |
+| FLOAT32 exact, no bge query instruction | 13% -> 13% | 27% -> 27% | 30% -> 30% |
+| FLOAT32 exact, `[Section: ...]` prefix on texts | 10% -> 13% | 33% -> 30% | 47% -> 43% |
+
+Go/No-Go 5(a) (full-text, q01-q10): 5/10 -> 5/10, still FAIL. q04 is the only fixed question in that range,
+and it was already a hit. The name queries and FR-36 numbers were also unchanged
+(they do not use `questions.jsonl`).
+
+The variant rows store no per-question ranks. For the `[Section: ...]` row, recall@1 rose
+from 3/30 to 4/30, so a new label (probably prminf for q04 or efipi for q17) ranked first there. This was
+not recorded, so it is not verified.
+
+### New ranks for the fixed questions (rank of first acceptable label; - = not in top 10)
+
+| id | fulltext | vector | hybrid (native) | hybrid (client RRF) | hybrid + graph filter |
+|---|---|---|---|---|---|
+| q04 | 2 (infpn2) | 1 (infpn2) | 1 (infpn2) | 1 (infpn2) | 1 (infpn2) |
+| q17 | - | - | - | - | - |
+| q19 | - | 5 (ruc) | - | - | - |
+| q22 | - | - | - | - | - |
+
+- q04: the first hit was already an original label in every mode. prminf is also in the top 10 everywhere
+  (rank 3 or 4), and prminf2 is at rank 7 in vector mode.
+- q17: neither eulerid nor efipi is in the top 10 of any mode.
+- q19: unchanged. ruc is at rank 5 in vector mode, and rucALT is not in any top 10.
+- q22: the old hits were both `ftc1` (vector rank 2, graph filter rank 8). After removing
+  ftc1, no FTC part 2 label (ftc2, ftc2nc, ftc2re, ftc2ditg) is in the top 10 of any mode,
+  so q22 is now a miss everywhere. This one question explains every recall drop above.

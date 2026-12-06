@@ -4,36 +4,36 @@
    "r@1": 0.16666666666666666,
    "r@5": 0.26666666666666666,
    "r@10": 0.4,
-   "meanSeconds": 1.087,
-   "maxSeconds": 1.174
+   "meanSeconds": 1.079,
+   "maxSeconds": 1.126
   },
   "vector": {
    "r@1": 0.2,
-   "r@5": 0.43333333333333335,
-   "r@10": 0.6,
-   "meanSeconds": 0.036,
-   "maxSeconds": 0.038
+   "r@5": 0.4,
+   "r@10": 0.5666666666666667,
+   "meanSeconds": 0.034,
+   "maxSeconds": 0.036
   },
   "hybrid (native COMBINE)": {
    "r@1": 0.2,
    "r@5": 0.4,
    "r@10": 0.4666666666666667,
-   "meanSeconds": 1.111,
-   "maxSeconds": 1.198
+   "meanSeconds": 1.103,
+   "maxSeconds": 1.181
   },
   "hybrid (client RRF)": {
    "r@1": 0.2,
    "r@5": 0.4,
    "r@10": 0.4666666666666667,
-   "meanSeconds": 1.072,
-   "maxSeconds": 1.141
+   "meanSeconds": 1.068,
+   "maxSeconds": 1.159
   },
   "hybrid + graph filter (no mathbox)": {
    "r@1": 0.26666666666666666,
    "r@5": 0.43333333333333335,
-   "r@10": 0.5666666666666667,
-   "meanSeconds": 1.087,
-   "maxSeconds": 1.276
+   "r@10": 0.5333333333333333,
+   "meanSeconds": 1.091,
+   "maxSeconds": 1.18
   }
  },
  "errors": {},
@@ -299,8 +299,8 @@
    "r@1": 0.3,
    "r@5": 0.8,
    "r@10": 0.8,
-   "meanSeconds": 0.992,
-   "maxSeconds": 1.035,
+   "meanSeconds": 1.177,
+   "maxSeconds": 1.449,
    "ranks": {
     "n01": null,
     "n02": 1,
@@ -319,7 +319,7 @@
    "r@5": 0.7,
    "r@10": 0.9,
    "meanSeconds": 0.036,
-   "maxSeconds": 0.037,
+   "maxSeconds": 0.036,
    "ranks": {
     "n01": null,
     "n02": 9,
@@ -337,8 +337,8 @@
    "r@1": 0.3,
    "r@5": 0.7,
    "r@10": 0.8,
-   "meanSeconds": 1.029,
-   "maxSeconds": 1.071,
+   "meanSeconds": 1.044,
+   "maxSeconds": 1.067,
    "ranks": {
     "n01": null,
     "n02": 1,
@@ -357,13 +357,13 @@
   "exact": {
    "FLOAT32": {
     "r@1": 0.2,
-    "r@5": 0.4,
-    "r@10": 0.5666666666666667
+    "r@5": 0.36666666666666664,
+    "r@10": 0.5333333333333333
    },
    "INT8": {
     "r@1": 0.2,
-    "r@5": 0.43333333333333335,
-    "r@10": 0.6
+    "r@5": 0.4,
+    "r@10": 0.5666666666666667
    }
   },
   "noQueryInstruction": {
@@ -372,22 +372,22 @@
    "r@10": 0.3
   },
   "sectionPrefix": {
-   "r@1": 0.1,
-   "r@5": 0.3333333333333333,
-   "r@10": 0.4666666666666667,
-   "embedSeconds": 208.5
+   "r@1": 0.13333333333333333,
+   "r@5": 0.3,
+   "r@10": 0.43333333333333335,
+   "embedSeconds": 212.9
   },
   "float32Store": {
-   "writeSeconds": 86.1,
+   "writeSeconds": 87.1,
    "sizeBytes": 311183956,
    "largestFile": [
-    "nodes/18384-34403-ce40e3c7c6d87fe590f6c369a14e348c.parquet",
+    "nodes/18384-34403-5e495b3f4dca340315fd62901d16d093.parquet",
     102374608
    ],
    "r@1": 0.2,
-   "r@5": 0.4,
-   "r@10": 0.5666666666666667,
-   "meanSeconds": 0.034
+   "r@5": 0.36666666666666664,
+   "r@10": 0.5333333333333333,
+   "meanSeconds": 0.036
   }
  },
  "perQuestion": {
@@ -397,7 +397,14 @@
     [
      "quslem",
      "2pwne",
-     "ofoafo"
+     "ofoafo",
+     "pwidg",
+     "pwexb",
+     "pjfo",
+     "znzrhfo",
+     "setcepi",
+     "0nep0",
+     "f1oexbi"
     ]
    ],
    "q02": [
@@ -405,7 +412,14 @@
     [
      "zorn",
      "zornn0",
-     "zorn2"
+     "zorn2",
+     "lbsextlem3",
+     "zorng",
+     "zornn0g",
+     "chnpolleha",
+     "sorpssuni",
+     "gexcl3",
+     "alexsubALTlem2"
     ]
    ],
    "q03": [
@@ -413,7 +427,14 @@
     [
      "sinnpoly",
      "cjnpoly",
-     "cos9thpiminplylem1"
+     "cos9thpiminplylem1",
+     "cos9thpiminplylem2",
+     "plyn0mulidp",
+     "fta",
+     "cos9thpiminplylem5",
+     "dgrnznn",
+     "mnccoe",
+     "tannpoly"
     ]
    ],
    "q04": [
@@ -421,7 +442,14 @@
     [
      "prime",
      "infpn2",
-     "infpn"
+     "infpn",
+     "prminf",
+     "fiphp3d",
+     "dirith2",
+     "mvtinf",
+     "odf1o1",
+     "esumpinfsum",
+     "pellexlem4"
     ]
    ],
    "q05": [
@@ -429,7 +457,14 @@
     [
      "sqrtqaa",
      "sqrtnzqaa",
-     "zsqrtelqelz"
+     "zsqrtelqelz",
+     "sqrtneg",
+     "sqrtnegd",
+     "sqrtneglem",
+     "qsqcl",
+     "et-sqrtnegnre",
+     "sqrtnegnre",
+     "sqrt2irr0"
     ]
    ],
    "q06": [
@@ -437,7 +472,14 @@
     [
      "fltgcdagcdc",
      "fltgcdbgcdc",
-     "lcmgcdnn"
+     "lcmgcdnn",
+     "gcdmultipled",
+     "dvdsgcdidd",
+     "coprmdvds1",
+     "coprmgcdb",
+     "gcdle1d",
+     "gcdle2d",
+     "lcmgcdeq"
     ]
    ],
    "q07": [
@@ -445,7 +487,14 @@
     [
      "ps-2b",
      "ps-2c",
-     "numclwwlk5"
+     "numclwwlk5",
+     "ps-1",
+     "gausslemma2d",
+     "xnegmnf",
+     "xnegpnf",
+     "stoweidlem30",
+     "stoweidlem37",
+     "stoweidlem38"
     ]
    ],
    "q08": [
@@ -453,7 +502,14 @@
     [
      "ps-2b",
      "ps-2c",
-     "cncongrprm"
+     "cncongrprm",
+     "numclwwlk5",
+     "clwlksndivn",
+     "gausslemma2d",
+     "proththd",
+     "numclwwlk8",
+     "prime",
+     "subgpgp"
     ]
    ],
    "q09": [
@@ -461,7 +517,14 @@
     [
      "pythagtrip",
      "pjpyth",
-     "pjpythi"
+     "pjpythi",
+     "cos3t",
+     "sin3t",
+     "fmla",
+     "ralxp3",
+     "ralxp3f",
+     "pjopyth",
+     "pjopythi"
     ]
    ],
    "q10": [
@@ -469,7 +532,14 @@
     [
      "tgqtop",
      "uhgreq12g",
-     "2clim"
+     "2clim",
+     "ackardcard",
+     "homfeqd",
+     "eqwrd",
+     "swrdspsleq",
+     "kardcard",
+     "kardcard2b",
+     "lbspropd"
     ]
    ],
    "q11": [
@@ -477,7 +547,14 @@
     [
      "dfac8b",
      "ween",
-     "numacn"
+     "numacn",
+     "wepwso",
+     "isores1",
+     "isores2",
+     "fnwe2",
+     "weiunwe",
+     "weexenwe",
+     "ltbwe"
     ]
    ],
    "q12": [
@@ -485,7 +562,14 @@
     [
      "lbsex",
      "lbsexg",
-     "lbsind"
+     "lbsind",
+     "hlvc",
+     "lmhmlvec2",
+     "tgdom",
+     "exsslsb",
+     "lvecisfrlm",
+     "hlnv",
+     "hlnvi"
     ]
    ],
    "q13": [
@@ -493,7 +577,14 @@
     [
      "ivthicc",
      "dveq0",
-     "cnmpopc"
+     "cnmpopc",
+     "signlem0",
+     "signswch",
+     "cncfiooiccre",
+     "icccncfext",
+     "cosne0",
+     "pn0sr",
+     "cxpcn3"
     ]
    ],
    "q14": [
@@ -501,7 +592,14 @@
     [
      "fimaxre2",
      "fourierdlem48",
-     "fourierdlem49"
+     "fourierdlem49",
+     "taupilemrplb",
+     "is1stc",
+     "supicc",
+     "iccpartxr",
+     "supiccub",
+     "fimaxre",
+     "supsr"
     ]
    ],
    "q15": [
@@ -509,7 +607,14 @@
     [
      "cnheibor",
      "cnllycmp",
-     "reheibor"
+     "reheibor",
+     "reusq0",
+     "cmpcld",
+     "icccmp",
+     "cnrbas",
+     "cntotbnd",
+     "caubnd",
+     "climbdd"
     ]
    ],
    "q16": [
@@ -517,7 +622,14 @@
     [
      "bccolsum",
      "bcnm1",
-     "bcn2p1"
+     "bcn2p1",
+     "hashbc2",
+     "bcn2m1",
+     "bclbnd",
+     "bcled",
+     "bcn1",
+     "bcn2",
+     "bcnp1n"
     ]
    ],
    "q17": [
@@ -525,7 +637,14 @@
     [
      "m1m1sr",
      "2t6m3t4e0",
-     "expm1"
+     "expm1",
+     "expm1d",
+     "1m1e0",
+     "it0e0",
+     "m1modnnsub1",
+     "hvm1neg",
+     "ixi",
+     "norm-i-i"
     ]
    ],
    "q18": [
@@ -533,7 +652,14 @@
     [
      "fsumabs",
      "iserabs",
-     "seqabs"
+     "seqabs",
+     "abs2difabs",
+     "abs2difabsd",
+     "abs2difabsi",
+     "zabsle1",
+     "abvres",
+     "padicabvf",
+     "lgslem2"
     ]
    ],
    "q19": [
@@ -541,7 +667,14 @@
     [
      "qct",
      "zct",
-     "abrexct"
+     "abrexct",
+     "mptct",
+     "rnct",
+     "aannen",
+     "aannenlem3",
+     "mpct",
+     "unctb",
+     "ctex"
     ]
    ],
    "q20": [
@@ -549,7 +682,14 @@
     [
      "divid",
      "divides",
-     "rprmdvdsprod"
+     "rprmdvdsprod",
+     "muldvds1",
+     "muldvds2",
+     "ordvdsmul",
+     "rprmdvds",
+     "muldvds1d",
+     "muldvds2d",
+     "prmdvdsexp"
     ]
    ],
    "q21": [
@@ -557,7 +697,14 @@
     [
      "1arith2",
      "fltoprmlem1",
-     "exprmfct"
+     "exprmfct",
+     "aks4d1p8d2",
+     "reumodprminv",
+     "nn0prpwlem",
+     "ufdprmidl",
+     "pidufd",
+     "pockthg",
+     "prime"
     ]
    ],
    "q22": [
@@ -565,7 +712,14 @@
     [
      "itgspliticc",
      "itgsplitioo",
-     "itgoval"
+     "itgoval",
+     "ovolfcl",
+     "ibliooicc",
+     "iblspltprt",
+     "lbioo",
+     "ubioo",
+     "itgsubsticc",
+     "ditgeqiooicc"
     ]
    ],
    "q23": [
@@ -573,7 +727,14 @@
     [
      "fourierdlem60",
      "fourierdlem61",
-     "dvcnvre"
+     "dvcnvre",
+     "eldv",
+     "ulmdv",
+     "dvn2bss",
+     "dvbss",
+     "mvth",
+     "dvbssntr",
+     "dvferm"
     ]
    ],
    "q24": [
@@ -581,7 +742,14 @@
     [
      "readvrec",
      "extoimad",
-     "pmtridfv1"
+     "pmtridfv1",
+     "hdmapglem7",
+     "dmatmat",
+     "scmatmat",
+     "lermxnn0",
+     "rmxdioph",
+     "logdivsqrle",
+     "ltrmxnn0"
     ]
    ],
    "q25": [
@@ -589,7 +757,14 @@
     [
      "sqrecd",
      "sqrecii",
-     "msqznn"
+     "msqznn",
+     "znsqcld",
+     "2sqnn",
+     "posqsqznn",
+     "dvdssqnn",
+     "sqsumi",
+     "nnlesq",
+     "resum2sqrp"
     ]
    ],
    "q26": [
@@ -597,7 +772,14 @@
     [
      "txcmp",
      "txcmpb",
-     "qtopcmp"
+     "qtopcmp",
+     "cmptop",
+     "cmpcld",
+     "hausllycmp",
+     "kgencmp",
+     "sscmp",
+     "kgencmp2",
+     "xkotop"
     ]
    ],
    "q27": [
@@ -605,7 +787,14 @@
     [
      "met2ndci",
      "met2ndc",
-     "cmssmscld"
+     "cmssmscld",
+     "iscms",
+     "cmsss",
+     "pnrmopn",
+     "cmetmet",
+     "cmetmeti",
+     "cmsms",
+     "cmetcusp1"
     ]
    ],
    "q28": [
@@ -613,7 +802,14 @@
     [
      "pgrpsubgsymg",
      "pgrpsubgsymgbi",
-     "ablnsg"
+     "ablnsg",
+     "pgp0",
+     "fingrphf",
+     "slwn0",
+     "cayleyth",
+     "oppggic",
+     "gimcnv",
+     "gimco"
     ]
    ],
    "q29": [
@@ -621,7 +817,14 @@
     [
      "oddvds2",
      "gexdvds3",
-     "fincygsubgodd"
+     "fincygsubgodd",
+     "odcau",
+     "lagsubg",
+     "fincygsubgodexd",
+     "odsubdvds",
+     "lagsubg2",
+     "cyggex",
+     "pgpfi1"
     ]
    ],
    "q30": [
@@ -629,7 +832,14 @@
     [
      "perfect",
      "naddwordnexlem3",
-     "flt4lem4"
+     "flt4lem4",
+     "4sq",
+     "sqrtnnaa",
+     "lt4addmuld",
+     "nn0sqeq1",
+     "sumcubes",
+     "cnperf",
+     "2sqlem5"
     ]
    ]
   },
@@ -639,7 +849,14 @@
     [
      "pwdjundom",
      "fosetex",
-     "pwxpndom"
+     "pwxpndom",
+     "pwxpndom2",
+     "2pwne",
+     "pwnss",
+     "fiinfnf1o",
+     "sdom0",
+     "pwne",
+     "pwfseq"
     ]
    ],
    "q02": [
@@ -647,7 +864,14 @@
     [
      "zorng",
      "zorn",
-     "zorn2"
+     "zorn2",
+     "zorn2lem1",
+     "zorn2lem2",
+     "zorn2lem3",
+     "zorn2lem4",
+     "zorn2lem5",
+     "zorn2lem6",
+     "zorn2lem7"
     ]
    ],
    "q03": [
@@ -655,7 +879,14 @@
     [
      "sqrtnpoly",
      "fta",
-     "cos9thpiminplylem5"
+     "cos9thpiminplylem5",
+     "cjnpoly",
+     "deg1ldgdomn",
+     "irngnzply1lem",
+     "ply1dg1rtn0",
+     "sinnpoly",
+     "fta1",
+     "irngnzply1"
     ]
    ],
    "q04": [
@@ -663,7 +894,14 @@
     [
      "infpn2",
      "infpn",
-     "prminf"
+     "prminf",
+     "dirith2",
+     "dirith",
+     "prmex",
+     "prminf2",
+     "prmz",
+     "pnt",
+     "evenprm2"
     ]
    ],
    "q05": [
@@ -671,7 +909,14 @@
     [
      "sqrt2irr0",
      "expnprm",
-     "sqrtnzqaa"
+     "sqrtnzqaa",
+     "sqrt2irr",
+     "cuqn2",
+     "3rt2nqz",
+     "sqrt2re",
+     "et-sqrtnegnre",
+     "sqrtnegnre",
+     "sqrtqaa"
     ]
    ],
    "q06": [
@@ -679,7 +924,14 @@
     [
      "gcdle1d",
      "gcdle2d",
-     "gcdmultipled"
+     "gcdmultipled",
+     "6gcd4e2",
+     "fltgcdbgcdc",
+     "dvdslcm",
+     "gcddvdslcm",
+     "dvdsgcdidd",
+     "fltgcdagcdc",
+     "dvds2ln"
     ]
    ],
    "q07": [
@@ -687,7 +939,14 @@
     [
      "modprm1div",
      "proththd",
-     "dvdsprime"
+     "dvdsprime",
+     "powm2modprm",
+     "prmfac1",
+     "2mulprm",
+     "ply1fermltl",
+     "pockthg",
+     "prime",
+     "pcfac"
     ]
    ],
    "q08": [
@@ -695,15 +954,29 @@
     [
      "powm2modprm",
      "dvdsprmpweq",
-     "pcid"
+     "pcid",
+     "pcidlem",
+     "pcrec",
+     "prmdvdsexp",
+     "0sgmppw",
+     "prmdvdsexpr",
+     "pcprmpw",
+     "pcprmpw2"
     ]
    ],
    "q09": [
     1,
     [
      "pythagtrip",
+     "ig1pdvds",
      "sin3t",
-     "ig1pdvds"
+     "pythagtriplem6",
+     "pythagtriplem7",
+     "addsasslem1",
+     "int-mul11d",
+     "cos3t",
+     "albidv",
+     "pythagtriplem12"
     ]
    ],
    "q10": [
@@ -711,7 +984,14 @@
     [
      "kardcard",
      "kardcard2b",
-     "hashfacen"
+     "hashfacen",
+     "karddom",
+     "hasheqf1od",
+     "hasheqf1oi",
+     "carden2b",
+     "ackardcard",
+     "kardcard2a",
+     "nehash2"
     ]
    ],
    "q11": [
@@ -719,7 +999,14 @@
     [
      "cardeqv",
      "numth3",
-     "ween"
+     "ween",
+     "acnnum",
+     "numacn",
+     "tskwe",
+     "tsrss",
+     "wofi",
+     "abweex",
+     "oien"
     ]
    ],
    "q12": [
@@ -727,7 +1014,14 @@
     [
      "lbsex",
      "lbsexg",
-     "lbsss"
+     "lbsss",
+     "exsslsb",
+     "islbs2",
+     "lvecdim",
+     "islbs5",
+     "hlvc",
+     "lbsacsbs",
+     "lssuni"
     ]
    ],
    "q13": [
@@ -735,7 +1029,14 @@
     [
      "cnmpopc",
      "icccncfext",
-     "negfcncf"
+     "negfcncf",
+     "dveq0",
+     "fourierdlem56",
+     "negcncfg",
+     "cpncn",
+     "iccshift",
+     "subcncf",
+     "subcncff"
     ]
    ],
    "q14": [
@@ -743,7 +1044,14 @@
     [
      "infcntss",
      "iccpartxr",
-     "iccpartipre"
+     "iccpartipre",
+     "pnfinf",
+     "serfre",
+     "cntotbnd",
+     "limsupre",
+     "limsupref",
+     "rexabsle",
+     "rexabslelem"
     ]
    ],
    "q15": [
@@ -751,7 +1059,14 @@
     [
      "cnheibor",
      "cmpcld",
-     "reheibor"
+     "reheibor",
+     "cntotbnd",
+     "icccmp",
+     "cnllycmp",
+     "rrnheibor",
+     "kelac1",
+     "heibor1",
+     "cnbn"
     ]
    ],
    "q16": [
@@ -759,7 +1074,14 @@
     [
      "muladd11",
      "muladd11r",
-     "addsasslem1"
+     "addsasslem1",
+     "addsasslem2",
+     "xadd4d",
+     "xnn0add4d",
+     "esumadd",
+     "esumaddf",
+     "isumadd",
+     "ltaddspos1d"
     ]
    ],
    "q17": [
@@ -767,7 +1089,14 @@
     [
      "recidnq",
      "ixi",
-     "cdlemefr32fvaN"
+     "cdlemefr32fvaN",
+     "it1ei",
+     "abslogimle",
+     "zm1nn",
+     "1exp",
+     "cdleme41fva11",
+     "m1m1sr",
+     "muls1d"
     ]
    ],
    "q18": [
@@ -775,7 +1104,14 @@
     [
      "zabsle1",
      "abvge0",
-     "lgslem2"
+     "lgslem2",
+     "absrele",
+     "zabscl",
+     "dgrmul2",
+     "abvcl",
+     "abvf",
+     "sqabsadd",
+     "sqabsaddi"
     ]
    ],
    "q19": [
@@ -783,7 +1119,14 @@
     [
      "ctex",
      "hfom",
-     "dmct"
+     "dmct",
+     "fimact",
+     "ruc",
+     "ssct",
+     "reex",
+     "nnct",
+     "nzadd",
+     "noseqex"
     ]
    ],
    "q20": [
@@ -791,7 +1134,14 @@
     [
      "muldvds1",
      "muldvds2",
-     "rprmdvds"
+     "rprmdvds",
+     "nnmul2",
+     "ordvdsmul",
+     "rprmdvdsprod",
+     "muldvds1d",
+     "muldvds2d",
+     "euclemma",
+     "nnmul2b"
     ]
    ],
    "q21": [
@@ -799,15 +1149,29 @@
     [
      "exprmfct",
      "1arith2",
-     "fltoprmlem1"
+     "fltoprmlem1",
+     "pceu",
+     "exfinfldd",
+     "prmnn",
+     "sq2reunnltb",
+     "dfprm3",
+     "prmunb2",
+     "ablfac1eu"
     ]
    ],
    "q22": [
-    2,
+    null,
     [
      "ovolfcl",
      "ftc1",
-     "itgsubst"
+     "itgsubst",
+     "itgsubsticc",
+     "itgiccshift",
+     "ioorf",
+     "ioorval",
+     "dvmptresicc",
+     "cnextfvval",
+     "iccval"
     ]
    ],
    "q23": [
@@ -815,7 +1179,14 @@
     [
      "dvf",
      "dvfcn",
-     "ftc1"
+     "ftc1",
+     "dvnf",
+     "dvef",
+     "dvcnp",
+     "mvth",
+     "dvbss",
+     "reldv",
+     "eldv"
     ]
    ],
    "q24": [
@@ -823,7 +1194,14 @@
     [
      "logbprmirr",
      "pclogsum",
-     "pcmpt2"
+     "pcmpt2",
+     "pcelnn",
+     "prm23ge5",
+     "rprmdvdsprod",
+     "rmxdioph",
+     "divdir",
+     "divdiri",
+     "divdirzi"
     ]
    ],
    "q25": [
@@ -831,7 +1209,14 @@
     [
      "sqrecd",
      "sqrecii",
-     "recmulnq"
+     "recmulnq",
+     "recid",
+     "recid2",
+     "recid2d",
+     "recidd",
+     "recidi",
+     "recidzi",
+     "rerecidd"
     ]
    ],
    "q26": [
@@ -839,7 +1224,14 @@
     [
      "txcmp",
      "ptcmp",
-     "ptcmpfi"
+     "ptcmpfi",
+     "cmptop",
+     "ptcmpg",
+     "txcmpb",
+     "tmachlem-tpcomp",
+     "sscmp",
+     "qtopcmp",
+     "txdis"
     ]
    ],
    "q27": [
@@ -847,7 +1239,14 @@
     [
      "met2ndci",
      "sigaclcuni",
-     "bcth"
+     "bcth",
+     "sigaclcu2",
+     "pnrmopn",
+     "metn0",
+     "sigaclcu",
+     "met2ndc",
+     "heibor1",
+     "iunmbl"
     ]
    ],
    "q28": [
@@ -855,7 +1254,14 @@
     [
      "pgrpsubgsymg",
      "pgrpsubgsymgbi",
-     "gimco"
+     "gimco",
+     "lmimgim",
+     "gimf1o",
+     "gimghm",
+     "ablcntzd",
+     "isgim2",
+     "fingrphf",
+     "cayleyth"
     ]
    ],
    "q29": [
@@ -863,7 +1269,14 @@
     [
      "oddvds2",
      "odsubdvds",
-     "fincygsubgodd"
+     "fincygsubgodd",
+     "gexdvds3",
+     "cyggex",
+     "odcau",
+     "lagsubg",
+     "odcl2",
+     "lsmhash",
+     "pgphash"
     ]
    ],
    "q30": [
@@ -871,7 +1284,14 @@
     [
      "resum2sqcl",
      "nnsum4primesle9",
-     "nn0sqeq1"
+     "nn0sqeq1",
+     "re2sqaddcli",
+     "2sqlem10",
+     "nnsum4primesprm",
+     "4sqlem4",
+     "4sq",
+     "2sqnn",
+     "mul4sq"
     ]
    ]
   },
@@ -881,7 +1301,14 @@
     [
      "2pwne",
      "pwne",
-     "pwdjundom"
+     "pwdjundom",
+     "quslem",
+     "fosetex",
+     "ofoafo",
+     "pwxpndom2",
+     "pwidg",
+     "pwxpndom",
+     "pwexb"
     ]
    ],
    "q02": [
@@ -889,7 +1316,14 @@
     [
      "zorn",
      "zorng",
-     "zorn2"
+     "zorn2",
+     "zornn0",
+     "zornn0g",
+     "sorpssuni",
+     "lbsextlem3",
+     "lbsextlem4",
+     "fin23lem12",
+     "frpomin"
     ]
    ],
    "q03": [
@@ -897,7 +1331,14 @@
     [
      "cjnpoly",
      "fta",
-     "sinnpoly"
+     "sinnpoly",
+     "cos9thpiminplylem5",
+     "sqrtnpoly",
+     "irngnzply1lem",
+     "mdegle0",
+     "deg1le0",
+     "dgrnznn",
+     "deg1ldg"
     ]
    ],
    "q04": [
@@ -905,7 +1346,14 @@
     [
      "infpn2",
      "infpn",
-     "prminf"
+     "prminf",
+     "dirith2",
+     "prmz",
+     "odf1o1",
+     "oddprmne2",
+     "prime",
+     "dirith",
+     "fiphp3d"
     ]
    ],
    "q05": [
@@ -913,7 +1361,14 @@
     [
      "sqrtnzqaa",
      "sqrt2irr0",
-     "sqrtqaa"
+     "sqrtqaa",
+     "et-sqrtnegnre",
+     "sqrtnegnre",
+     "qsqcl",
+     "sqrt2re",
+     "zsqrtelqelz",
+     "sqrtnnaa",
+     "sqrtsq"
     ]
    ],
    "q06": [
@@ -921,7 +1376,14 @@
     [
      "fltgcdbgcdc",
      "gcdmultipled",
-     "gcdle1d"
+     "gcdle1d",
+     "fltgcdagcdc",
+     "gcdle2d",
+     "dvdsgcdidd",
+     "lcmgcdnn",
+     "gcddvdslcm",
+     "6gcd4e2",
+     "dvds2ln"
     ]
    ],
    "q07": [
@@ -929,7 +1391,14 @@
     [
      "proththd",
      "numclwwlk5",
-     "modprm1div"
+     "modprm1div",
+     "powm2modprm",
+     "prime",
+     "ps-2b",
+     "ps-2c",
+     "dvdsprime",
+     "ps-1",
+     "prmfac1"
     ]
    ],
    "q08": [
@@ -937,7 +1406,14 @@
     [
      "powm2modprm",
      "proththd",
-     "dvdsprmpweq"
+     "dvdsprmpweq",
+     "pcidlem",
+     "pcid",
+     "dvdsprmpweqle",
+     "prmexpb",
+     "ps-2b",
+     "ps-2c",
+     "cncongrprm"
     ]
    ],
    "q09": [
@@ -945,7 +1421,14 @@
     [
      "pythagtrip",
      "sin3t",
-     "cos3t"
+     "cos3t",
+     "ig1pdvds",
+     "fmla",
+     "normpythi",
+     "normpyth",
+     "pjpythi",
+     "pjpyth",
+     "pythagtriplem6"
     ]
    ],
    "q10": [
@@ -953,7 +1436,14 @@
     [
      "kardcard",
      "kardcard2b",
-     "ackardcard"
+     "ackardcard",
+     "kardcard2a",
+     "kardcard2",
+     "uhgreq12g",
+     "mthmb",
+     "glbsscl",
+     "lubsscl",
+     "tgqtop"
     ]
    ],
    "q11": [
@@ -961,7 +1451,14 @@
     [
      "ween",
      "numacn",
-     "dfac8b"
+     "dfac8b",
+     "tskwe",
+     "wofi",
+     "ltbwe",
+     "oien",
+     "acnnum",
+     "wepwso",
+     "cardeqv"
     ]
    ],
    "q12": [
@@ -969,7 +1466,14 @@
     [
      "lbsex",
      "lbsexg",
-     "exsslsb"
+     "exsslsb",
+     "hlvc",
+     "lbsss",
+     "islbs2",
+     "lbsacsbs",
+     "lmisfree",
+     "lbsel",
+     "lvecdim"
     ]
    ],
    "q13": [
@@ -977,7 +1481,14 @@
     [
      "cnmpopc",
      "dveq0",
-     "icccncfext"
+     "icccncfext",
+     "signswch",
+     "ivthicc",
+     "relogcn",
+     "negfcncf",
+     "fourierdlem56",
+     "signlem0",
+     "negcncfg"
     ]
    ],
    "q14": [
@@ -985,7 +1496,14 @@
     [
      "iccpartxr",
      "serfre",
-     "fimaxre4"
+     "fimaxre4",
+     "fimaxre2",
+     "infcntss",
+     "fourierdlem48",
+     "fourierdlem49",
+     "iccpartipre",
+     "pnfinf",
+     "taupilemrplb"
     ]
    ],
    "q15": [
@@ -993,7 +1511,14 @@
     [
      "cnheibor",
      "reheibor",
-     "cmpcld"
+     "cmpcld",
+     "cnllycmp",
+     "icccmp",
+     "cntotbnd",
+     "rrnheibor",
+     "cnbn",
+     "climbdd",
+     "climbddf"
     ]
    ],
    "q16": [
@@ -1001,7 +1526,14 @@
     [
      "bccolsum",
      "bcn2p1",
-     "lcmineqlem11"
+     "lcmineqlem11",
+     "bccl",
+     "muladd11",
+     "bcnm1",
+     "muladd11r",
+     "addsasslem1",
+     "addsasslem2",
+     "hashbc2"
     ]
    ],
    "q17": [
@@ -1009,7 +1541,14 @@
     [
      "m1m1sr",
      "ixi",
-     "expm1"
+     "expm1",
+     "expm1d",
+     "it1ei",
+     "muls1d",
+     "m1modnnsub1",
+     "hvm1neg",
+     "1tiei",
+     "addneg1mul"
     ]
    ],
    "q18": [
@@ -1017,7 +1556,14 @@
     [
      "zabsle1",
      "lgslem2",
-     "iserabs"
+     "iserabs",
+     "sqabsadd",
+     "sqabsaddi",
+     "abs2dif",
+     "abs2difabs",
+     "abs2dif2",
+     "abs2difabsd",
+     "abs2difabsi"
     ]
    ],
    "q19": [
@@ -1025,7 +1571,14 @@
     [
      "ctex",
      "zct",
-     "qct"
+     "qct",
+     "rnct",
+     "mptct",
+     "ssct",
+     "rectbntr0",
+     "cnvct",
+     "hfom",
+     "dmct"
     ]
    ],
    "q20": [
@@ -1033,7 +1586,14 @@
     [
      "muldvds1",
      "muldvds2",
-     "rprmdvdsprod"
+     "rprmdvdsprod",
+     "rprmdvds",
+     "ordvdsmul",
+     "muldvds1d",
+     "muldvds2d",
+     "euclemma",
+     "dvdsprime",
+     "prmdvdsexp"
     ]
    ],
    "q21": [
@@ -1041,7 +1601,14 @@
     [
      "1arith2",
      "exprmfct",
-     "fltoprmlem1"
+     "fltoprmlem1",
+     "ufdprmidl",
+     "prmnn",
+     "sq2reunnltb",
+     "pidufd",
+     "ablfac1eu",
+     "dfprm3",
+     "nn0prpwlem"
     ]
    ],
    "q22": [
@@ -1049,7 +1616,14 @@
     [
      "ovolfcl",
      "itgsubsticc",
-     "ioorf"
+     "ioorf",
+     "itgiccshift",
+     "ioorval",
+     "itgspliticc",
+     "itgoval",
+     "itgsplitioo",
+     "itgsubst",
+     "itg1sub"
     ]
    ],
    "q23": [
@@ -1057,7 +1631,14 @@
     [
      "fourierdlem60",
      "eldv",
-     "fourierdlem61"
+     "fourierdlem61",
+     "dvbss",
+     "mvth",
+     "ulmdv",
+     "dvn2bss",
+     "dvnbss",
+     "dvcn",
+     "dvbssntr"
     ]
    ],
    "q24": [
@@ -1065,7 +1646,14 @@
     [
      "rmxdioph",
      "logbprmirr",
-     "readvrec"
+     "readvrec",
+     "extoimad",
+     "pclogsum",
+     "pcmpt2",
+     "pmtridfv1",
+     "hdmapglem7",
+     "pcelnn",
+     "prm23ge5"
     ]
    ],
    "q25": [
@@ -1073,7 +1661,14 @@
     [
      "sqrecd",
      "sqrecii",
-     "nnrecgt0"
+     "nnrecgt0",
+     "msqznn",
+     "znsqcld",
+     "2sq2",
+     "2sqnn",
+     "recmulnq",
+     "recid",
+     "recid2"
     ]
    ],
    "q26": [
@@ -1081,7 +1676,14 @@
     [
      "txcmp",
      "txcmpb",
-     "cmptop"
+     "cmptop",
+     "qtopcmp",
+     "ptcmp",
+     "sscmp",
+     "ptcmpfi",
+     "cmpcld",
+     "iscmp",
+     "hausllycmp"
     ]
    ],
    "q27": [
@@ -1089,7 +1691,14 @@
     [
      "met2ndci",
      "met2ndc",
-     "pnrmopn"
+     "pnrmopn",
+     "cmssmscld",
+     "iunmbl",
+     "iunmbl2",
+     "cmetmet",
+     "cmsss",
+     "cmetmeti",
+     "cmsms"
     ]
    ],
    "q28": [
@@ -1097,7 +1706,14 @@
     [
      "pgrpsubgsymgbi",
      "pgrpsubgsymg",
-     "gimco"
+     "gimco",
+     "fingrphf",
+     "cayleyth",
+     "gimcnv",
+     "slwn0",
+     "lmimgim",
+     "pgp0",
+     "gimf1o"
     ]
    ],
    "q29": [
@@ -1105,7 +1721,14 @@
     [
      "oddvds2",
      "gexdvds3",
-     "fincygsubgodd"
+     "fincygsubgodd",
+     "odsubdvds",
+     "odcau",
+     "lagsubg",
+     "cyggex",
+     "fincygsubgodexd",
+     "odcl2",
+     "lagsubg2"
     ]
    ],
    "q30": [
@@ -1113,7 +1736,14 @@
     [
      "nn0sqeq1",
      "4sq",
-     "resum2sqcl"
+     "resum2sqcl",
+     "2sqlem10",
+     "sumcubes",
+     "reperf",
+     "mul4sq",
+     "sqrtnnaa",
+     "resum2sqrp",
+     "sqsumi"
     ]
    ]
   },
@@ -1123,7 +1753,14 @@
     [
      "2pwne",
      "pwne",
-     "pwdjundom"
+     "pwdjundom",
+     "quslem",
+     "fosetex",
+     "ofoafo",
+     "pwxpndom",
+     "pwidg",
+     "pwxpndom2",
+     "pwexb"
     ]
    ],
    "q02": [
@@ -1131,7 +1768,14 @@
     [
      "zorn",
      "zorng",
-     "zorn2"
+     "zorn2",
+     "zornn0",
+     "zornn0g",
+     "sorpssuni",
+     "lbsextlem3",
+     "lbsextlem4",
+     "fin23lem12",
+     "frpomin"
     ]
    ],
    "q03": [
@@ -1139,7 +1783,14 @@
     [
      "cjnpoly",
      "fta",
-     "sinnpoly"
+     "sinnpoly",
+     "cos9thpiminplylem5",
+     "sqrtnpoly",
+     "irngnzply1lem",
+     "deg1le0",
+     "mdegle0",
+     "dgrnznn",
+     "deg1ldg"
     ]
    ],
    "q04": [
@@ -1147,7 +1798,14 @@
     [
      "infpn2",
      "infpn",
-     "prminf"
+     "prminf",
+     "dirith2",
+     "odf1o1",
+     "oddprmne2",
+     "prmz",
+     "prime",
+     "dirith",
+     "fiphp3d"
     ]
    ],
    "q05": [
@@ -1155,7 +1813,14 @@
     [
      "sqrtnzqaa",
      "sqrtqaa",
-     "sqrt2irr0"
+     "sqrt2irr0",
+     "et-sqrtnegnre",
+     "sqrtnegnre",
+     "qsqcl",
+     "zsqrtelqelz",
+     "sqrt2re",
+     "sqrtnnaa",
+     "sqrtmsq"
     ]
    ],
    "q06": [
@@ -1163,7 +1828,14 @@
     [
      "fltgcdbgcdc",
      "gcdmultipled",
-     "gcdle1d"
+     "gcdle1d",
+     "fltgcdagcdc",
+     "gcdle2d",
+     "dvdsgcdidd",
+     "lcmgcdnn",
+     "gcddvdslcm",
+     "6gcd4e2",
+     "dvds2ln"
     ]
    ],
    "q07": [
@@ -1171,7 +1843,14 @@
     [
      "proththd",
      "numclwwlk5",
-     "modprm1div"
+     "modprm1div",
+     "powm2modprm",
+     "prime",
+     "ps-2b",
+     "ps-2c",
+     "dvdsprime",
+     "ps-1",
+     "gausslemma2d"
     ]
    ],
    "q08": [
@@ -1179,7 +1858,14 @@
     [
      "powm2modprm",
      "proththd",
-     "dvdsprmpweq"
+     "dvdsprmpweq",
+     "pcid",
+     "pcidlem",
+     "dvdsprmpweqle",
+     "prmexpb",
+     "ps-2b",
+     "ps-2c",
+     "cncongrprm"
     ]
    ],
    "q09": [
@@ -1187,7 +1873,14 @@
     [
      "pythagtrip",
      "sin3t",
-     "cos3t"
+     "cos3t",
+     "ig1pdvds",
+     "fmla",
+     "normpyth",
+     "normpythi",
+     "pjpyth",
+     "pjpythi",
+     "pythagtriplem6"
     ]
    ],
    "q10": [
@@ -1195,7 +1888,14 @@
     [
      "kardcard",
      "kardcard2b",
-     "ackardcard"
+     "ackardcard",
+     "kardcard2a",
+     "kardcard2",
+     "uhgreq12g",
+     "mthmb",
+     "glbsscl",
+     "lubsscl",
+     "tgqtop"
     ]
    ],
    "q11": [
@@ -1203,7 +1903,14 @@
     [
      "ween",
      "numacn",
-     "dfac8b"
+     "dfac8b",
+     "tskwe",
+     "wofi",
+     "ltbwe",
+     "oien",
+     "cardeqv",
+     "acnnum",
+     "wepwso"
     ]
    ],
    "q12": [
@@ -1211,7 +1918,14 @@
     [
      "lbsex",
      "lbsexg",
-     "exsslsb"
+     "exsslsb",
+     "hlvc",
+     "islbs2",
+     "lbsss",
+     "lbsacsbs",
+     "lmisfree",
+     "lbsel",
+     "lvecdim"
     ]
    ],
    "q13": [
@@ -1219,7 +1933,14 @@
     [
      "cnmpopc",
      "dveq0",
-     "icccncfext"
+     "icccncfext",
+     "signswch",
+     "ivthicc",
+     "relogcn",
+     "negfcncf",
+     "signlem0",
+     "fourierdlem56",
+     "cncfiooiccre"
     ]
    ],
    "q14": [
@@ -1227,7 +1948,14 @@
     [
      "iccpartxr",
      "serfre",
-     "fimaxre4"
+     "fimaxre4",
+     "fimaxre2",
+     "infcntss",
+     "fourierdlem48",
+     "fourierdlem49",
+     "iccpartipre",
+     "pnfinf",
+     "taupilemrplb"
     ]
    ],
    "q15": [
@@ -1235,7 +1963,14 @@
     [
      "cnheibor",
      "reheibor",
-     "cmpcld"
+     "cmpcld",
+     "cnllycmp",
+     "icccmp",
+     "cntotbnd",
+     "rrnheibor",
+     "cnbn",
+     "climbdd",
+     "climbddf"
     ]
    ],
    "q16": [
@@ -1243,7 +1978,14 @@
     [
      "bccolsum",
      "bcn2p1",
-     "lcmineqlem11"
+     "lcmineqlem11",
+     "bccl",
+     "muladd11",
+     "bcnm1",
+     "muladd11r",
+     "addsasslem1",
+     "addsasslem2",
+     "hashbc2"
     ]
    ],
    "q17": [
@@ -1251,7 +1993,14 @@
     [
      "m1m1sr",
      "ixi",
-     "expm1"
+     "expm1",
+     "expm1d",
+     "it1ei",
+     "muls1d",
+     "m1modnnsub1",
+     "hvm1neg",
+     "1tiei",
+     "addneg1mul"
     ]
    ],
    "q18": [
@@ -1259,7 +2008,14 @@
     [
      "zabsle1",
      "lgslem2",
-     "iserabs"
+     "iserabs",
+     "sqabsadd",
+     "sqabsaddi",
+     "abs2dif",
+     "abs2dif2",
+     "abs2difabs",
+     "abs2dif2d",
+     "abs2difabsd"
     ]
    ],
    "q19": [
@@ -1267,7 +2023,14 @@
     [
      "ctex",
      "zct",
-     "qct"
+     "qct",
+     "rnct",
+     "mptct",
+     "ssct",
+     "rectbntr0",
+     "cnvct",
+     "hfom",
+     "abrexct"
     ]
    ],
    "q20": [
@@ -1275,7 +2038,14 @@
     [
      "muldvds1",
      "muldvds2",
-     "rprmdvdsprod"
+     "rprmdvdsprod",
+     "rprmdvds",
+     "ordvdsmul",
+     "muldvds1d",
+     "muldvds2d",
+     "euclemma",
+     "dvdsprime",
+     "prmdvdsexp"
     ]
    ],
    "q21": [
@@ -1283,7 +2053,14 @@
     [
      "1arith2",
      "exprmfct",
-     "fltoprmlem1"
+     "fltoprmlem1",
+     "ufdprmidl",
+     "prmnn",
+     "sq2reunnltb",
+     "pidufd",
+     "ablfac1eu",
+     "dfprm3",
+     "nn0prpwlem"
     ]
    ],
    "q22": [
@@ -1291,7 +2068,14 @@
     [
      "ovolfcl",
      "itgsubsticc",
-     "ioorf"
+     "ioorf",
+     "itgiccshift",
+     "ioorval",
+     "itgspliticc",
+     "itgoval",
+     "itgsplitioo",
+     "itgsubst",
+     "itg1sub"
     ]
    ],
    "q23": [
@@ -1299,7 +2083,14 @@
     [
      "fourierdlem60",
      "eldv",
-     "fourierdlem61"
+     "fourierdlem61",
+     "dvbss",
+     "mvth",
+     "ulmdv",
+     "dvn2bss",
+     "dvnbss",
+     "dvcn",
+     "dvbssntr"
     ]
    ],
    "q24": [
@@ -1307,7 +2098,14 @@
     [
      "rmxdioph",
      "logbprmirr",
-     "readvrec"
+     "readvrec",
+     "extoimad",
+     "pclogsum",
+     "pcmpt2",
+     "pmtridfv1",
+     "hdmapglem7",
+     "pcelnn",
+     "dmatmat"
     ]
    ],
    "q25": [
@@ -1315,7 +2113,14 @@
     [
      "sqrecd",
      "sqrecii",
-     "nnrecgt0"
+     "nnrecgt0",
+     "msqznn",
+     "znsqcld",
+     "2sq2",
+     "2sqnn",
+     "recmulnq",
+     "recid",
+     "recid2"
     ]
    ],
    "q26": [
@@ -1323,7 +2128,14 @@
     [
      "txcmp",
      "txcmpb",
-     "cmptop"
+     "cmptop",
+     "qtopcmp",
+     "ptcmp",
+     "ptcmpfi",
+     "sscmp",
+     "cmpcld",
+     "iscmp",
+     "hausllycmp"
     ]
    ],
    "q27": [
@@ -1331,7 +2143,14 @@
     [
      "met2ndci",
      "met2ndc",
-     "pnrmopn"
+     "pnrmopn",
+     "cmssmscld",
+     "iunmbl",
+     "iunmbl2",
+     "cmetmet",
+     "cmsss",
+     "cmetmeti",
+     "cmsms"
     ]
    ],
    "q28": [
@@ -1339,7 +2158,14 @@
     [
      "pgrpsubgsymg",
      "pgrpsubgsymgbi",
-     "gimco"
+     "gimco",
+     "fingrphf",
+     "cayleyth",
+     "gimcnv",
+     "slwn0",
+     "lmimgim",
+     "gimf1o",
+     "pgp0"
     ]
    ],
    "q29": [
@@ -1347,7 +2173,14 @@
     [
      "oddvds2",
      "gexdvds3",
-     "fincygsubgodd"
+     "fincygsubgodd",
+     "odsubdvds",
+     "odcau",
+     "lagsubg",
+     "cyggex",
+     "fincygsubgodexd",
+     "odcl2",
+     "lagsubg2"
     ]
    ],
    "q30": [
@@ -1355,7 +2188,14 @@
     [
      "nn0sqeq1",
      "4sq",
-     "resum2sqcl"
+     "resum2sqcl",
+     "2sqlem10",
+     "sumcubes",
+     "reperf",
+     "mul4sq",
+     "sqrtnnaa",
+     "resum2sqrp",
+     "sqsumi"
     ]
    ]
   },
@@ -1365,7 +2205,14 @@
     [
      "2pwne",
      "pwne",
-     "pwnss"
+     "pwnss",
+     "setcepi",
+     "fosetex",
+     "quslem",
+     "2pwuninel",
+     "fonum",
+     "canth",
+     "numwdom"
     ]
    ],
    "q02": [
@@ -1373,7 +2220,14 @@
     [
      "zorn",
      "zorng",
-     "zorn2"
+     "zorn2",
+     "zornn0",
+     "zornn0g",
+     "sorpssuni",
+     "lbsextlem3",
+     "lbsextlem4",
+     "fin23lem12",
+     "zorn2g"
     ]
    ],
    "q03": [
@@ -1381,7 +2235,14 @@
     [
      "fta",
      "mdegle0",
-     "deg1le0"
+     "deg1le0",
+     "dgrnznn",
+     "deg1ldg",
+     "plyn0mulidp",
+     "facth1",
+     "mplelsfi",
+     "fta1",
+     "mdegldg"
     ]
    ],
    "q04": [
@@ -1389,7 +2250,14 @@
     [
      "infpn2",
      "infpn",
-     "prminf"
+     "prminf",
+     "dirith2",
+     "prmz",
+     "odf1o1",
+     "dirith",
+     "prmrp",
+     "prmex",
+     "dvdsfi"
     ]
    ],
    "q05": [
@@ -1397,7 +2265,14 @@
     [
      "sqrt2irr0",
      "qsqcl",
-     "sqrt2re"
+     "sqrt2re",
+     "zsqrtelqelz",
+     "sqrtsq",
+     "sqrtmsq",
+     "sqrtmsqi",
+     "sqrtsqi",
+     "sqrtsq2",
+     "sqrtneglem"
     ]
    ],
    "q06": [
@@ -1405,7 +2280,14 @@
     [
      "gcdmultipled",
      "gcdle1d",
-     "gcdle2d"
+     "gcdle2d",
+     "dvdsgcdidd",
+     "lcmgcdnn",
+     "gcddvdslcm",
+     "6gcd4e2",
+     "dvds2ln",
+     "lcmgcdeq",
+     "dvdslcm"
     ]
    ],
    "q07": [
@@ -1413,7 +2295,14 @@
     [
      "numclwwlk5",
      "modprm1div",
-     "powm2modprm"
+     "powm2modprm",
+     "prime",
+     "gausslemma2d",
+     "prmfac1",
+     "m1modnnsub1",
+     "cncongrprm",
+     "pcfac",
+     "dvdsprime"
     ]
    ],
    "q08": [
@@ -1421,7 +2310,14 @@
     [
      "powm2modprm",
      "dvdsprmpweq",
-     "pcidlem"
+     "pcidlem",
+     "pcid",
+     "numclwwlk5",
+     "pcrec",
+     "cncongrprm",
+     "dvdsprmpweqle",
+     "gausslemma2d",
+     "0sgmppw"
     ]
    ],
    "q09": [
@@ -1429,7 +2325,14 @@
     [
      "pythagtrip",
      "ig1pdvds",
-     "pjpyth"
+     "pjpyth",
+     "pjpythi",
+     "normpythi",
+     "normpyth",
+     "ralxp3f",
+     "ralxp3",
+     "3imtr3g",
+     "3bitr3g"
     ]
    ],
    "q10": [
@@ -1437,7 +2340,14 @@
     [
      "uhgreq12g",
      "homfeqd",
-     "funcpropd"
+     "funcpropd",
+     "monpropd",
+     "hashfacen",
+     "nehash2",
+     "carden2b",
+     "comfeq",
+     "comfeqd",
+     "homfeq"
     ]
    ],
    "q11": [
@@ -1445,7 +2355,14 @@
     [
      "ween",
      "numacn",
-     "dfac8b"
+     "dfac8b",
+     "tskwe",
+     "wofi",
+     "ltbwe",
+     "oien",
+     "acnnum",
+     "cardeqv",
+     "numth3"
     ]
    ],
    "q12": [
@@ -1453,7 +2370,14 @@
     [
      "lbsex",
      "lbsexg",
-     "hlvc"
+     "hlvc",
+     "lbsss",
+     "islbs2",
+     "lbsacsbs",
+     "lmisfree",
+     "lbsel",
+     "lvecdim",
+     "hlnv"
     ]
    ],
    "q13": [
@@ -1461,7 +2385,14 @@
     [
      "cnmpopc",
      "dveq0",
-     "ivthicc"
+     "ivthicc",
+     "cxpcn3",
+     "relogcn",
+     "pn0sr",
+     "cncfcdm",
+     "rlimcnp",
+     "negfcncf",
+     "rlimcnp2"
     ]
    ],
    "q14": [
@@ -1469,7 +2400,14 @@
     [
      "serfre",
      "infcntss",
-     "infpss"
+     "infpss",
+     "supicc",
+     "fiminre2",
+     "isumrecl",
+     "fimaxre2",
+     "supiccub",
+     "isclo",
+     "metdsle"
     ]
    ],
    "q15": [
@@ -1477,7 +2415,14 @@
     [
      "cnheibor",
      "cmpcld",
-     "cnllycmp"
+     "cnllycmp",
+     "icccmp",
+     "cnbn",
+     "climbdd",
+     "unicntop",
+     "rncmp",
+     "fiuncmp",
+     "imacmp"
     ]
    ],
    "q16": [
@@ -1485,7 +2430,14 @@
     [
      "bcn2p1",
      "bcn2m1",
-     "addsasslem1"
+     "addsasslem1",
+     "addsasslem2",
+     "bcnm1",
+     "ringdi22",
+     "bccl",
+     "binom4",
+     "bcfallfac",
+     "hashbc2"
     ]
    ],
    "q17": [
@@ -1493,7 +2445,14 @@
     [
      "m1m1sr",
      "ixi",
-     "expm1"
+     "expm1",
+     "expm1d",
+     "muls1d",
+     "m1modnnsub1",
+     "hvm1neg",
+     "1t1e1",
+     "addneg1mul",
+     "mulm1"
     ]
    ],
    "q18": [
@@ -1501,7 +2460,14 @@
     [
      "zabsle1",
      "lgslem2",
-     "iserabs"
+     "iserabs",
+     "sqabsadd",
+     "sqabsaddi",
+     "abs2dif",
+     "fsumabs",
+     "abs2difabs",
+     "abs2dif2",
+     "seqabs"
     ]
    ],
    "q19": [
@@ -1509,7 +2475,14 @@
     [
      "ctex",
      "rnct",
-     "mptct"
+     "mptct",
+     "ssct",
+     "rectbntr0",
+     "aannenlem3",
+     "aannen",
+     "abrexct",
+     "ovolmge0",
+     "reex"
     ]
    ],
    "q20": [
@@ -1517,7 +2490,14 @@
     [
      "muldvds1",
      "muldvds2",
-     "ordvdsmul"
+     "ordvdsmul",
+     "euclemma",
+     "dvdsprime",
+     "prmdvdsexp",
+     "dvdsprmpweq",
+     "dvdsmultr1",
+     "dvdsmultr2",
+     "cncongrprm"
     ]
    ],
    "q21": [
@@ -1525,15 +2505,29 @@
     [
      "1arith2",
      "exprmfct",
-     "fltoprmlem1"
+     "fltoprmlem1",
+     "prmnn",
+     "ablfac1eu",
+     "oddprmdvds",
+     "prmssnn",
+     "reumodprminv",
+     "2sqreunnltb",
+     "2sqreunnlt"
     ]
    ],
    "q22": [
-    8,
+    null,
     [
      "ovolfcl",
      "ioorf",
-     "ioorval"
+     "ioorval",
+     "itgspliticc",
+     "itgsplitioo",
+     "itgsubst",
+     "itg1sub",
+     "ftc1",
+     "dvmptresicc",
+     "ftc1a"
     ]
    ],
    "q23": [
@@ -1541,7 +2535,14 @@
     [
      "eldv",
      "dvbss",
-     "mvth"
+     "mvth",
+     "ulmdv",
+     "dvn2bss",
+     "dvnbss",
+     "dvcn",
+     "dvbssntr",
+     "dvcnp2",
+     "dvcnp"
     ]
    ],
    "q24": [
@@ -1549,7 +2550,14 @@
     [
      "pcmpt2",
      "pcelnn",
-     "logbprmirr"
+     "logbprmirr",
+     "pclogsum",
+     "dvdsprmpweq",
+     "prmdvdsexp",
+     "dvdsprmpweqle",
+     "prmz",
+     "prmex",
+     "dvdsprime"
     ]
    ],
    "q25": [
@@ -1557,7 +2565,14 @@
     [
      "sqrecd",
      "sqrecii",
-     "nnrecgt0"
+     "nnrecgt0",
+     "msqznn",
+     "znsqcld",
+     "2sq2",
+     "2sqnn",
+     "dvdssqnn",
+     "2sqreunnlt",
+     "2sqreunn"
     ]
    ],
    "q26": [
@@ -1565,7 +2580,14 @@
     [
      "txcmp",
      "txcmpb",
-     "cmptop"
+     "cmptop",
+     "qtopcmp",
+     "ptcmp",
+     "sscmp",
+     "ptcmpfi",
+     "cmpcld",
+     "iscmp",
+     "hausllycmp"
     ]
    ],
    "q27": [
@@ -1573,7 +2595,14 @@
     [
      "met2ndci",
      "met2ndc",
-     "pnrmopn"
+     "pnrmopn",
+     "cmssmscld",
+     "iunmbl",
+     "iunmbl2",
+     "cmetmet",
+     "cmsss",
+     "cmetmeti",
+     "cmsms"
     ]
    ],
    "q28": [
@@ -1581,7 +2610,14 @@
     [
      "pgrpsubgsymgbi",
      "pgrpsubgsymg",
-     "gimco"
+     "gimco",
+     "cayleyth",
+     "gimcnv",
+     "slwn0",
+     "lmimgim",
+     "pgp0",
+     "gimf1o",
+     "gimghm"
     ]
    ],
    "q29": [
@@ -1589,7 +2625,14 @@
     [
      "oddvds2",
      "gexdvds3",
-     "fincygsubgodd"
+     "fincygsubgodd",
+     "odsubdvds",
+     "odcau",
+     "lagsubg",
+     "cyggex",
+     "fincygsubgodexd",
+     "odcl2",
+     "lagsubg2"
     ]
    ],
    "q30": [
@@ -1597,7 +2640,14 @@
     [
      "nn0sqeq1",
      "4sq",
-     "2sqlem10"
+     "2sqlem10",
+     "reperf",
+     "mul4sq",
+     "4sqlem4",
+     "cnperf",
+     "elnn",
+     "flt4lem4",
+     "4sqlem1"
     ]
    ]
   }
