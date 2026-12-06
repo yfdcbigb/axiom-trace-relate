@@ -1,5 +1,7 @@
 # Axiom Trace
 
+[![CI](https://github.com/yfdcbigb/axiom-trace-relate/actions/workflows/ci.yml/badge.svg)](https://github.com/yfdcbigb/axiom-trace-relate/actions/workflows/ci.yml)
+
 **Which axioms does this theorem really need?** Axiom Trace turns the 48,591
 machine-checked theorems of Metamath's `set.mm` into a [Relate](https://relatedb.ai)
 graph of who-uses-whom, so you can ask which axioms a theorem rests on, *why* (the
@@ -26,7 +28,8 @@ and [Disclosures](#10-disclosures).
 ### Try it in 5 minutes
 
 **(i) relate CLI only, no Python.** Install the relate CLI 1.5.0 (Windows:
-`irm https://relatedb.ai/install.ps1 | iex`; Linux/macOS: see relatedb.ai), clone, run:
+`irm https://relatedb.ai/install.ps1 | iex`; Linux/macOS:
+`curl -fsSL https://relatedb.ai/install.sh | sh`, installs to `~/.local/bin`), clone, run:
 
 ```sh
 git clone https://github.com/yfdcbigb/axiom-trace-relate.git && cd axiom-trace-relate
@@ -166,7 +169,17 @@ the build-time parsing of `set.mm`, and that DP.
 Prerequisites: Python 3.11 (`pyproject.toml` allows 3.10+, but only 3.11.9 on
 Windows 10 was tested), git.
 The relate CLI 1.5.0 is only needed for the plain-Cypher commands and the native MCP
-server (`irm https://relatedb.ai/install.ps1 | iex` on Windows; see relatedb.ai).
+server (`irm https://relatedb.ai/install.ps1 | iex` on Windows;
+`curl -fsSL https://relatedb.ai/install.sh | sh` on Linux/macOS).
+
+CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs the quickstart on
+Ubuntu and macOS on a fresh checkout: it installs the relate CLI with the official
+installer (it takes the latest release, v1.5.0 on 2026-12-06; the version is printed), runs the 4 relate commands above and `axiomtrace why / axioms / impact /
+search` after `pip install .`, asserts their key outputs (`scripts/ci_quickstart.sh`,
+`scripts/ci_assert.py`: the counts, 2p2e4's 15 axioms, the zorn → ax-ac2 chain, zorn's
+22 axioms in the graph = stored, 339 dependents of ax-ac2, `lbsex` first), then the unit
+tests. Both script modes passed locally on Windows (Git Bash) on 2026-12-06; the
+GitHub-hosted runs are not yet confirmed here (see the badge).
 
 ```sh
 git clone https://github.com/yfdcbigb/axiom-trace-relate.git

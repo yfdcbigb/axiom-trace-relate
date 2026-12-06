@@ -1,0 +1,66 @@
+# Runs the README quickstart on a fresh checkout (the store is committed in git, no LFS):
+# the 4 relate CLI commands and the axiomtrace commands, with their key outputs asserted
+# (scripts/ci_quickstart.sh -> scripts/ci_assert.py), then the unit tests.
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  quickstart:
+    name: quickstart (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    env:
+      AXIOMTRACE_HOME: ${{ github.workspace }}
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+
+      - name: Install the relate CLI (official installer, latest release)
+        run: |
+          curl -fsSL https://relatedb.ai/install.sh | sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Versions
+        run: |
+          uname -a
+          python --version
+          relate --version
+          git lfs ls-files 2>/dev/null || true
+          du -sh data/axiomtrace
+
+      - name: README (i) - the 4 relate CLI commands, no Python package
+        run: bash scripts/ci_quickstart.sh relate
+
+      - name: pip install .
+        run: |
+          python -m pip install --upgrade pip
+          pip install .
+
+      - name: Cache the fastembed model (.cache/fastembed)
+        uses: actions/cache@v4
+        with:
+          path: .cache/fastembed
+          key: fastembed-bge-small-en-v1.5-fastembed0.9.1-${{ runner.os }}
+
+      - name: README (ii) - axiomtrace why / axioms / impact / search
+        run: bash scripts/ci_quickstart.sh python
+
+      - name: Unit tests (the slow all-theorem test stays skipped)
+        run: python -m unittest discover -s tests -t . -v
