@@ -1,0 +1,1252 @@
+date: 2026-12-06T13:27:32+08:00
+Linux grok-bot-vm-345165938 6.12.113+ #1 SMP PREEMPT_DYNAMIC Wed Dec  2 20:14:46 UTC 2026 x86_64 GNU/Linux
+ldd (Debian GLIBC 2.41-12+deb13u5) 2.41
+PRETTY_NAME="Debian GNU/Linux 13 (trixie)"
+8
+Mem:              15           9           4           0           2           6
+Relate v1.5.0
+### clone: git clone -q https://github.com/yfdcbigb/axiom-trace-relate.git
+rc=0 wall=2793 ms
+commit: 7d163cf975d86d7f59d84bae0290bcf17e931cfc
+### relate1: relate --read-only --database data/axiomtrace --timeout 60 --mode table RETURN COUNT { (:Theorem) } AS theorems, COUNT { (:Axiom) } AS axioms, COUNT { (:Definition) } AS definitions, COUNT { ()-[:USES]->() } AS uses_edges
++----------+--------+-------------+------------+
+| theorems | axioms | definitions | uses_edges |
++----------+--------+-------------+------------+
+| 48591    | 126    | 1480        | 922775     |
++----------+--------+-------------+------------+
+rc=0 wall=2732 ms
+### relate2: relate --read-only --database data/axiomtrace --timeout 60 --mode table MATCH (t:Theorem {label: '2p2e4'}) RETURN t.axiomCount AS n, t.usesChoice AS choice, t.axioms AS axioms
++----+--------+------------------------------------------------------------------------------------------------------------------------------------------+
+| n  | choice | axioms                                                                                                                                   |
++----+--------+------------------------------------------------------------------------------------------------------------------------------------------+
+| 15 | false  | ["ax-mp", "ax-1", "ax-2", "ax-3", "ax-gen", "ax-4", "ax-5", "ax-6", "ax-7", "ax-8", "ax-9", "ax-ext", "ax-1cn", "ax-addcl", "ax-addass"] |
++----+--------+------------------------------------------------------------------------------------------------------------------------------------------+
+rc=0 wall=2419 ms
+### relate3: relate --read-only --database data/axiomtrace --timeout 60 --mode table MATCH p = SHORTEST 1 (t:Theorem {label: 'zorn'})-[:USES]->+(a:Axiom {label: 'ax-ac2'}) RETURN [n IN nodes(p) | n.label] AS chain, length(p) AS hops
++--------------------------------------------------+------+
+| chain                                            | hops |
++--------------------------------------------------+------+
+| ["zorn", "numth3", "cardeqv", "axac3", "ax-ac2"] | 4    |
++--------------------------------------------------+------+
+rc=0 wall=2394 ms
+### relate4: relate --read-only --database data/axiomtrace --timeout 60 --mode table MATCH (t:Theorem {label: 'zorn'})-[:USES]->+(a:Axiom) WITH t, collect(DISTINCT a.label) AS live RETURN size(live) AS in_graph, t.axiomCount AS stored, all(x IN live WHERE x IN t.axioms) AS same_set, live AS axioms
++----------+--------+----------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| in_graph | stored | same_set | axioms                                                                                                                                                                                               |
++----------+--------+----------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| 22       | 22     | true     | ["ax-mp", "ax-1", "ax-5", "ax-2", "ax-gen", "ax-4", "ax-ac2", "ax-3", "ax-nul", "ax-7", "ax-6", "ax-9", "ax-8", "ax-pow", "ax-pr", "ax-12", "ax-ext", "ax-un", "ax-sep", "ax-10", "ax-rep", "ax-11"] |
++----------+--------+----------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+rc=0 wall=2343 ms
+### venv: uv venv -q -p 3.11 .venv
+rc=0 wall=825 ms
+Python 3.11.18
+### pip_install: uv pip install -q .
+rc=0 wall=1525 ms
+### why: axiomtrace why zorn ax-ac2
+zorn -> ax-ac2: 4 hops (0.11 s; every hop re-checked as a USES 
+edge: True)                                                    
+┏━━━━━┳━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃ hop ┃ label   ┃ url                                         ┃
+┡━━━━━╇━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┩
+│ 0   │ zorn    │ https://us.metamath.org/mpeuni/zorn.html    │
+│ 1   │ numth3  │ https://us.metamath.org/mpeuni/numth3.html  │
+│ 2   │ cardeqv │ https://us.metamath.org/mpeuni/cardeqv.html │
+│ 3   │ axac3   │ https://us.metamath.org/mpeuni/axac3.html   │
+│ 4   │ ax-ac2  │ https://us.metamath.org/mpeuni/ax-ac2.html  │
+└─────┴─────────┴─────────────────────────────────────────────┘
+rc=0 wall=2940 ms
+### axioms: axiomtrace axioms zorn
+zorn: 22 axioms, 81 definitions, uses choice: yes  https://us.metamath.org/mpeuni/zorn.html
+in-graph: 22 axioms (4 ms) = stored: 22 (match)
+oracle: match (metamath-exe show trace_back /axioms /essential (Metamath - Version 0.200.pre 17-Aug-2026), all 48,591 theorems compared, 48,591 ax-* sets equal)
+ax-* used by zorn                                      
+┏━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃ axiom  ┃ url                                        ┃
+┡━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┩
+│ ax-mp  │ https://us.metamath.org/mpeuni/ax-mp.html  │
+│ ax-1   │ https://us.metamath.org/mpeuni/ax-1.html   │
+│ ax-2   │ https://us.metamath.org/mpeuni/ax-2.html   │
+│ ax-3   │ https://us.metamath.org/mpeuni/ax-3.html   │
+│ ax-gen │ https://us.metamath.org/mpeuni/ax-gen.html │
+│ ax-4   │ https://us.metamath.org/mpeuni/ax-4.html   │
+│ ax-5   │ https://us.metamath.org/mpeuni/ax-5.html   │
+│ ax-6   │ https://us.metamath.org/mpeuni/ax-6.html   │
+│ ax-7   │ https://us.metamath.org/mpeuni/ax-7.html   │
+│ ax-8   │ https://us.metamath.org/mpeuni/ax-8.html   │
+│ ax-9   │ https://us.metamath.org/mpeuni/ax-9.html   │
+│ ax-10  │ https://us.metamath.org/mpeuni/ax-10.html  │
+│ ax-11  │ https://us.metamath.org/mpeuni/ax-11.html  │
+│ ax-12  │ https://us.metamath.org/mpeuni/ax-12.html  │
+│ ax-ext │ https://us.metamath.org/mpeuni/ax-ext.html │
+│ ax-rep │ https://us.metamath.org/mpeuni/ax-rep.html │
+│ ax-sep │ https://us.metamath.org/mpeuni/ax-sep.html │
+│ ax-nul │ https://us.metamath.org/mpeuni/ax-nul.html │
+│ ax-pow │ https://us.metamath.org/mpeuni/ax-pow.html │
+│ ax-pr  │ https://us.metamath.org/mpeuni/ax-pr.html  │
+│ ax-un  │ https://us.metamath.org/mpeuni/ax-un.html  │
+│ ax-ac2 │ https://us.metamath.org/mpeuni/ax-ac2.html │
+└────────┴────────────────────────────────────────────┘
+one chain to ax-ac2                                            
+┏━━━━━┳━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃ hop ┃ label   ┃ url                                         ┃
+┡━━━━━╇━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┩
+│ 0   │ zorn    │ https://us.metamath.org/mpeuni/zorn.html    │
+│ 1   │ numth3  │ https://us.metamath.org/mpeuni/numth3.html  │
+│ 2   │ cardeqv │ https://us.metamath.org/mpeuni/cardeqv.html │
+│ 3   │ axac3   │ https://us.metamath.org/mpeuni/axac3.html   │
+│ 4   │ ax-ac2  │ https://us.metamath.org/mpeuni/ax-ac2.html  │
+└─────┴─────────┴─────────────────────────────────────────────┘
+rc=0 wall=2607 ms
+### impact: axiomtrace impact ax-ac2
+ax-ac2 (Axiom): 339 theorems depend on it, computed in the graph (4 ms); 3 use it directly; main body 154, mathboxes 185  https://us.metamath.org/mpeuni/ax-ac2.html
+stored closure: 339 theorems have ax-ac2 in t.axioms (match)
+meaning: Theorems whose proofs in set.mm use ax-ac2 directly or transitively (through other theorems). If ax-ac2 were removed, each of them would need a new proof; this does not mean they would be false.
+most-used dependents (ranked by direct uses), top 10                            
+┏━━━━━━━━━━┳━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃ label    ┃ used by ┃ section                    ┃ url                        ┃
+┡━━━━━━━━━━╇━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━┩
+│ numth3   │ 27      │ Introduce the Axiom of     │ https://us.metamath.org/mp │
+│          │         │ Choice                     │ euni/numth3.html           │
+│ ac6      │ 16      │ Introduce the Axiom of     │ https://us.metamath.org/mp │
+│          │         │ Choice                     │ euni/ac6.html              │
+│ dimval   │ 16      │ Vector Space Dimension     │ https://us.metamath.org/mp │
+│          │         │                            │ euni/dimval.html           │
+│ lbsex    │ 12      │ Definition and basic       │ https://us.metamath.org/mp │
+│          │         │ properties                 │ euni/lbsex.html            │
+│ axac3    │ 10      │ Introduce the Axiom of     │ https://us.metamath.org/mp │
+│          │         │ Choice                     │ euni/axac3.html            │
+│ domtri   │ 9       │ Cardinal number theorems   │ https://us.metamath.org/mp │
+│          │         │ using Axiom of Choice      │ euni/domtri.html           │
+│ extdgmul │ 7       │ Field Extensions           │ https://us.metamath.org/mp │
+│          │         │                            │ euni/extdgmul.html         │
+│ ac6s     │ 6       │ Introduce the Axiom of     │ https://us.metamath.org/mp │
+│          │         │ Choice                     │ euni/ac6s.html             │
+│ axaci    │ 6       │ Introduce the Axiom of     │ https://us.metamath.org/mp │
+│          │         │ Choice                     │ euni/axaci.html            │
+│ cardid   │ 6       │ Cardinal number theorems   │ https://us.metamath.org/mp │
+│          │         │ using Axiom of Choice      │ euni/cardid.html           │
+└──────────┴─────────┴────────────────────────────┴────────────────────────────┘
+dependents by section, top 8                                           
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━┳━━━━━━━━━━┓
+┃ section                                        ┃ mathbox ┃ theorems ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━╇━━━━━━━━━━┩
+│ Cardinal number theorems using Axiom of Choice │ no      │ 29       │
+│ AC equivalents:  well-ordering, Zorn's lemma   │ no      │ 28       │
+│ Introduce the Axiom of Choice                  │ no      │ 28       │
+│ Vector Space Dimension                         │ yes     │ 23       │
+│ Field Extensions                               │ yes     │ 18       │
+│ Godel-sets of formulas - part 1                │ yes     │ 15       │
+│ Tarski classes                                 │ no      │ 13       │
+│ Spectrum of a ring                             │ yes     │ 11       │
+└────────────────────────────────────────────────┴─────────┴──────────┘
+total 0.01 s
+rc=0 wall=2516 ms
+### search_first: axiomtrace search every vector space has a basis --k 5
+Fetching 5 files:   0%|          | 0/5 [00:00<?, ?it/s]Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Fetching 5 files: 100%|██████████| 5/5 [00:01<00:00,  3.25it/s]Fetching 5 files: 100%|██████████| 5/5 [00:01<00:00,  3.24it/s]
+vector search "every vector space has a basis" (2.89 s incl. query embedding)   
+┏━━━┳━━━━━━━━━┳━━━━━━━━┳━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━┓
+┃ # ┃ label   ┃ score  ┃ choice ┃ description           ┃ url                  ┃
+┡━━━╇━━━━━━━━━╇━━━━━━━━╇━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━┩
+│ 1 │ lbsex   │ 0.9399 │ yes    │ Every vector space    │ https://us.metamath. │
+│   │         │        │        │ has a basis. This     │ org/mpeuni/lbsex.htm │
+│   │         │        │        │ theorem is an AC      │ l                    │
+│   │         │        │        │ equivalent.           │                      │
+│ 2 │ lbsexg  │ 0.9368 │ no     │ Every vector space    │ https://us.metamath. │
+│   │         │        │        │ has a basis. This     │ org/mpeuni/lbsexg.ht │
+│   │         │        │        │ theorem is an AC      │ ml                   │
+│   │         │        │        │ equivalent; this is   │                      │
+│   │         │        │        │ the forward impl      │                      │
+│ 3 │ lbsss   │ 0.9217 │ no     │ A basis is a set of   │ https://us.metamath. │
+│   │         │        │        │ vectors.              │ org/mpeuni/lbsss.htm │
+│   │         │        │        │                       │ l                    │
+│ 4 │ exsslsb │ 0.9189 │ no     │ Any finite generating │ https://us.metamath. │
+│   │         │        │        │ set of a vector space │ org/mpeuni/exsslsb.h │
+│   │         │        │        │ contains a basis.     │ tml                  │
+│ 5 │ islbs2  │ 0.9062 │ no     │ An equivalent         │ https://us.metamath. │
+│   │         │        │        │ formulation of the    │ org/mpeuni/islbs2.ht │
+│   │         │        │        │ basis predicate in a  │ ml                   │
+│   │         │        │        │ vector space: a       │                      │
+│   │         │        │        │ subset is a basis if  │                      │
+└───┴─────────┴────────┴────────┴───────────────────────┴──────────────────────┘
+rc=0 wall=5411 ms
+### search_warm: axiomtrace search every vector space has a basis --k 5
+vector search "every vector space has a basis" (0.68 s incl. query embedding)   
+┏━━━┳━━━━━━━━━┳━━━━━━━━┳━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━┓
+┃ # ┃ label   ┃ score  ┃ choice ┃ description           ┃ url                  ┃
+┡━━━╇━━━━━━━━━╇━━━━━━━━╇━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━┩
+│ 1 │ lbsex   │ 0.9399 │ yes    │ Every vector space    │ https://us.metamath. │
+│   │         │        │        │ has a basis. This     │ org/mpeuni/lbsex.htm │
+│   │         │        │        │ theorem is an AC      │ l                    │
+│   │         │        │        │ equivalent.           │                      │
+│ 2 │ lbsexg  │ 0.9368 │ no     │ Every vector space    │ https://us.metamath. │
+│   │         │        │        │ has a basis. This     │ org/mpeuni/lbsexg.ht │
+│   │         │        │        │ theorem is an AC      │ ml                   │
+│   │         │        │        │ equivalent; this is   │                      │
+│   │         │        │        │ the forward impl      │                      │
+│ 3 │ lbsss   │ 0.9217 │ no     │ A basis is a set of   │ https://us.metamath. │
+│   │         │        │        │ vectors.              │ org/mpeuni/lbsss.htm │
+│   │         │        │        │                       │ l                    │
+│ 4 │ exsslsb │ 0.9189 │ no     │ Any finite generating │ https://us.metamath. │
+│   │         │        │        │ set of a vector space │ org/mpeuni/exsslsb.h │
+│   │         │        │        │ contains a basis.     │ tml                  │
+│ 5 │ islbs2  │ 0.9062 │ no     │ An equivalent         │ https://us.metamath. │
+│   │         │        │        │ formulation of the    │ org/mpeuni/islbs2.ht │
+│   │         │        │        │ basis predicate in a  │ ml                   │
+│   │         │        │        │ vector space: a       │                      │
+│   │         │        │        │ subset is a basis if  │                      │
+└───┴─────────┴────────┴────────┴───────────────────────┴──────────────────────┘
+rc=0 wall=3365 ms
+### constraint: axiomtrace constraint-demo --question c01
+c01: "Zorn's lemma without the axiom of choice"  (vector search, top 10; YES = uses choice)
+search only vs search + graph filter (t.usesChoice = false)             
+┏━━━━┳━━━━━━━━━━━━━┳━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━┓
+┃ #  ┃ search only ┃ uses choice ┃ search + graph filter ┃ uses choice ┃
+┡━━━━╇━━━━━━━━━━━━━╇━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━┩
+│ 1  │ zorn2g      │ no          │ zorn2g                │ no          │
+│ 2  │ zorn2       │ YES         │ zorn2lem1             │ no          │
+│ 3  │ zorn        │ YES         │ zorn2lem2             │ no          │
+│ 4  │ zorn2lem1   │ no          │ zorn2lem3             │ no          │
+│ 5  │ zorn2lem2   │ no          │ zorn2lem4             │ no          │
+│ 6  │ zorn2lem3   │ no          │ zorn2lem5             │ no          │
+│ 7  │ zorn2lem4   │ no          │ zorn2lem6             │ no          │
+│ 8  │ zorn2lem5   │ no          │ zorn2lem7             │ no          │
+│ 9  │ zorn2lem6   │ no          │ zorng                 │ no          │
+│ 10 │ zorn2lem7   │ no          │ zornn0g               │ no          │
+└────┴─────────────┴─────────────┴───────────────────────┴─────────────┘
+search only: 2/10 use a choice axiom · search + graph filter: 0/10   (vector, live from data/axiomtrace, 0.66 s)
+rc=0 wall=3298 ms
+### mcp_demo: python scripts/mcp_demo.py --all
+== native: relate serve --database data/axiomtrace --mcp stdio --read-only
+   server relate-mcp 1.5.0; tools: read_cypher, get_schema
+
+-- Schema discovery (an assistant starts here)
+   get_schema({"sample_size": 200})  [0.03 s]
+   {
+    "Assertion": {
+     "type": "node",
+     "count": 50197,
+     "properties": {
+      "axiomCount": {
+       "type": "Integer"
+      },
+      "axioms": {
+       "type": "List"
+      },
+      "choiceAxioms": {
+       "type": "List"
+      },
+      "defCount": {
+       "type": "Integer"
+      },
+      "depth": {
+       "type": "Integer"
+      },
+      "embedding": {
+       "type": "Vector"
+      },
+      "label": {
+       "type": "String"
+      },
+      "mathStrings": {
+       "type": "Integer"
+      },
+      "mathbox": {
+       "type": "Boolean"
+      },
+      "section": {
+       "type": "String"
+      },
+      "seq": {
+       "type": "Integer"
+      },
+      "sid": {
+       "type": "Integer"
+      },
+      "text": {
+       "type": "String"
+      },
+      "url": {
+       "type": "String"
+      },
+      "usesChoice": {
+       "type": "Boolean"
+      },
+      "usesCount": {
+       "type": "Integer"
+      },
+      "usesGroth": {
+       "type": "Boolean"
+      }
+     },
+     "relationships": {
+      "IN_SECTION": {
+       "direction": "out",
+       "labels": [
+        "Section"
+       ]
+      },
+      "USES": {
+       "direction": "out",
+       "labels": [
+        "Assertion",
+        "Axiom",
+        "Theorem"
+       ]
+      }
+     }
+    },
+    "Axiom": {
+     "type": "node",
+     "count": 126,
+     "properties": {
+      "group": {
+       "type": "String"
+      },
+      "isChoice": {
+       "type": "Boolean"
+      },
+      "label
+
+-- A2: Which axioms does 2+2=4 (`2p2e4`) rest on?
+   read_cypher({"statement": "MATCH (t:Theorem {label: '2p2e4'}) RETURN t.axiomCount AS axioms, t.defCount AS definitions, t.axioms AS axiomList, t.url AS url"})  [0.11 s]
+   {
+    "columns": [
+     "axioms",
+     "definitions",
+     "axiomList",
+     "url"
+    ],
+    "columnTypes": [
+     "INTEGER",
+     "INTEGER",
+     "LIST",
+     "STRING"
+    ],
+    "rows": [
+     {
+      "axioms": 15,
+      "definitions": 29,
+      "axiomList": [
+       "ax-mp",
+       "ax-1",
+       "ax-2",
+       "ax-3",
+       "ax-gen",
+       "ax-4",
+       "ax-5",
+       "ax-6",
+       "ax-7",
+       "ax-8",
+       "ax-9",
+       "ax-ext",
+       "ax-1cn",
+       "ax-addcl",
+       "ax-addass"
+      ],
+      "url": "https://us.metamath.org/mpeuni/2p2e4.html"
+     }
+    ],
+    "stats": {
+     "nodes_created": 0,
+     "nodes_deleted": 0,
+     "relationships_created": 0,
+     "relationships_deleted": 0,
+     "properties_set": 0,
+     "labels_added": 0,
+     "labels_removed": 0,
+     "indexes_added": 0,
+     "indexes_removed": 0,
+     "constraints_added": 0,
+     "constraints_removed": 0
+    },
+    "notifications": [
+     {
+      "code": "Relate.Notification.Statement.MissingIndex",
+      "gql_status": "03C91",
+      "severity": "INFORMATION",
+      "category": "PERFORMANCE",
+      "title": "Missing index",
+      "description": "the equality predicate on label filters :Theorem without a range index on (:Theorem {label})",
+      "remedy": "CREATE INDEX relate_Theorem__label FOR (n:Theorem) ON (n.label)",
+      "operator_id": 1
+     }
+    ],
+    "elapsed_ms": 19.52
+
+-- Which axioms does Zorn's lemma (`zorn`) use, and does it use choice?
+   read_cypher({"statement": "MATCH (t:Theorem {label: 'zorn'}) RETURN t.usesChoice AS usesChoice, t.choiceAxioms AS choiceAxioms, t.axiomCount AS axiomCount, t.axioms AS axioms"})  [0.0 s]
+   {
+    "columns": [
+     "usesChoice",
+     "choiceAxioms",
+     "axiomCount",
+     "axioms"
+    ],
+    "columnTypes": [
+     "BOOLEAN",
+     "LIST",
+     "INTEGER",
+     "LIST"
+    ],
+    "rows": [
+     {
+      "usesChoice": true,
+      "choiceAxioms": [
+       "ax-ac2"
+      ],
+      "axiomCount": 22,
+      "axioms": [
+       "ax-mp",
+       "ax-1",
+       "ax-2",
+       "ax-3",
+       "ax-gen",
+       "ax-4",
+       "ax-5",
+       "ax-6",
+       "ax-7",
+       "ax-8",
+       "ax-9",
+       "ax-10",
+       "ax-11",
+       "ax-12",
+       "ax-ext",
+       "ax-rep",
+       "ax-sep",
+       "ax-nul",
+       "ax-pow",
+       "ax-pr",
+       "ax-un",
+       "ax-ac2"
+      ]
+     }
+    ],
+    "stats": {
+     "nodes_created": 0,
+     "nodes_deleted": 0,
+     "relationships_created": 0,
+     "relationships_deleted": 0,
+     "properties_set": 0,
+     "labels_added": 0,
+     "labels_removed": 0,
+     "indexes_added": 0,
+     "indexes_removed": 0,
+     "constraints_added": 0,
+     "constraints_removed": 0
+    },
+    "notifications": [
+     {
+      "code": "Relate.Notification.Statement.MissingIndex",
+      "gql_status": "03C91",
+      "severity": "INFORMATION",
+      "category": "PERFORMANCE",
+      "title": "Missing index",
+      "description": "the equality predicate on label filters :Theorem without a range index on (:Theorem {label})",
+      "remedy": "CREATE INDEX relate_Theorem__lab
+
+-- The proof chain from `zorn` to `ax-ac2` (SHORTEST 1 over USES)
+   read_cypher({"statement": "MATCH p = SHORTEST 1 (t:Theorem {label: 'zorn'})-[:USES]->+(a:Axiom {label: 'ax-ac2'}) RETURN [n IN nodes(p) | n.label] AS chain, length(p) AS hops"})  [0.0 s]
+   {
+    "columns": [
+     "chain",
+     "hops"
+    ],
+    "columnTypes": [
+     "LIST",
+     "INTEGER"
+    ],
+    "rows": [
+     {
+      "chain": [
+       "zorn",
+       "numth3",
+       "cardeqv",
+       "axac3",
+       "ax-ac2"
+      ],
+      "hops": 4
+     }
+    ],
+    "stats": {
+     "nodes_created": 0,
+     "nodes_deleted": 0,
+     "relationships_created": 0,
+     "relationships_deleted": 0,
+     "properties_set": 0,
+     "labels_added": 0,
+     "labels_removed": 0,
+     "indexes_added": 0,
+     "indexes_removed": 0,
+     "constraints_added": 0,
+     "constraints_removed": 0
+    },
+    "notifications": [
+     {
+      "code": "Neo.ClientNotification.Statement.UnboundedVariableLengthPattern",
+      "gql_status": "03N91",
+      "severity": "INFORMATION",
+      "category": "PERFORMANCE",
+      "title": "Unbounded variable-length pattern",
+      "description": "the variable-length pattern p = (t:Theorem)-[:USES*1..]->(a:Axiom) has no upper bound",
+      "remedy": "Bound the expansion (`[:R*1..5]`) where arbitrary length is not required, or add a selective endpoint/label predicate and a `LIMIT`.",
+      "operator_id": 1
+     },
+     {
+      "code": "Relate.Notification.Statement.MissingIndex",
+      "gql_status": "03C91",
+      "severity": "INFORMATION",
+      "category": "PERFORMANCE",
+      "title": "Missing index",
+      "descripti
+
+-- How many theorems use a choice axiom (ax-ac, ax-ac2, ax-cc, ax-dc)?
+   read_cypher({"statement": "MATCH (t:Theorem) RETURN count(t) AS theorems, count(CASE WHEN t.usesChoice THEN 1 END) AS usingChoice"})  [0.04 s]
+   {
+    "columns": [
+     "theorems",
+     "usingChoice"
+    ],
+    "columnTypes": [
+     "INTEGER",
+     "INTEGER"
+    ],
+    "rows": [
+     {
+      "theorems": 48591,
+      "usingChoice": 1423
+     }
+    ],
+    "stats": {
+     "nodes_created": 0,
+     "nodes_deleted": 0,
+     "relationships_created": 0,
+     "relationships_deleted": 0,
+     "properties_set": 0,
+     "labels_added": 0,
+     "labels_removed": 0,
+     "indexes_added": 0,
+     "indexes_removed": 0,
+     "constraints_added": 0,
+     "constraints_removed": 0
+    },
+    "notifications": [],
+    "elapsed_ms": 34.494750999999994,
+    "parse_ms": 0.034174,
+    "plan_ms": 0.014053999999999999,
+    "execute_ms": 34.434652,
+    "lex_parse_ms": 0.011494,
+    "rewrite_ms": 0.001175,
+    "lower_ms": 0.011687,
+    "result_generation_ms": 0.000404,
+    "plan_cache": "miss",
+    "error": null,
+    "plan": {
+     "schema": "relate.plan/v1",
+     "profiled": false,
+     "statement": "MATCH (t:Theorem) RETURN count(t) AS theorems, count(CASE WHEN t.usesChoice THEN 1 END) AS usingChoice",
+     "root": {
+      "operator": "EagerAggregation",
+      "details": "2 item(s), aggregation",
+      "identifiers": [],
+      "estimated_rows": null,
+      "estimate_provenance": null,
+      "actual": null,
+      "fused_into": null,
+      "fused_metrics": null,
+      "body_of": null,
+      "children": [
+       
+
+-- A5: How many theorems depend on `ax-groth`, and in which sections?
+   read_cypher({"statement": "MATCH (t:Theorem) WHERE 'ax-groth' IN t.axioms MATCH (t)-[:IN_SECTION]->(s:Section) RETURN s.title AS section, count(t) AS theorems ORDER BY theorems DESC, section LIMIT 10"})  [0.07 s]
+   {
+    "columns": [
+     "section",
+     "theorems"
+    ],
+    "columnTypes": [
+     "STRING",
+     "INTEGER"
+    ],
+    "rows": [
+     {
+      "section": "Derive the Power Set, Infinity and Choice Axioms",
+      "theorems": 10
+     },
+     {
+      "section": "Primitive equivalent of ax-groth",
+      "theorems": 5
+     },
+     {
+      "section": "Tarski map function",
+      "theorems": 5
+     },
+     {
+      "section": "Introduce the Tarski-Grothendieck Axiom",
+      "theorems": 2
+     }
+    ],
+    "stats": {
+     "nodes_created": 0,
+     "nodes_deleted": 0,
+     "relationships_created": 0,
+     "relationships_deleted": 0,
+     "properties_set": 0,
+     "labels_added": 0,
+     "labels_removed": 0,
+     "indexes_added": 0,
+     "indexes_removed": 0,
+     "constraints_added": 0,
+     "constraints_removed": 0
+    },
+    "notifications": [],
+    "elapsed_ms": 66.678921,
+    "parse_ms": 0.08791500000000001,
+    "plan_ms": 0.057636,
+    "execute_ms": 66.516988,
+    "lex_parse_ms": 0.015359,
+    "rewrite_ms": 0.003145,
+    "lower_ms": 0.039713,
+    "result_generation_ms": 0.000409,
+    "plan_cache": "miss",
+    "error": null,
+    "plan": {
+     "schema": "relate.plan/v1",
+     "profiled": false,
+     "statement": "MATCH (t:Theorem) WHERE 'ax-groth' IN t.axioms MATCH (t)-[:IN_SECTION]->(s:Section) RETURN s.title AS section, count(t) AS theorems ORDE
+
+-- Keyword search through the native server (full-text SEARCH)
+   read_cypher({"statement": "MATCH (t:Theorem) SEARCH t IN (FULLTEXT INDEX theorem_text FOR $q LIMIT 5) SCORE AS s RETURN t.label AS label, round(s, 3) AS score, t.usesChoice AS usesChoice", "parameters": {"q": "vector space basis"}})  [0.62 s]
+   {
+    "columns": [
+     "label",
+     "score",
+     "usesChoice"
+    ],
+    "columnTypes": [
+     "STRING",
+     "FLOAT",
+     "BOOLEAN"
+    ],
+    "rows": [
+     {
+      "label": "lbsex",
+      "score": 6.113,
+      "usesChoice": true
+     },
+     {
+      "label": "exsslsb",
+      "score": 6.113,
+      "usesChoice": false
+     },
+     {
+      "label": "islbs2",
+      "score": 5.926,
+      "usesChoice": false
+     },
+     {
+      "label": "lbsacsbs",
+      "score": 5.926,
+      "usesChoice": false
+     },
+     {
+      "label": "lbsss",
+      "score": 5.922,
+      "usesChoice": false
+     }
+    ],
+    "stats": {
+     "nodes_created": 0,
+     "nodes_deleted": 0,
+     "relationships_created": 0,
+     "relationships_deleted": 0,
+     "properties_set": 0,
+     "labels_added": 0,
+     "labels_removed": 0,
+     "indexes_added": 0,
+     "indexes_removed": 0,
+     "constraints_added": 0,
+     "constraints_removed": 0
+    },
+    "notifications": [],
+    "elapsed_ms": 610.715201,
+    "parse_ms": 0.07279200000000001,
+    "plan_ms": 0.035006999999999996,
+    "execute_ms": 610.590215,
+    "lex_parse_ms": 0.01464,
+    "rewrite_ms": 0.002846,
+    "lower_ms": 0.026978000000000002,
+    "result_generation_ms": 0.0010669999999999998,
+    "plan_cache": "miss",
+    "error": null,
+    "plan": {
+     "schema": "relate.plan/v1",
+     "profiled": false,
+     "statement": "MATCH (t:Theorem) SEARCH t
+
+-- Validation: oracle checks stored in the graph
+   read_cypher({"statement": "MATCH (c:Check) RETURN c.oracle AS oracle, c.match AS match, count(*) AS n"})  [0.0 s]
+   {
+    "columns": [
+     "oracle",
+     "match",
+     "n"
+    ],
+    "columnTypes": [
+     "STRING",
+     "BOOLEAN",
+     "INTEGER"
+    ],
+    "rows": [
+     {
+      "oracle": "metamath-exe show trace_back /axioms /essential",
+      "match": true,
+      "n": 200
+     }
+    ],
+    "stats": {
+     "nodes_created": 0,
+     "nodes_deleted": 0,
+     "relationships_created": 0,
+     "relationships_deleted": 0,
+     "properties_set": 0,
+     "labels_added": 0,
+     "labels_removed": 0,
+     "indexes_added": 0,
+     "indexes_removed": 0,
+     "constraints_added": 0,
+     "constraints_removed": 0
+    },
+    "notifications": [],
+    "elapsed_ms": 0.320054,
+    "parse_ms": 0.01927,
+    "plan_ms": 0.010029,
+    "execute_ms": 0.27232,
+    "lex_parse_ms": 0.004041,
+    "rewrite_ms": 0.001026,
+    "lower_ms": 0.007503,
+    "result_generation_ms": 0.00032599999999999996,
+    "plan_cache": "miss",
+    "error": null,
+    "plan": {
+     "schema": "relate.plan/v1",
+     "profiled": false,
+     "statement": "MATCH (c:Check) RETURN c.oracle AS oracle, c.match AS match, count(*) AS n",
+     "root": {
+      "operator": "EagerAggregation",
+      "details": "3 item(s), keys: oracle, match, aggregation",
+      "identifiers": [],
+      "estimated_rows": null,
+      "estimate_provenance": null,
+      "actual": null,
+      "fused_into": null,
+      "fused_metrics": null,
+
+-- Safety: a write statement sent to read_cypher must be refused
+   read_cypher({"statement": "CREATE (x:Note {text: 'should not be written'}) RETURN x"})  [0.0 s, ERROR]
+   Only MATCH queries are allowed for read-query
+
+-- Safety: a write hidden behind MATCH (MATCH ... SET) must be refused
+   read_cypher({"statement": "MATCH (t:Theorem {label: 'zorn'}) SET t.text = 'overwritten' RETURN t.label"})  [0.0 s, ERROR]
+   Only MATCH queries are allowed for read-query
+
+-- Safety: a schema (DDL) statement must be refused
+   read_cypher({"statement": "CREATE INDEX evil IF NOT EXISTS FOR (t:Theorem) ON (t.text)"})  [0.0 s, ERROR]
+   Only MATCH queries are allowed for read-query
+== wrapper: python -m axiomtrace.mcp_server --store data/axiomtrace
+   server axiomtrace 0.1.0; tools: search_theorems, axiom_footprint, why_axiom, impact, compare_footprints, alternatives_without, validation_status
+
+-- A1 (step 1): find the theorem 'every vector space has a basis'
+   search_theorems({"query": "every vector space has a basis", "k": 5})  [2.66 s]
+   {
+    "query": "every vector space has a basis",
+    "mode": "vector",
+    "without_axiom": null,
+    "seconds": 0.185,
+    "results": [
+     {
+      "rank": 1,
+      "label": "lbsex",
+      "url": "https://us.metamath.org/mpeuni/lbsex.html",
+      "score": 0.9399,
+      "uses_choice": true,
+      "mathbox": false,
+      "text": "Every vector space has a basis. This theorem is an AC equivalent."
+     },
+     {
+      "rank": 2,
+      "label": "lbsexg",
+      "url": "https://us.metamath.org/mpeuni/lbsexg.html",
+      "score": 0.9368,
+      "uses_choice": false,
+      "mathbox": false,
+      "text": "Every vector space has a basis. This theorem is an AC equivalent; this is the forward implication."
+     },
+     {
+      "rank": 3,
+      "label": "lbsss",
+      "url": "https://us.metamath.org/mpeuni/lbsss.html",
+      "score": 0.9217,
+      "uses_choice": false,
+      "mathbox": false,
+      "text": "A basis is a set of vectors."
+     },
+     {
+      "rank": 4,
+      "label": "exsslsb",
+      "url": "https://us.metamath.org/mpeuni/exsslsb.html",
+      "score": 0.9189,
+      "uses_choice": false,
+      "mathbox": true,
+      "text": "Any finite generating set of a vector space contains a basis."
+     },
+     {
+      "rank": 5,
+      "label": "islbs2",
+      "url": "https://us.metamath.org/mpeuni/islbs2.html",
+      "score"
+
+-- A1 (step 2): does `lbsex` use the axiom of choice? Show the proof path
+   why_axiom({"label": "lbsex", "axiom": "ax-ac2"})  [0.12 s]
+   {
+    "question": "Why does lbsex depend on ax-ac2?",
+    "answer": "yes",
+    "theorem": {
+     "label": "lbsex",
+     "url": "https://us.metamath.org/mpeuni/lbsex.html"
+    },
+    "axiom": {
+     "label": "ax-ac2",
+     "url": "https://us.metamath.org/mpeuni/ax-ac2.html"
+    },
+    "uses_axiom": true,
+    "chains": [
+     {
+      "hops": 2,
+      "chain": [
+       {
+        "label": "lbsex",
+        "url": "https://us.metamath.org/mpeuni/lbsex.html"
+       },
+       {
+        "label": "axac3",
+        "url": "https://us.metamath.org/mpeuni/axac3.html"
+       },
+       {
+        "label": "ax-ac2",
+        "url": "https://us.metamath.org/mpeuni/ax-ac2.html"
+       }
+      ]
+     }
+    ],
+    "evidence": {
+     "chain_each_hop_in_proof": true,
+     "oracle": "metamath-exe show trace_back /axioms /essential (Metamath - Version 0.200.pre 17-Aug-2026), all 48,591 theorems compared, 48,591 ax-* sets equal",
+     "oracle_match": "match",
+     "setmm_sha": "e8e63547b2f5c3f88ca1c484a13ea3e21efc1c33"
+    },
+    "how_to_verify": "Open each url; every next label appears in the proof of the previous one. The theorem page lists the axioms it was proved from."
+   }
+
+-- A2: Which axioms does `2p2e4` rest on?
+   axiom_footprint({"label": "2p2e4"})  [0.01 s]
+   {
+    "question": "Which axioms does 2p2e4 use? Does it use the axiom of choice?",
+    "answer": "no",
+    "theorem": {
+     "label": "2p2e4",
+     "url": "https://us.metamath.org/mpeuni/2p2e4.html",
+     "text": "Two plus two equals four. For more information, see \"2+2=4 Trivia\" on the Metamath Proof Explorer Home Page: mmset.html#trivia. This proof is simple, but it depends on many other proof steps because 2 and 4 are complex numbers and thus it depends on our construction of complex numbers. The proof o2p2e4 is similar but proves using ordinal natural numbers (finite integers starting at 0), so that proof depends on fewer intermediate steps."
+    },
+    "axioms": [
+     "ax-mp",
+     "ax-1",
+     "ax-2",
+     "ax-3",
+     "ax-gen",
+     "ax-4",
+     "ax-5",
+     "ax-6",
+     "ax-7",
+     "ax-8",
+     "ax-9",
+     "ax-ext",
+     "ax-1cn",
+     "ax-addcl",
+     "ax-addass"
+    ],
+    "axiom_count": 15,
+    "definition_count": 29,
+    "choice_axioms": [],
+    "uses_ax_groth": false,
+    "chain": [],
+    "in_graph": {
+     "axioms": [
+      "ax-1",
+      "ax-1cn",
+      "ax-2",
+      "ax-3",
+      "ax-4",
+      "ax-5",
+      "ax-6",
+      "ax-7",
+      "ax-8",
+      "ax-9",
+      "ax-addass",
+      "ax-addcl",
+      "ax-ext",
+      "ax-gen",
+      "ax-mp"
+     ],
+     "axiom_count": 15,
+     "seconds": 0.0013,
+     "stored_cou
+
+-- Verifiable answer for `zorn`
+   axiom_footprint({"label": "zorn"})  [0.01 s]
+   {
+    "question": "Which axioms does zorn use? Does it use the axiom of choice?",
+    "answer": "yes",
+    "theorem": {
+     "label": "zorn",
+     "url": "https://us.metamath.org/mpeuni/zorn.html",
+     "text": "Zorn's Lemma. If the union of every chain (with respect to inclusion) in a set belongs to the set, then the set contains a maximal element. This theorem is equivalent to the Axiom of Choice. Theorem 6M of Enderton. See zorn2 for a version with general partial orderings."
+    },
+    "axioms": [
+     "ax-mp",
+     "ax-1",
+     "ax-2",
+     "ax-3",
+     "ax-gen",
+     "ax-4",
+     "ax-5",
+     "ax-6",
+     "ax-7",
+     "ax-8",
+     "ax-9",
+     "ax-10",
+     "ax-11",
+     "ax-12",
+     "ax-ext",
+     "ax-rep",
+     "ax-sep",
+     "ax-nul",
+     "ax-pow",
+     "ax-pr",
+     "ax-un",
+     "ax-ac2"
+    ],
+    "axiom_count": 22,
+    "definition_count": 81,
+    "choice_axioms": [
+     "ax-ac2"
+    ],
+    "uses_ax_groth": false,
+    "chain": [
+     {
+      "label": "zorn",
+      "url": "https://us.metamath.org/mpeuni/zorn.html"
+     },
+     {
+      "label": "numth3",
+      "url": "https://us.metamath.org/mpeuni/numth3.html"
+     },
+     {
+      "label": "cardeqv",
+      "url": "https://us.metamath.org/mpeuni/cardeqv.html"
+     },
+     {
+      "label": "axac3",
+      "url": "https://us.metamath.org/mpeuni/axac3.html"
+     },
+     {
+      "label": "
+
+-- A3: Find a Zorn-type lemma that does not need choice
+   alternatives_without({"label": "zorn", "axiom": "choice", "k": 5})  [0.02 s]
+   {
+    "question": "Theorems similar to zorn that do not use choice",
+    "theorem": {
+     "label": "zorn",
+     "url": "https://us.metamath.org/mpeuni/zorn.html",
+     "uses_choice": true,
+     "uses_axiom": true
+    },
+    "without": "choice",
+    "results": [
+     {
+      "label": "zorng",
+      "url": "https://us.metamath.org/mpeuni/zorng.html",
+      "score": 0.9906,
+      "uses_choice": false,
+      "text": "Zorn's Lemma. If the union of every chain (with respect to inclusion) in a set belongs to the set, then the set contains a maximal element. Theorem 6M of Enderton. This version of zorn avoids the Axiom of Choice by assuming that is well-orderable."
+     },
+     {
+      "label": "zorn2g",
+      "url": "https://us.metamath.org/mpeuni/zorn2g.html",
+      "score": 0.9203,
+      "uses_choice": false,
+      "text": "Zorn's Lemma of Monk1. This version of zorn2 avoids the Axiom of Choice by assuming that is well-orderable."
+     },
+     {
+      "label": "sorpssuni",
+      "url": "https://us.metamath.org/mpeuni/sorpssuni.html",
+      "score": 0.9046,
+      "uses_choice": false,
+      "text": "In a chain of sets, a maximal element is the union of the chain."
+     },
+     {
+      "label": "zornn0g",
+      "url": "https://us.metamath.org/mpeuni/zornn0g.html",
+      "score": 0.8989,
+   
+
+-- A4: Compare the axiom footprints of `canth` and `fta`
+   compare_footprints({"a": "canth", "b": "fta"})  [0.02 s]
+   {
+    "question": "Compare the axiom footprints of canth and fta.",
+    "a": {
+     "label": "canth",
+     "url": "https://us.metamath.org/mpeuni/canth.html",
+     "axiom_count": 18,
+     "uses_choice": false
+    },
+    "b": {
+     "label": "fta",
+     "url": "https://us.metamath.org/mpeuni/fta.html",
+     "axiom_count": 46,
+     "uses_choice": false
+    },
+    "only_a": [],
+    "only_b": [
+     "ax-1cn",
+     "ax-1ne0",
+     "ax-1rid",
+     "ax-addass",
+     "ax-addcl",
+     "ax-addf",
+     "ax-addrcl",
+     "ax-cnex",
+     "ax-cnre",
+     "ax-distr",
+     "ax-i2m1",
+     "ax-icn",
+     "ax-inf2",
+     "ax-mulass",
+     "ax-mulcl",
+     "ax-mulcom",
+     "ax-mulrcl",
+     "ax-pow",
+     "ax-pre-ltadd",
+     "ax-pre-lttri",
+     "ax-pre-lttrn",
+     "ax-pre-mulgt0",
+     "ax-pre-sup",
+     "ax-rep",
+     "ax-resscn",
+     "ax-rnegex",
+     "ax-rrecex",
+     "ax-un"
+    ],
+    "both": [
+     "ax-1",
+     "ax-10",
+     "ax-11",
+     "ax-12",
+     "ax-2",
+     "ax-3",
+     "ax-4",
+     "ax-5",
+     "ax-6",
+     "ax-7",
+     "ax-8",
+     "ax-9",
+     "ax-ext",
+     "ax-gen",
+     "ax-mp",
+     "ax-nul",
+     "ax-pr",
+     "ax-sep"
+    ],
+    "chains": {
+     "fta->ax-1cn": [
+      {
+       "label": "fta",
+       "url": "https://us.metamath.org/mpeuni/fta.html"
+      },
+      {
+       "label": "ftalem7",
+       "url": "https://us.metamath.org/mpeuni/ftalem7.html"
+      },
+      {
+       "label": "plyremlem",
+    
+
+-- Search with a graph filter: Tychonoff without choice
+   search_theorems({"query": "product of compact spaces is compact", "k": 5, "without_axiom": "choice"})  [0.03 s]
+   {
+    "query": "product of compact spaces is compact",
+    "mode": "vector",
+    "without_axiom": "choice",
+    "seconds": 0.023,
+    "results": [
+     {
+      "rank": 1,
+      "label": "txcmp",
+      "url": "https://us.metamath.org/mpeuni/txcmp.html",
+      "score": 0.9222,
+      "uses_choice": false,
+      "mathbox": false,
+      "text": "The topological product of two compact spaces is compact."
+     },
+     {
+      "rank": 2,
+      "label": "ptcmpfi",
+      "url": "https://us.metamath.org/mpeuni/ptcmpfi.html",
+      "score": 0.9082,
+      "uses_choice": false,
+      "mathbox": false,
+      "text": "A topological product of finitely many compact spaces is compact. This weak version of Tychonoff's theorem does not require the axiom of choice."
+     },
+     {
+      "rank": 3,
+      "label": "ptcmpg",
+      "url": "https://us.metamath.org/mpeuni/ptcmpg.html",
+      "score": 0.908,
+      "uses_choice": false,
+      "mathbox": false,
+      "text": "Tychonoff's theorem: The product of compact spaces is compact. The choice principles needed are encoded in the last hypothesis: the base set of the product must be well-orderable and satisfy the ultrafilter lemma. Both these assumptions are satisfied if is well-orderable, so if we assume the Axiom of Choice we can eliminate them (
+
+-- Validation status
+   validation_status({})  [0.0 s]
+   {
+    "setmm_sha": "e8e63547b2f5c3f88ca1c484a13ea3e21efc1c33",
+    "setmm_sha256": "dc5ae229d8c4b6d0b97111d6c527b2a87739222bd5625772b05a5caddf6ed4b0",
+    "check_nodes": {
+     "True": 200
+    },
+    "verify": {
+     "mode": "random 200",
+     "checked": 200,
+     "ax_equal": 200,
+     "df_equal": 200,
+     "oracle": "metamath-exe show trace_back /axioms /essential",
+     "oracle_version": "Metamath - Version 0.200.pre 17-Aug-2026"
+    },
+    "verifyStratified": {
+     "mode": "stratified 500",
+     "checked": 500,
+     "ax_equal": 500,
+     "df_equal": 500,
+     "oracle": "metamath-exe show trace_back /axioms /essential",
+     "oracle_version": "Metamath - Version 0.200.pre 17-Aug-2026"
+    },
+    "verifyAll": {
+     "mode": "all $p labels in the oracle file",
+     "checked": 48591,
+     "ax_equal": 48591,
+     "df_equal": 48591,
+     "oracle": "metamath-exe show trace_back /axioms /essential",
+     "oracle_version": "Metamath - Version 0.200.pre 17-Aug-2026"
+    },
+    "graph_crosscheck": {
+     "pairs": 100,
+     "agree": 100
+    }
+   }
+
+-- Hostile input: special characters in a full-text query
+   search_theorems({"query": "x^2 ~ \"power set\" (a:b) \\ AND", "k": 3, "mode": "fulltext"})  [0.73 s]
+   {
+    "query": "x^2 ~ \"power set\" (a:b) \\ AND",
+    "mode": "fulltext",
+    "without_axiom": null,
+    "seconds": 0.726,
+    "results": [
+     {
+      "rank": 1,
+      "label": "isfin1-2",
+      "url": "https://us.metamath.org/mpeuni/isfin1-2.html",
+      "score": 5.9897,
+      "uses_choice": false,
+      "mathbox": false,
+      "text": "A set is finite in the usual sense iff the power set of its power set is Dedekind finite."
+     },
+     {
+      "rank": 2,
+      "label": "modal-b",
+      "url": "https://us.metamath.org/mpeuni/modal-b.html",
+      "score": 5.7363,
+      "uses_choice": false,
+      "mathbox": false,
+      "text": "The analogue in our predicate calculus of the Brouwer axiom (B) of modal logic S5."
+     },
+     {
+      "rank": 3,
+      "label": "pp0ex",
+      "url": "https://us.metamath.org/mpeuni/pp0ex.html",
+      "score": 5.6279,
+      "uses_choice": false,
+      "mathbox": false,
+      "text": "The power set of the power set of the empty set (the ordinal 2) is a set."
+     }
+    ]
+   }
+
+transcript: docs/mcp-session.md
+rc=0 wall=8562 ms
+### unittest: python -m unittest discover -s tests
+.s.  sections: 6/6 (0.0s)
+  CHILD_OF: 4/4 (0.0s)
+  Theorem: 5/5 (0.0s)
+  Axiom: 3/3 (0.0s)
+  Definition: 1/1 (0.0s)
+  OtherAxiom: 1/1 (0.0s)
+  IN_SECTION: 10/10 (0.0s)
+  USES: 12/12 (0.0s)
+....  sections: 6/6 (0.0s)
+  CHILD_OF: 4/4 (0.0s)
+  Theorem: 5/5 (0.0s)
+  Axiom: 3/3 (0.0s)
+  Definition: 1/1 (0.0s)
+  OtherAxiom: 1/1 (0.0s)
+  IN_SECTION: 10/10 (0.0s)
+  USES: 12/12 (0.0s)
+...........................................  sections: 6/6 (0.0s)
+  CHILD_OF: 4/4 (0.0s)
+  Theorem: 5/5 (0.0s)
+  Axiom: 3/3 (0.0s)
+  Definition: 1/1 (0.0s)
+  OtherAxiom: 1/1 (0.0s)
+  IN_SECTION: 10/10 (0.0s)
+  USES: 12/12 (0.0s)
+  embedding: 5/5 (0.0s)
+.......Traceback (most recent call last):
+  File "/workspace/relate2026-linuxcheck/axiom-trace-relate/axiomtrace/mcp_server.py", line 89, in run
+    conn = pool.opener()
+           ^^^^^^^^^^^^^
+  File "/workspace/relate2026-linuxcheck/axiom-trace-relate/tests/test_search.py", line 307, in opener
+    raise RuntimeError(r"cannot open C:\Users\someone\store\x.db")
+RuntimeError: cannot open C:\Users\someone\store\x.db
+Future exception was never retrieved
+future: <Future finished exception=StoreError('cannot open the store: RuntimeError: cannot open <path>')>
+Traceback (most recent call last):
+  File "/workspace/relate2026-linuxcheck/axiom-trace-relate/tests/test_search.py", line 313, in go
+    await pool.call(M.tool_validation)
+  File "/workspace/relate2026-linuxcheck/axiom-trace-relate/axiomtrace/mcp_server.py", line 197, in call
+    raise exc if isinstance(exc, StoreError) else StoreError(safe_message(exc))
+axiomtrace.mcp_server.StoreError: cannot open the store: RuntimeError: cannot open <path>
+.Traceback (most recent call last):
+  File "/workspace/relate2026-linuxcheck/axiom-trace-relate/axiomtrace/mcp_server.py", line 106, in run
+    job.result.set_result(job.fn(conn, *job.args))
+                          ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/relate2026-linuxcheck/axiom-trace-relate/tests/test_search.py", line 288, in <lambda>
+    await pool.call(lambda conn: 1 / 0)
+                                 ~~^~~
+ZeroDivisionError: division by zero
+........
+----------------------------------------------------------------------
+Ran 66 tests in 3.306s
+
+OK (skipped=1)
+rc=0 wall=3461 ms

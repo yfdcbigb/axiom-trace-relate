@@ -52,7 +52,7 @@ opening the store): 5.2–5.7 s, 4.4 s, 4.3 s (33 ms in the engine), 4.2–4.3 s
 **(ii) Python** (3.11; `pip install .` pulls relate-db, fastembed, mcp, rich):
 
 ```sh
-python -m venv .venv && .venv\Scriptsctivate     # Linux/macOS: source .venv/bin/activate
+python -m venv .venv && .venv\Scripts\activate     # Linux/macOS: source .venv/bin/activate
 pip install .
 axiomtrace why zorn ax-ac2                         # 5.1 s (query 0.17 s)
 axiomtrace axioms zorn       # 6.4-7.7 s; prints: in-graph: 22 axioms (10 ms) = stored: 22 (match)
@@ -259,6 +259,8 @@ Windows 10 was tested), git.
 The relate CLI 1.5.0 is only needed for the plain-Cypher commands and the native MCP
 server (`irm https://relatedb.ai/install.ps1 | iex` on Windows;
 `curl -fsSL https://relatedb.ai/install.sh | sh` on Linux/macOS).
+
+**Linux, by hand:** a fresh clone on Debian 13 (glibc 2.41, Python 3.11) ran the 4 relate commands (2.3–2.7 s each), `pip install .`, `why / axioms / impact / search`, both MCP servers (`scripts/mcp_demo.py --all`) and the unit tests (66 at that commit, OK), plus a full rebuild from set.mm in 229 s with identical counts: [`docs/linux-check.md`](docs/linux-check.md) (script: `scripts/linux_check.sh`).
 
 CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs the quickstart on
 Ubuntu and macOS on a fresh checkout: it installs the relate CLI with the official
@@ -623,7 +625,7 @@ of choice? Show the proof path." · "Which axioms does 2+2=4 (`2p2e4`) rest on?"
 
 ```sh
 powershell -ExecutionPolicy Bypass -File scripts/build_all.ps1   # Windows
-bash scripts/build_all.sh                                        # Git Bash (tested); Linux untested
+bash scripts/build_all.sh                                        # Git Bash and Linux (Debian 13: 229 s, docs/linux-check.md)
 ```
 
 Steps: fetch (pinned set.mm, size and SHA-256 checked) → parse → closure → embed →
