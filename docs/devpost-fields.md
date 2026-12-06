@@ -133,7 +133,10 @@ a real proof chain 5/10 vs 10/10; invented set.mm labels in 5/30 scored answers 
 vs 0/30 with. The tool arm is advantaged by construction (the tools serve the
 oracle-checked data); the study measures the no-tool error and invented-label rate on
 dependency questions, not general usefulness. Same vendor as our coding assistant;
-author-designed task types; n small. All transcripts are committed.
+author-designed task types; n small. All transcripts are committed. The 20 control answers
+("what does X state?") were checked against the set.mm statements by an AI assistant at the
+author's request, not by a human: arm A 4 correct, 3 partly, 1 wrong, 2 declined; arm B 6
+correct, 2 partly, 2 wrong, 0 declined (`eval/llm-study/control-check.md`).
 The demo video is subtitles only: no voiceover, no synthetic voice, no music (the edge-tts
 step was removed from `video/` on 2026-12-06).
 
@@ -149,6 +152,7 @@ output of the project; no AI voice.
   `relate-neo4j-hackathon` confirmed with `gh repo view` on 2026-12-06)
 - Single-file store (no clone): https://github.com/yfdcbigb/axiom-trace-relate/releases/tag/store-v1
 - CI (Ubuntu + macOS quickstart): https://github.com/yfdcbigb/axiom-trace-relate/actions
-- Video: (to add)
-- Screenshots: 3–5, e.g. `axiomtrace why zorn ax-ac2`, `axiomtrace axioms zorn` with
-  the in-graph line, `constraint-demo`, the MCP session (to add)
+- Video: https://youtu.be/KrArdp0DT78
+- Screenshots (frames of the demo video, 1920×1080, in `docs/screenshots/`):
+  `1-why-zorn-ax-ac2.png`, `2-axioms-zorn-in-graph.png`, `3-claude-code-mcp.png`,
+  `4-constraint-demo-without-choice.png`, `5-verify-metamath-exe.png`

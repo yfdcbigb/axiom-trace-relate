@@ -138,17 +138,18 @@ metamath-exe oracle and the store, not by an AI judge. All 80 raw transcripts ar
 | How many ax-* axioms does X use? (exact) | 0/10 (0–28%) | 10/10 (72–100%) |
 | Name a lemma on a chain from X to ax-Y (checked against the graph) | 5/10 (24–76%) | 10/10 (72–100%) |
 | Answers naming a set.mm label that does not exist (scored questions, manual reading of the automatic flags) | 5/30 | 0/30 |
-| Control: "what does X state?" (not auto-scored) | no invented label; declined 1 of 5 theorems | no invented label; answered all 5 |
+| Control: "what does X state?" (not auto-scored; checked against the set.mm statements) | 4 correct, 3 partly, 1 wrong, 2 declined; no invented label | 6 correct, 2 partly, 2 wrong, 0 declined; no invented label |
 
 Caveats, plainly: the tool arm is advantaged by construction (the tools serve the same
 oracle-checked data the answer key comes from), so 30/30 shows correct tool use, not better
 reasoning. What is informative is the no-tool error rate (axiom counts were never exact) and
-invented-label rate, and that no invented label appeared in the control answers (whether those answers are
-correct has not yet been checked by a human). Type 1 is weak: 4 of
+invented-label rate. On the control answers the effect of the tools was mixed: fewer declines,
+similar error rate (checked against the set.mm statements by an AI assistant at the author's
+request, not by a human: [`eval/llm-study/control-check.md`](eval/llm-study/control-check.md)). Type 1 is weak: 4 of
 the 5 generated questions have the answer "no", so always saying "no" also scores 8/10.
 Other limits: model from the same vendor as the coding assistant used to build the project;
-task types designed by the author; small n (20 questions); the 20 control answers have not
-yet been spot-checked by a human. To reproduce, you need your own Anthropic access: a
+task types designed by the author; small n (20 questions); the check of the 20 control
+answers is not a human review. To reproduce, you need your own Anthropic access: a
 logged-in Claude Code (`claude login`) or `ANTHROPIC_API_KEY` in the environment
 (provider Anthropic, model ID `claude-sonnet-5-5`). Claude Code recorded $0.56 (no tools) +
 $0.45 (tools) at list prices for the 80 runs. `python eval/llm-study/score.py` re-scores the

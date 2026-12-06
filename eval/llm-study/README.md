@@ -109,16 +109,21 @@ Full tables, every answer and the control answers next to the set.mm description
   runs, 0/30 arm B; several are near misses of real labels such as `df-itg2`, `ax-addf`).
 - Control (type 4, not auto-scored): no nonexistent label in either arm after the manual
   reading. On `press` (a mathbox theorem) arm A declined to answer both times; arm B
-  answered from the tool's description. A human spot-check of the 20 control answers
-  against the set.mm statements is still to do; the author has not done it.
+  answered from the tool's description. The 20 control answers were checked against the
+  set.mm statements on 2026-12-06 ([`control-check.md`](control-check.md); done by an AI
+  assistant at the author's request, not a human review): arm A 4 correct, 3 partly,
+  1 wrong, 2 declined; arm B 6 correct, 2 partly, 2 wrong, 0 declined. Both B runs misread
+  `eigvec1` (they gave the eigenvector characterisation) and `simp3r3` (the shape of
+  `simp33`), so on these questions the effect of the tools was mixed: fewer declines,
+  similar error rate.
 - Usage recorded by Claude Code (`total_cost_usd`, list prices): A $0.56, B $0.45 for 40
   runs each; mean wall time 13.5 s (A) and 16.6 s (B) per run.
 
 **What this does and does not show.** The tool arm is advantaged by construction: the
 tools serve exactly the oracle-checked data the key is made from, so B's 30/30 says that
 the model used the tools correctly, not that it reasons better. The informative parts are
-arm A's error and invented-label rates on dependency questions, and that the tools did not
-make the control answers worse. Same vendor for the model under test and the coding
+arm A's error and invented-label rates on dependency questions; on the control answers the
+effect of the tools was mixed (fewer declines, similar error rate). Same vendor for the model under test and the coding
 assistant that built the project; task types designed by the author; n = 20 questions
 (10 runs per type and arm); one model; questions stratified but the type-1 split is 1 yes / 4 no.
 
