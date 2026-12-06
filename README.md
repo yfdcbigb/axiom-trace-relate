@@ -259,9 +259,21 @@ relate --read-only --database data/axiomtrace "MATCH (t:Theorem {label: 'zorn'})
 ## 7. Search evaluation
 
 From `eval/results.md` (`python eval/run_eval.py`). 30 questions written by the AI
-author (not yet reviewed by the user), 1–4 acceptable labels each; recall@k = share of
-questions with an acceptable label in the top k. **Small and author-written: the
-numbers show a trend only.**
+author, 1–4 acceptable labels each; recall@k = share of questions with an acceptable
+label in the top k. **Small and AI-written: the numbers show a trend only.**
+
+**Question audit** ([`eval/question-audit.md`](eval/question-audit.md)): a separate AI
+pass (a fresh Claude Code session, i.e. the same tool that wrote them, which saw the
+questions, expected labels and set.mm statements/comments, but no search results) checked each question for match,
+ambiguity, name leaks and naturalness: **17 ok, 9 minor, 4 problem**. The 4 problems are
+expected-label lists that miss an equally valid theorem or include a wrong one — q04
+(missing `prminf`), q17 (missing `efipi`, the literal "e^(iπ) = −1"), q19 (missing
+`rucALT`, identical statement), q22 (`ftc1` is FTC part 1 and should not count; missing
+`ftc2nc`). No question leaks a label name. **Not human-reviewed.** Questions and labels
+were left unchanged and nothing was re-tuned; excluding the 4 problem questions,
+recall@10 is full-text 42%, vector 58%, hybrid 50%, hybrid + graph filter 58% (vs 40 /
+60 / 47 / 57% on all 30) — a sensitivity note, not the reported result. Note that the
+vector hit on q22 (rank 2) is `ftc1`, which the audit would not accept.
 
 | Mode | recall@1 | recall@5 | recall@10 | mean s/query |
 |---|---|---|---|---|
@@ -380,7 +392,9 @@ The oracle file is regenerated on Linux/macOS with `scripts/oracle_metamath.sh`
 
 - **AI use:** code, documentation, the evaluation questions and this README were
   written with an AI coding assistant (Claude Code) under the author's direction. The
-  30 + 10 evaluation questions are AI-written; user review is pending.
+  30 + 10 evaluation questions are AI-written. The 30 search questions were audited by a
+  separate AI pass (`eval/question-audit.md`: 17 ok, 9 minor, 4 problem); they have
+  **not** been reviewed by a human, and the 10 constraint questions were not audited.
 - **Oracle provenance:** metamath-exe was built from source on Linux (commit
   `580b4bd5…`, "Metamath - Version 0.200.pre 17-Aug-2026"), not a Windows binary; its
   raw output is committed as `validation/oracle/metamath_trace_back_raw.txt.gz`.
