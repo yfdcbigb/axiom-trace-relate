@@ -1,0 +1,50 @@
+{
+  "comment": "Narration per segment (docs/video-script.md). 'text' is shown as subtitles; 'speak' (optional) is what the TTS voice reads when labels need a spoken form. Every number is measured: validation/report.md, eval/results.md, README sections 6-8. Segment ids match video/segments.json plus the two cards.",
+  "voice": "en-US-AndrewNeural",
+  "rate": "+10%",
+  "segments": [
+    {
+      "id": "title",
+      "text": "Metamath checks every proof by machine. But which axioms does a theorem really rest on? Axiom Trace answers that for all of set.mm."
+    },
+    {
+      "id": "store",
+      "text": "Everything lives in one Relate graph store inside the repo. The relate CLI opens it directly: about forty-nine thousand theorems, one hundred twenty-six axioms, over nine hundred thousand USES edges.",
+      "speak": "Everything lives in one Relate graph store inside the repo. The relate C L I opens it directly: about forty-nine thousand theorems, one hundred twenty-six axioms, over nine hundred thousand uses edges."
+    },
+    {
+      "id": "search",
+      "text": "Ask in plain English. Vector search finds Zorn's lemma and its look-alikes in under two seconds. Look at the choice column: zorng needs no choice, zorn and zorn2 do.",
+      "speak": "Ask in plain English. Vector search finds Zorn's lemma and its look-alikes in under two seconds. Look at the choice column: zorn G needs no choice, zorn and zorn 2 do."
+    },
+    {
+      "id": "why",
+      "text": "So where does choice come in? A table says \"uses choice\". The graph says where from: zorn, numth3, cardeqv, axac3, and finally the axiom ax-ac2. Four hops, each re-checked as a real proof edge, with a link per step.",
+      "speak": "So where does choice come in? A table says: uses choice. The graph says where from: zorn, num-th 3, card-eqv, ax-ac 3, and finally the axiom, ax-ac 2. Four hops, each re-checked as a real proof edge, with a link per step."
+    },
+    {
+      "id": "mcp",
+      "text": "Now a real AI host. Claude Code calls the axiomtrace MCP tools: why_axiom returns the same four-hop chain, a Cypher shortest-path query on the native Relate server agrees, and validation_status reports the oracle match. Every tool answer carries its evidence and a link per step.",
+      "speak": "Now a real AI host. Claude Code calls the axiomtrace M C P tools: why-axiom returns the same four-hop chain, a Cypher shortest-path query on the native Relate server agrees, and validation status reports the oracle match. Every tool answer carries its evidence, and a link per step."
+    },
+    {
+      "id": "web",
+      "text": "And a live check against Metamath's own web page: ax-ac2 is in zorn's axiom list, twenty-two axioms, the same as our store.",
+      "speak": "And a live check against Metamath's own web page: ax-ac 2 is in zorn's axiom list. Twenty-two axioms, the same as our store."
+    },
+    {
+      "id": "alt",
+      "text": "What does it not need? Similar theorems without choice: zorng and zorn2g. On ten without-choice questions, search alone returns 29 choice-dependent hits out of 100; with the graph filter, zero.",
+      "speak": "What does it not need? Similar theorems without choice: zorn G and zorn 2 G. On ten without-choice questions, search alone returns twenty-nine choice-dependent hits out of a hundred. With the graph filter: zero."
+    },
+    {
+      "id": "verify",
+      "text": "Ground truth comes from Metamath's own program, not from us: five hundred stratified theorems, all equal, and every one of the 48,591 theorems in the full run.",
+      "speak": "Ground truth comes from Metamath's own program, not from us: five hundred stratified theorems, all equal, and every one of the forty-eight thousand five hundred ninety-one theorems in the full run."
+    },
+    {
+      "id": "end",
+      "text": "Vector search recall at ten: fifty-seven percent, hybrid forty-seven, on thirty questions. No API key needed. Clone, install, run three commands."
+    }
+  ]
+}

@@ -237,3 +237,19 @@ data/axiomtrace.compact/
 validation/oracle/metamath_trace_back_raw.txt
 # project-scoped MCP host config (`claude mcp add --scope project`): holds absolute local paths
 .mcp.json
+# demo-video pipeline: scripts live in video/, every generated file goes to
+# D:\makefun\relate2026\video\ (outside the repo); these rules catch a misdirected --out
+video/.venv/
+video/capture_*/
+video/dryrun_*/
+video/voice/
+video/test/
+video/mcp_test/
+video/**/*.mp4
+video/**/*.mkv
+video/**/*.mp3
+video/**/*.wav
+video/**/*.srt
+video/**/*.png
+video/**/*.jsonl
+.mcp.json.video-backup

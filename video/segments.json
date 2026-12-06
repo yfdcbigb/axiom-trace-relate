@@ -1,0 +1,54 @@
+{
+  "comment": "Segment plan for video/term_runner.py. Commands are the real ones from docs/demo-commands.txt, run live from the repository root. 'type' = typed text; 'run' (optional) = argv actually executed when it differs only by resolving the installed entry point. Holds are seconds of reading time after the output (the assembler may trim them, never the typing).",
+  "warmup": [
+    "axiomtrace stats",
+    "axiomtrace search \"warm up\" --k 1"
+  ],
+  "segments": [
+    {
+      "id": "store",
+      "commands": [
+        {"type": "relate --read-only --database data/axiomtrace \"RETURN COUNT { (:Theorem) } AS theorems, COUNT { (:Axiom) } AS axioms, COUNT { ()-[:USES]->() } AS uses_edges\"", "hold": 4.0}
+      ]
+    },
+    {
+      "id": "search",
+      "commands": [
+        {"type": "axiomtrace search \"Zorn's lemma: every chain has an upper bound, so there is a maximal element\" --k 5", "hold": 6.0}
+      ]
+    },
+    {
+      "id": "why",
+      "commands": [
+        {"type": "axiomtrace why zorn ax-ac2", "hold": 9.0}
+      ]
+    },
+    {
+      "id": "mcp",
+      "kind": "mcp",
+      "commands": [
+        {"type": "python video/mcp_viewer.py --live", "hold": 3.5}
+      ]
+    },
+    {
+      "id": "web",
+      "commands": [
+        {"type": "python video/web_check.py zorn ax-ac2", "hold": 4.0}
+      ]
+    },
+    {
+      "id": "alt",
+      "commands": [
+        {"type": "axiomtrace alt zorn", "hold": 2.5},
+        {"type": "axiomtrace constraint-demo", "hold": 4.0}
+      ]
+    },
+    {
+      "id": "verify",
+      "commands": [
+        {"type": "axiomtrace verify --stratified --no-checks --skip-graph", "hold": 3.0}
+      ],
+      "caption": "All 48,591 theorems: 48,591/48,591 axiom sets equal to metamath-exe (validation/report.md)"
+    }
+  ]
+}
