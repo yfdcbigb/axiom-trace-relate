@@ -49,6 +49,14 @@ same_set true`. Measured on Windows 10 (each is a new process, ~4 s of which is
 opening the store): 5.2–5.7 s, 4.4 s, 4.3 s (33 ms in the engine), 4.2–4.3 s
 (37 ms in the engine).
 
+**No clone at all:** the same store as one 65 MB file is attached to the GitHub release
+[`store-v1`](https://github.com/yfdcbigb/axiom-trace-relate/releases/tag/store-v1)
+(made with `relate clone`; SHA-256 `f4684584…e59043c8`):
+`curl -sSfL -O https://github.com/yfdcbigb/axiom-trace-relate/releases/download/store-v1/axiomtrace.rl`
+, then any command above with `--database axiomtrace.rl`. On Linux: download 0.9 s, the
+zorn → ax-ac2 query 2.8 s. (`relate --load` refuses a GitHub *releases* URL in 1.5.0, so
+download first.)
+
 **(ii) Python** (3.11; `pip install .` pulls relate-db, fastembed, mcp, rich):
 
 ```sh
@@ -135,7 +143,8 @@ metamath-exe oracle and the store, not by an AI judge. All 80 raw transcripts ar
 Caveats, plainly: the tool arm is advantaged by construction (the tools serve the same
 oracle-checked data the answer key comes from), so 30/30 shows correct tool use, not better
 reasoning. What is informative is the no-tool error rate (axiom counts were never exact) and
-invented-label rate, and that the control answers did not get worse. Type 1 is weak: 4 of
+invented-label rate, and that no invented label appeared in the control answers (whether those answers are
+correct has not yet been checked by a human). Type 1 is weak: 4 of
 the 5 generated questions have the answer "no", so always saying "no" also scores 8/10.
 Other limits: model from the same vendor as the coding assistant used to build the project;
 task types designed by the author; small n (20 questions); the 20 control answers have not

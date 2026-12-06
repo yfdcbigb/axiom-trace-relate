@@ -110,7 +110,7 @@ Licenses as declared in package metadata / repository license files, checked
 | mcp 2.3.0 | MCP server/client | MIT |
 | rich 15.0.0 | terminal tables | MIT |
 | numpy 2.4.6 | vectors | BSD-3-Clause and others |
-| ffmpeg | demo video assembly | **[CHECK]** build/license of the ffmpeg binary used (not checked) |
+| ffmpeg 9.1 (gyan.dev "full" Windows build) | demo video assembly (not distributed) | GPL-3.0 build (`--enable-gpl --enable-version3`) |
 
 No paid service, no LLM and no API key is needed to run the project (only re-running the
 optional LLM study in `eval/llm-study/` needs Anthropic access).
@@ -134,9 +134,8 @@ vs 0/30 with. The tool arm is advantaged by construction (the tools serve the
 oracle-checked data); the study measures the no-tool error and invented-label rate on
 dependency questions, not general usefulness. Same vendor as our coding assistant;
 author-designed task types; n small. All transcripts are committed.
-**[CHECK]** The current draft pipeline in `video/` uses edge-tts (a synthetic voice);
-the "No AI voice" sentence is only true if the final video uses the author's own voice
-or subtitles only.
+The demo video is subtitles only: no voiceover, no synthetic voice, no music (the edge-tts
+step was removed from `video/` on 2026-12-06).
 
 ## One-line AI disclosure for the video description
 
@@ -144,10 +143,12 @@ Built, documented and scripted for screen capture with an AI coding assistant (C
 Code) under the author's direction; subtitles written with AI help; all footage is live
 output of the project; no AI voice.
 
-## Links **[CHECK]**
+## Links
 
-- Repository: https://github.com/yfdcbigb/axiom-trace-relate (public, topics `relate`,
-  `relate-neo4j-hackathon`)
+- Repository: https://github.com/yfdcbigb/axiom-trace-relate (public; topics `relate` and
+  `relate-neo4j-hackathon` confirmed with `gh repo view` on 2026-12-06)
+- Single-file store (no clone): https://github.com/yfdcbigb/axiom-trace-relate/releases/tag/store-v1
+- CI (Ubuntu + macOS quickstart): https://github.com/yfdcbigb/axiom-trace-relate/actions
 - Video: (to add)
 - Screenshots: 3–5, e.g. `axiomtrace why zorn ax-ac2`, `axiomtrace axioms zorn` with
   the in-graph line, `constraint-demo`, the MCP session (to add)
