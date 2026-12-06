@@ -195,7 +195,7 @@ separate process, so it includes the store open of ~3.6 s):
 | `axiomtrace search ...` first time (model download, 3 s of it) | 12.5 s |
 | `axiomtrace search ...` again (offline) | 6.2 s |
 | `axiomtrace constraint-demo` | 7.0 s |
-| `python -m unittest discover -s tests -t .` | 54 tests OK, 1.0 s (re-run 2026-12-06 in the dev checkout) |
+| `python -m unittest discover -s tests -t .` | 66 tests OK (1 slow test skipped unless `AXIOMTRACE_SLOW=1`), 8.6 s (re-run 2026-12-06 in the dev checkout; the in-graph tests build small stores and open the real one) |
 
 Real output (trimmed):
 
@@ -525,7 +525,8 @@ load (store + indexes, count check, compaction with `relate clone`) → verify. 
 relate CLI for compaction. Measured: `build_all.sh` 213 s with the embedding cache
 present (fetch 1, parse 15, closure 10, embed 4, load 155, verify 28); a cold
 embedding run takes 163 s more (48,589 descriptions, `docs/phaseB-notes.md`).
-Tests: `python -m unittest discover -s tests -t .` (54 tests).
+Tests: `python -m unittest discover -s tests -t .` (66 tests; the full in-graph verification
+test runs only with `AXIOMTRACE_SLOW=1`, about 80 s).
 The oracle file is regenerated on Linux/macOS with `scripts/oracle_metamath.sh`
 (needs a C compiler); Windows users use the committed `.gz`.
 
