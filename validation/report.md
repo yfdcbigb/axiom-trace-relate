@@ -153,3 +153,28 @@ Same statement with the relate CLI 1.5.0 --read-only --timeout 300: 126/126 iden
 - the `in-graph:` line of `axiomtrace axioms <label>` (separate processes): `2p2e4` 2 ms; `hlathil` 36, 25 ms; `zorn` 9, 7, 14 ms.
 - Anchor matters: `MATCH (t:Theorem)-[:USES]->+(a {label:'ax-groth'}) RETURN count(DISTINCT t) AS n` → relate CLI: query timed out after 60s (--timeout 60), 2026-12-06; anchored at the axiom: MATCH (x:Assertion {label:'ax-groth'})<-[:USES]-+(t:Theorem) WITH DISTINCT t RETURN count(t): 22 (native MCP read_cypher, 0.009 s round trip).
 - Native MCP `read_cypher`: zorn closure template 0.511 s round trip; MATCH (t {label:'zorn'})-[:USES]->+(a {label:'ax-ac2'}) RETURN count(*) > 0: timed out after 30 s (server default) (use `SHORTEST 1` instead).
+
+## Impact analysis (`axiomtrace impact`: what depends on X)
+
+Theorems whose proofs in set.mm depend on X directly or transitively (they would need a new proof if X were removed). Computed in the graph: reverse `USES` reachability anchored at X.
+
+Timings, 2026-12-06 (UTC+8) (axiomtrace impact <label> (separate processes); count = the reachability count query; total = count + section breakdown + most-used ranking; wall includes the ~4 s store open):
+
+| X | dependents | count query | total | wall |
+|---|---|---|---|---|
+| `ax-ac2` | 339 | 8 ms | 0.05 s | 7.35 s |
+| `ax-groth` | 22 | 2 ms | 0.01 s | 7.23 s |
+| `zorn` | 3 | 1 ms | 0.0 s | 6.04 s |
+| `ax-mp` | 48,536 | 1138 ms | 7.32 s | 14.19 s |
+
+Validation against sources that do not use the graph (`python scripts/validate_impact.py`, 2026-12-06T13:20:04+08:00, seed 20261207, 71.6 s; per label in `validation/impact_check.csv`):
+
+| Targets | identical sets | dependents compared | reference |
+|---|---|---|---|
+| axioms (126) | **126/126** | 1,362,649 | client closure DP (build/closure.jsonl) |
+| theorems (20) | **20/20** | 77,282 | client reverse BFS over parsed USES |
+| definitions (3) | **3/3** | 36,992 | client reverse BFS over parsed USES |
+
+- Sampled theorems: zorn syl numth3 axac3 cvmcov2 cbvsbdavw uniex coprmdvds2 confun snsymgefmndeq hoidmvval0 grtrimap isdrngo2 cdleme36m 9t4e36 cdleme01N xgepnf usgrexmpl1tri kerf1ghm disjeccnvep
+- Sampled definitions: df-ac df-cnv df-r1p
+- metamath-exe: not run: metamath-exe is not installed on this Windows machine; `show usage <label> /recursive` would be a third source.

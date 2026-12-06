@@ -3,7 +3,8 @@
 **Which axioms does this theorem really need?** Axiom Trace turns the 48,591
 machine-checked theorems of Metamath's `set.mm` into a [Relate](https://relatedb.ai)
 graph of who-uses-whom, so you can ask which axioms a theorem rests on, *why* (the
-shortest proof chain to that axiom), and which similar theorems avoid it — from plain
+shortest proof chain to that axiom), what depends on an axiom or lemma, and which
+similar theorems avoid it — from plain
 `relate` Cypher, a Python CLI, or an AI assistant over MCP.
 
 **How we use Relate, and why**
@@ -12,7 +13,7 @@ shortest proof chain to that axiom), and which similar theorems avoid it — fro
 |---|---|
 | Mode | **Directory store** `data/axiomtrace/` (65.3 MB Parquet, committed). Why: the finished graph comes with the clone (no `set.mm` download, no build, no API key); every file is < 50 MB, so it fits in git; several read-only processes (relate CLI, Python, two MCP servers) can open it at once (tested). |
 | Graph | 48,591 `:Theorem`, 126 `:Axiom`, 1,480 `:Definition` nodes; 922,775 `USES` edges (the proof of A uses B); 1,966 `:Section` nodes; provenance (`:Build`, `:Check`). |
-| What Relate does | Axiom closure with a quantified path pattern (`-[:USES]->+`, Zorn's lemma: 22 axioms in 37 ms in the engine; all 48,591 theorems in one statement, 45.7 s, every pair identical to the stored sets); proof chains with `SHORTEST`; full-text and INT8 vector `SEARCH` with an in-index graph filter; read-only MCP (`relate serve`); embedded `relate-db` from Python. |
+| What Relate does | Axiom closure with a quantified path pattern (`-[:USES]->+`, Zorn's lemma: 22 axioms in 37 ms in the engine; all 48,591 theorems in one statement, 45.7 s, every pair identical to the stored sets); proof chains with `SHORTEST`; impact analysis by reverse reachability (what depends on `ax-ac2`: 339 theorems in 8 ms); full-text and INT8 vector `SEARCH` with an in-index graph filter; read-only MCP (`relate serve`); embedded `relate-db` from Python. |
 | Why a graph | "Which axioms" is a transitive closure over 922,775 proof edges, and "why" is a path. Similarity search can find look-alike theorems but cannot say which of them avoid an axiom. |
 
 Checked against Metamath's own program: the axiom set of every one of the 48,591
@@ -52,6 +53,7 @@ python -m venv .venv && .venv\Scriptsctivate     # Linux/macOS: source .venv/bi
 pip install .
 axiomtrace why zorn ax-ac2                         # 5.1 s (query 0.17 s)
 axiomtrace axioms zorn       # 6.4-7.7 s; prints: in-graph: 22 axioms (10 ms) = stored: 22 (match)
+axiomtrace impact ax-ac2     # 7.3 s; 339 theorems depend on ax-ac2 (8 ms in the graph)
 axiomtrace search "every vector space has a basis" --k 5   # 7.5 s; first run downloads a 65 MB model
 ```
 
@@ -94,7 +96,8 @@ a proof — and its transitive closure down to `(:Axiom)` nodes. Sections
 **Who needs this.**
 - *Metamath contributors and readers*: "does this use choice / `ax-groth`, and via
   which lemma?" — e.g. 1,423 theorems use a choice axiom, 22 use `ax-groth`
-  (`validation/report.md`).
+  (`validation/report.md`). *Maintainers* refactoring or retiring a lemma: "what would
+  need a new proof if I removed it?" (`axiomtrace impact numth3`).
 - *Teachers and students of set theory*: compare footprints (`axiomtrace compare canth fta`)
   and find choice-free variants (`axiomtrace alt zorn`).
 - *AI assistants working with formal libraries*: they need real lemma names and
@@ -228,6 +231,35 @@ vector search "every vector space has a basis" (8.07 s incl. query embedding)   
 │ 5 │ islbs2  │ 0.9062 │ no     │ An equivalent formulation of the basis predicate in a vector space: ...
 ```
 
+### Impact analysis: what depends on X
+
+`axiomtrace impact <label>` lists the theorems whose proofs in set.mm depend on an axiom,
+definition or theorem **directly or transitively** — the theorems that would need a new
+proof if it were removed (not theorems that would become false). Relate computes it in
+the graph, walking `USES` backwards from the label:
+`MATCH (x:Assertion {label: $l})<-[:USES]-+(t:Theorem)`.
+
+```text
+$ axiomtrace impact ax-ac2 --limit 5 --sections 5
+ax-ac2 (Axiom): 339 theorems depend on it, computed in the graph (8 ms); 3 use it directly; main body 154, mathboxes 185
+stored closure: 339 theorems have ax-ac2 in t.axioms (match)
+most-used dependents (ranked by direct uses): numth3 27, ac6 16, dimval 16, lbsex 12, axac3 10
+dependents by section: Cardinal number theorems using Axiom of Choice 29 · AC equivalents: well-ordering,
+  Zorn's lemma 28 · Introduce the Axiom of Choice 28 · Vector Space Dimension (mathbox) 23 · Field Extensions (mathbox) 18
+total 0.05 s
+```
+
+(Tables trimmed to one line each here.) Other measured runs: `ax-groth` 22 dependents
+(2 ms), `zorn` 3 (1 ms), `ax-mp` 48,536 (1.1 s for the count, 7.3 s with the ranking and
+sections). Options: `--limit` (most-used dependents, ≤ 50), `--sections` (≤ 50),
+`--json`. **Validated** against sources that do not use the graph
+(`python scripts/validate_impact.py`, needs `build/`): for all 126 axioms the dependent
+set equals the set of theorems whose client-side closure contains the axiom (126/126,
+1,362,649 theorem–axiom pairs); for 20 sampled theorems and 3 definitions it equals a
+client-side reverse breadth-first search over the parser's `USES` edges (20/20, 3/3).
+metamath-exe (`show usage <label> /recursive`) was not run for this check (not
+installed on the Windows dev machine).
+
 More commands: `axiomtrace axioms 2p2e4` (15 axioms; computed live in the graph and compared
 with the stored set, `--stored` skips the live query), `verify --in-graph` (all theorems,
 about a minute), `compare canth fta`,
@@ -289,6 +321,7 @@ All numbers from `validation/report.md` / `data/meta.json`.
 | Oracle, random 200 (seed 20261207) | ax-* **200/200**, df-* **200/200** |
 | Oracle, stratified 500 (200 random + 100 choice + 100 mathbox + 100 deepest) | ax-* **500/500**, df-* **500/500** |
 | Oracle, every theorem | ax-* **48,591/48,591**, df-* **48,591/48,591** |
+| Impact (reverse reachability in the graph) vs client closure / reverse BFS (`scripts/validate_impact.py`) | axioms **126/126**, sampled theorems **20/20**, definitions **3/3** identical sets |
 | In-graph closure of every theorem vs stored sets (`axiomtrace verify --in-graph`, one Cypher statement) | **126/126** axioms, **1,362,649/1,362,649** theorem–axiom pairs identical; 45.7 s engine (relate CLI), 60.4 s via Python |
 | FR-21 in-graph cross-check (50 reachable + 50 unreachable pairs, Cypher `SHORTEST 1`) | **100/100** agree; mean 0.002 s, max 0.153 s |
 | `why` chains for 20 theorems using `ax-ac2` (Go/No-Go 4) | 20/20 found, all < 5 s (max 0.14 s); longest chain 10 hops; every hop a parser `USES` edge |
@@ -412,7 +445,7 @@ Two read-only MCP servers over the same store (they can run at the same time).
 | Server | Command | Tools |
 |---|---|---|
 | Native | `relate serve --database data/axiomtrace --mcp stdio --read-only` | `get_schema`, `read_cypher` (writes and DDL refused) |
-| Wrapper | `axiomtrace-mcp --store data/axiomtrace` (after `pip install .`) | `search_theorems`, `axiom_footprint`, `why_axiom`, `compare_footprints`, `alternatives_without`, `validation_status` — verifiable-answer JSON, k ≤ 50, 10 s timeout per call, theorem text marked as untrusted data |
+| Wrapper | `axiomtrace-mcp --store data/axiomtrace` (after `pip install .`) | `search_theorems`, `axiom_footprint`, `why_axiom`, `impact` (30 s budget), `compare_footprints`, `alternatives_without`, `validation_status` — verifiable-answer JSON, k ≤ 50, 10 s timeout per call, theorem text marked as untrusted data |
 
 **Cypher templates for the native `read_cypher` tool** (an AI host can compute
 closures in the graph itself; replace the labels). Run through `relate serve --mcp
@@ -426,6 +459,12 @@ RETURN size(live) AS in_graph, t.axiomCount AS stored, all(x IN live WHERE x IN 
 // why: one shortest proof chain to an axiom
 MATCH p = SHORTEST 1 (t:Theorem {label: 'zorn'})-[:USES]->+(a:Axiom {label: 'ax-ac2'})
 RETURN [n IN nodes(p) | n.label] AS chain
+// impact: what depends on an axiom or lemma (walk backwards from it; 0.009 s round trip for ax-groth)
+MATCH (x:Assertion {label: 'ax-groth'})<-[:USES]-+(t:Theorem)
+WITH DISTINCT t RETURN count(t) AS dependents, collect(t.label)[0..10] AS sample
+// impact by section (0.016 s for ax-ac2)
+MATCH (x:Assertion {label: 'ax-ac2'})<-[:USES]-+(t:Theorem)
+WITH DISTINCT t RETURN t.section AS section, count(*) AS n ORDER BY n DESC LIMIT 5
 ```
 
 Anchor every path at a named node, and to ask "does X reach Y" use `SHORTEST 1`: a plain
@@ -437,7 +476,8 @@ official Python `mcp` client against both servers over stdio and answers the exa
 questions (2p2e4: 15 axioms; zorn chain; 1,423 theorems use choice; writes refused);
 the transcript is in [`docs/mcp-session.md`](docs/mcp-session.md).
 `python scripts/mcp_stress.py` launches the wrapper the way a host does and sends the
-six tools concurrently (3 rounds × 8 calls) and then one at a time: 24/24 + 8/8 ok.
+six original tools concurrently (3 rounds × 8 calls) and then one at a time: 24/24 + 8/8 ok
+(run before `impact` was added; `impact` was checked over stdio separately on 2026-12-06).
 Hosts send parallel tool calls; an earlier wrapper version failed them (fixed, see
 [`docs/phaseC-notes.md`](docs/phaseC-notes.md)).
 

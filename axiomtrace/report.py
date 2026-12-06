@@ -193,6 +193,31 @@ def _render_extra(meta):
             out.append(f"- Native MCP `read_cypher`: zorn closure template {nm['closureZornRoundTripSeconds']} s "
                        f"round trip; {nm['allPathsBetweenBoundNodes']} (use `SHORTEST 1` instead).")
         out.append("")
+    it, iv2 = meta.get("impactTimings"), meta.get("impactValidation")
+    if it or iv2:
+        out += ["## Impact analysis (`axiomtrace impact`: what depends on X)", "",
+                "Theorems whose proofs in set.mm depend on X directly or transitively (they would "
+                "need a new proof if X were removed). Computed in the graph: reverse `USES` "
+                "reachability anchored at X.", ""]
+    if it:
+        out += [f"Timings, {it['measuredAt']} ({it['note']}):", "",
+                "| X | dependents | count query | total | wall |", "|---|---|---|---|---|"]
+        for r in it["rows"]:
+            out.append(f"| `{r['label']}` | {r['dependents']:,} | {r['countMs']} ms | "
+                       f"{r['totalSeconds']} s | {r['wallSeconds']} s |")
+        out.append("")
+    if iv2:
+        out += [f"Validation against sources that do not use the graph (`python scripts/validate_impact.py`, "
+                f"{iv2['measuredAt']}, seed {iv2['seed']}, {iv2['totalSeconds']} s; per label in "
+                "`validation/impact_check.csv`):", "",
+                "| Targets | identical sets | dependents compared | reference |", "|---|---|---|---|"]
+        for k in ("axioms", "theorems", "definitions"):
+            s = iv2[k]
+            out.append(f"| {k} ({s['checked']}) | **{s['identical']}/{s['checked']}** | "
+                       f"{s['dependentsTotal']:,} | {s['referenceSource']} |")
+        out += ["", f"- Sampled theorems: {' '.join(iv2['theorems']['labels'])}",
+                f"- Sampled definitions: {' '.join(iv2['definitions']['labels'])}",
+                f"- metamath-exe: {iv2['metamathExe']}.", ""]
     return out
 
 

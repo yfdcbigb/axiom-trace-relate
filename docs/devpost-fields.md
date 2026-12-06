@@ -34,12 +34,17 @@ lemma brings each one in, and there is no query interface.
 - **Why?** `axiomtrace why zorn ax-ac2` prints the shortest proof chain
   `zorn → numth3 → cardeqv → axac3 → ax-ac2`, with a Metamath Proof Explorer link per
   hop; every hop is re-checked as a `USES` edge.
+- **What depends on it?** `axiomtrace impact ax-ac2` lists the 339 theorems whose
+  proofs depend on the axiom, directly or transitively (they would need a new proof if
+  it were removed), with the most-used ones and a section breakdown, computed in the
+  graph in 8 ms. Checked against the client-side closure for all 126 axioms and against
+  a client-side reverse search for 20 sampled theorems: all identical.
 - **Without it?** `axiomtrace alt zorn` and `search ... --without choice` find similar
   theorems that avoid an axiom, by filtering vector search on the graph-derived closure.
   On 10 "without choice" questions, search alone returned 29/100 choice-dependent
   results in the top 10; with the graph filter 0/100.
 - **For AI assistants:** two read-only MCP servers over the same store (Relate's native
-  `relate serve --mcp --read-only`, and a wrapper with six task tools whose answers carry
+  `relate serve --mcp --read-only`, and a wrapper with seven task tools whose answers carry
   labels, URLs and evidence). Verified in a headless Claude Code session.
 
 ### What connects to what

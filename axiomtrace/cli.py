@@ -1,5 +1,5 @@
-"""Command line: axiomtrace fetch|parse|closure|embed|load|stats|axioms|why|compare|search|alt|
-constraint-demo|verify."""
+"""Command line: axiomtrace fetch|parse|closure|embed|load|stats|axioms|why|impact|compare|search|
+alt|constraint-demo|verify."""
 import argparse
 import json
 import sys
@@ -223,6 +223,39 @@ def cmd_why(args):
         _table(f"{args.label} -> {args.axiom}: {c['hops']} hops ({secs:.2f} s; every hop re-checked as a "
                f"USES edge: {out['evidence']['chain_each_hop_in_proof']})",
                ["hop", "label", "url"], [(i, h["label"], h["url"]) for i, h in enumerate(c["chain"])])
+
+
+def cmd_impact(args):
+    from . import answer
+    from .query import open_store
+    conn = open_store()
+    try:
+        out = answer.impact(conn, args.label, args.limit, args.sections)
+    finally:
+        conn.close()
+    if "error" in out:
+        sys.exit(out["error"])
+    if args.json:
+        _print_json(out)
+        return
+    x, n, ev = out["target"], out["dependents_count"], out["evidence"]
+    print(f"{x['label']} ({x['kind']}): {n:,} theorems depend on it, computed in the graph "
+          f"({out['seconds'] * 1000:.0f} ms); {out['direct_dependents']:,} use it directly; "
+          f"main body {out['main_body_dependents']:,}, mathboxes {out['mathbox_dependents']:,}  {x['url']}")
+    if "stored_closure_count" in ev:
+        print(f"stored closure: {ev['stored_closure_count']:,} theorems have {x['label']} in t.axioms "
+              f"({'match' if ev['matches_stored_closure'] else 'MISMATCH'})")
+    _say(f"meaning: {out['semantics']}")
+    if out["most_used_dependents"]:
+        _table(f"most-used dependents (ranked by direct uses), top {len(out['most_used_dependents'])}",
+               ["label", "used by", "section", "url"],
+               [(d["label"], f"{d['used_by']:,}", (d["section"] or "")[:50], d["url"])
+                for d in out["most_used_dependents"]])
+    if out["sections"]:
+        _table(f"dependents by section, top {len(out['sections'])}", ["section", "mathbox", "theorems"],
+               [(s["section"] or "-", "yes" if s["mathbox"] else "no", f"{s['theorems']:,}")
+                for s in out["sections"]])
+    print(f"total {out['total_seconds']:.2f} s")
 
 
 def cmd_compare(args):
@@ -487,6 +520,15 @@ def main(argv=None):
     p.add_argument("--k", type=int, default=1, help="number of shortest chains (max 5)")
     p.add_argument("--json", action="store_true")
     p.set_defaults(fn=cmd_why)
+    p = sub.add_parser("impact", help="theorems whose proofs depend on an axiom, definition or "
+                                      "theorem, directly or transitively (they would need a new "
+                                      "proof if it were removed)")
+    p.add_argument("label")
+    p.add_argument("--limit", type=int, default=10,
+                   help="most-used dependents to list (0-50, default 10)")
+    p.add_argument("--sections", type=int, default=8, help="sections to list (0-50, default 8)")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(fn=cmd_impact)
     p = sub.add_parser("compare", help="compare the axiom footprints of two theorems")
     p.add_argument("a")
     p.add_argument("b")

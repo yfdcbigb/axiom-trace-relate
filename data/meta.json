@@ -200,6 +200,101 @@
     "reachablePairs": 50,
     "unreachablePairs": 50
   },
+  "impactTimings": {
+    "mcpTimeoutSeconds": 30,
+    "measuredAt": "2026-12-06 (UTC+8)",
+    "note": "axiomtrace impact <label> (separate processes); count = the reachability count query; total = count + section breakdown + most-used ranking; wall includes the ~4 s store open",
+    "rows": [
+      {
+        "countMs": 8,
+        "dependents": 339,
+        "label": "ax-ac2",
+        "totalSeconds": 0.05,
+        "wallSeconds": 7.35
+      },
+      {
+        "countMs": 2,
+        "dependents": 22,
+        "label": "ax-groth",
+        "totalSeconds": 0.01,
+        "wallSeconds": 7.23
+      },
+      {
+        "countMs": 1,
+        "dependents": 3,
+        "label": "zorn",
+        "totalSeconds": 0.0,
+        "wallSeconds": 6.04
+      },
+      {
+        "countMs": 1138,
+        "dependents": 48536,
+        "label": "ax-mp",
+        "totalSeconds": 7.32,
+        "wallSeconds": 14.19
+      }
+    ]
+  },
+  "impactValidation": {
+    "axioms": {
+      "checked": 126,
+      "dependentsTotal": 1362649,
+      "identical": 126,
+      "labels": null,
+      "maxSeconds": 3.1412,
+      "mismatched": [],
+      "referenceSource": "client closure DP (build/closure.jsonl)"
+    },
+    "definitions": {
+      "checked": 3,
+      "dependentsTotal": 36992,
+      "identical": 3,
+      "labels": [
+        "df-ac",
+        "df-cnv",
+        "df-r1p"
+      ],
+      "maxSeconds": 1.2907,
+      "mismatched": [],
+      "referenceSource": "client reverse BFS over parsed USES"
+    },
+    "graphQuery": "MATCH (x:Assertion {label: $l})<-[:USES]-+(t:Theorem) WITH DISTINCT t RETURN t.label AS label",
+    "measuredAt": "2026-12-06T13:20:04+08:00",
+    "metamathExe": "not run: metamath-exe is not installed on this Windows machine; `show usage <label> /recursive` would be a third source",
+    "platform": "Windows-10-10.0.19045-SP0",
+    "seed": 20261207,
+    "theorems": {
+      "checked": 20,
+      "dependentsTotal": 77282,
+      "identical": 20,
+      "labels": [
+        "zorn",
+        "syl",
+        "numth3",
+        "axac3",
+        "cvmcov2",
+        "cbvsbdavw",
+        "uniex",
+        "coprmdvds2",
+        "confun",
+        "snsymgefmndeq",
+        "hoidmvval0",
+        "grtrimap",
+        "isdrngo2",
+        "cdleme36m",
+        "9t4e36",
+        "cdleme01N",
+        "xgepnf",
+        "usgrexmpl1tri",
+        "kerf1ghm",
+        "disjeccnvep"
+      ],
+      "maxSeconds": 2.4561,
+      "mismatched": [],
+      "referenceSource": "client reverse BFS over parsed USES"
+    },
+    "totalSeconds": 71.6
+  },
   "inGraphClosure": {
     "axiomtraceAxiomsCli": {
       "2p2e4": [

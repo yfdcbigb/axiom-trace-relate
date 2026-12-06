@@ -205,3 +205,53 @@ def validation_status(conn):
     if g:
         out["graph_crosscheck"] = {"pairs": g.get("pairs"), "agree": g.get("agree")}
     return out
+
+
+IMPACT_SEMANTICS = ("Theorems whose proofs in set.mm use {x} directly or transitively (through "
+                    "other theorems). If {x} were removed, each of them would need a new proof; "
+                    "this does not mean they would be false.")
+
+
+def impact(conn, label, limit=10, sections=8):
+    """What depends on `label` (an axiom, definition or theorem): reverse USES reachability
+    in the graph, anchored at the label. Count, most-used dependents, section breakdown."""
+    import time
+    from . import query as Q
+    rows = conn.execute(Q.TARGET_CYPHER, {"l": label}).fetchall()
+    if not rows:
+        return {"error": f"no axiom, definition or theorem labelled {label!r}"}
+    x = dict(rows[0])
+    kind = next((k for k in ("Axiom", "Definition", "Theorem", "OtherAxiom") if k in x["labels"]),
+                "Assertion")
+    limit, sections = max(0, min(int(limit), 50)), max(0, min(int(sections), 50))
+    t0 = time.perf_counter()
+    c = conn.execute(Q.IMPACT_COUNT_CYPHER, {"l": label}).fetchall()[0]
+    count_secs = time.perf_counter() - t0
+    secs_rows = (conn.execute(Q.IMPACT_SECTIONS_CYPHER, {"l": label, "k": sections}).fetchall()
+                 if sections and c["n"] else [])
+    top = (conn.execute(Q.IMPACT_TOP_CYPHER, {"l": label, "k": limit}).fetchall()
+           if limit and c["n"] else [])
+    total_secs = time.perf_counter() - t0
+    evidence = {"cypher": Q.IMPACT_COUNT_CYPHER.replace("$l", repr(label)),
+                "computed": "in the graph (reverse USES reachability anchored at the label)"}
+    if kind == "Axiom":
+        stored = conn.execute(Q.STORED_AXIOM_USERS_CYPHER, {"l": label}).fetchall()[0]["n"]
+        evidence.update(stored_closure_count=stored, matches_stored_closure=stored == c["n"])
+    n = c["n"]
+    return {"question": f"Which theorems would lose their proof if {label} were removed?",
+            "answer": f"{n:,} theorems depend on {label}",
+            "semantics": IMPACT_SEMANTICS.format(x=label),
+            "target": {"label": label, "kind": kind, "url": url(label), "section": x["section"],
+                       "mathbox": x["mathbox"]},
+            "dependents_count": n, "direct_dependents": x["direct"],
+            "mathbox_dependents": c["mathbox"] or 0, "main_body_dependents": n - (c["mathbox"] or 0),
+            "seconds": round(count_secs, 4), "total_seconds": round(total_secs, 3),
+            "most_used_dependents": [{"label": r["label"], "url": url(r["label"]),
+                                      "used_by": r["usedBy"], "section": r["section"]} for r in top],
+            "sections": [{"section": r["section"], "mathbox": r["mathbox"], "theorems": r["n"]}
+                         for r in secs_rows],
+            "evidence": evidence,
+            "how_to_verify": ("Each dependent's Metamath Proof Explorer page lists, under "
+                              "'This theorem is referenced by', the theorems that use it; for an "
+                              "axiom, its page's usage list and each dependent's axiom list "
+                              "contain it. most_used_dependents are ranked by direct uses.")}

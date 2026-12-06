@@ -85,3 +85,27 @@ def verify_in_graph(conn):
     row["seconds"] = round(time.perf_counter() - t0, 1)
     row["mismatched"] = sorted(x for x in row["mismatched"] if x is not None)
     return row
+
+
+# ---- impact: what depends on X (reverse reachability, anchored at X) ------------------
+# Theorems whose proofs use X directly or through other theorems. Anchored at the named
+# node and walked backwards over USES (ax-ac2: 339 theorems in ~7 ms; ax-mp: 48,536 in ~1 s).
+_IMPACT_MATCH = "MATCH (x:Assertion {label: $l})<-[:USES]-+(t:Theorem) WITH DISTINCT t "
+IMPACT_COUNT_CYPHER = (_IMPACT_MATCH + "RETURN count(t) AS n, "
+                       "sum(CASE WHEN t.mathbox = true THEN 1 ELSE 0 END) AS mathbox")
+IMPACT_LABELS_CYPHER = _IMPACT_MATCH + "RETURN t.label AS label"
+IMPACT_SECTIONS_CYPHER = (_IMPACT_MATCH + "RETURN t.section AS section, t.mathbox AS mathbox, "
+                          "count(*) AS n ORDER BY n DESC, section LIMIT $k")
+IMPACT_TOP_CYPHER = (_IMPACT_MATCH + "RETURN t.label AS label, t.section AS section, "
+                     "COUNT { (t)<-[:USES]-(:Theorem) } AS usedBy ORDER BY usedBy DESC, label LIMIT $k")
+TARGET_CYPHER = ("MATCH (x:Assertion {label: $l}) RETURN x.label AS label, labels(x) AS labels, "
+                 "x.section AS section, x.mathbox AS mathbox, "
+                 "COUNT { (x)<-[:USES]-(:Theorem) } AS direct")
+STORED_AXIOM_USERS_CYPHER = "MATCH (t:Theorem) WHERE $l IN t.axioms RETURN count(t) AS n"
+
+
+def impact_labels(conn, label):
+    """All theorems that depend on `label` (set of labels), and seconds."""
+    t0 = time.perf_counter()
+    rows = conn.execute(IMPACT_LABELS_CYPHER, {"l": label}).fetchall()
+    return {r["label"] for r in rows}, time.perf_counter() - t0

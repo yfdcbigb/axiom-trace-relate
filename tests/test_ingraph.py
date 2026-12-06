@@ -1,5 +1,6 @@
-"""In-graph closure (`axiomtrace axioms`, `verify --in-graph`): Relate recomputes the
-axiom sets from the USES edges and they must equal the stored (client-DP) sets.
+"""In-graph closure (`axiomtrace axioms`, `verify --in-graph`) and impact analysis
+(`axiomtrace impact`): Relate computes them from the USES edges; they must equal the
+stored (client-DP) sets and a client-side reverse BFS over the parsed edges.
 
 Fast tests use a temporary store built from tests/fixtures/tiny.mm. Tests on the real
 store (data/axiomtrace) are skipped if it is absent; the full all-theorem statement
@@ -94,6 +95,70 @@ class TestTinyInGraph(unittest.TestCase):
             shutil.rmtree(tmp, ignore_errors=True)
 
 
+def reverse_bfs(records, start):
+    rev = {}
+    for r in records:
+        if r["cls"] == "Theorem":
+            for u in r["uses"]:
+                rev.setdefault(u, []).append(r["label"])
+    seen, todo = set(), [start]
+    while todo:
+        for t in rev.get(todo.pop(), ()):
+            if t not in seen:
+                seen.add(t)
+                todo.append(t)
+    return seen
+
+
+class TestTinyImpact(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp, cls.path, cls.records, cls.rows = build_tiny_store()
+        cls.conn = relate.connect(str(cls.path), read_only=True)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.conn.close()
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    def test_impact_equals_reverse_bfs_for_every_assertion(self):
+        labels = [r["label"] for r in self.records if r["typecode"] == "|-"]
+        self.assertTrue(labels)
+        for lab in labels:
+            graph, _ = Q.impact_labels(self.conn, lab)
+            self.assertEqual(graph, reverse_bfs(self.records, lab), lab)
+            out = answer.impact(self.conn, lab)
+            self.assertEqual(out["dependents_count"], len(graph), lab)
+
+    def test_axiom_impact_matches_stored_closure(self):
+        out = answer.impact(self.conn, "ax-1")
+        self.assertEqual(out["target"]["kind"], "Axiom")
+        self.assertGreater(out["dependents_count"], 0)
+        self.assertTrue(out["evidence"]["matches_stored_closure"])
+        users = {lab for lab, row in self.rows.items() if "ax-1" in row["axioms"]}
+        self.assertEqual(out["dependents_count"], len(users))
+        self.assertEqual(out["dependents_count"],
+                         out["main_body_dependents"] + out["mathbox_dependents"])
+        self.assertIn("would need a new proof", out["semantics"])
+        self.assertIn("not mean they would be false", out["semantics"])
+
+    def test_limits_and_unknown_label(self):
+        out = answer.impact(self.conn, "ax-1", limit=1, sections=0)
+        self.assertLessEqual(len(out["most_used_dependents"]), 1)
+        self.assertEqual(out["sections"], [])
+        self.assertIn("error", answer.impact(self.conn, "no-such-label"))
+
+    def test_mcp_tool_impact(self):
+        import json
+        from axiomtrace import mcp_server as M
+        out = M.tool_impact(self.conn, "ax-1", 10000, -5)
+        self.assertLessEqual(len(out["most_used_dependents"]), M.MAX_K)
+        for key in ("question", "answer", "semantics", "target", "dependents_count",
+                    "most_used_dependents", "sections", "evidence", "how_to_verify"):
+            self.assertIn(key, out)
+        json.dumps(out)
+
+
 @unittest.skipUnless(STORE_PATH.exists(), "real store data/axiomtrace not present")
 class TestRealStoreInGraph(unittest.TestCase):
     @classmethod
@@ -109,6 +174,13 @@ class TestRealStoreInGraph(unittest.TestCase):
             g = answer.in_graph(self.conn, lab, answer.theorem(self.conn, lab)["axioms"])
             self.assertEqual((g["axiom_count"], g["stored_count"], g["matches_stored"]), (n, n, True))
             self.assertLess(g["seconds"], 5)
+
+    def test_impact_known_counts(self):
+        for lab, n in (("ax-ac2", 339), ("ax-groth", 22), ("zorn", 3)):
+            out = answer.impact(self.conn, lab, limit=3, sections=3)
+            self.assertEqual(out["dependents_count"], n, lab)
+            if lab.startswith("ax-"):
+                self.assertTrue(out["evidence"]["matches_stored_closure"], lab)
 
     @unittest.skipUnless(SLOW, "full in-graph verification takes ~1 min; set AXIOMTRACE_SLOW=1")
     def test_verify_in_graph_all_theorems(self):
