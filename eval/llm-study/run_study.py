@@ -46,7 +46,7 @@ WRAPPER_TOOLS = ("search_theorems", "axiom_footprint", "why_axiom", "impact",
 SERVER = "axiomtrace-plus"
 KEY_RE = re.compile(r"sk-ant-[A-Za-z0-9_\-]{8,}|ANTHROPIC_API_KEY\s*[=:]\s*\S+|"
                     r"Bearer\s+[A-Za-z0-9._\-]{20,}", re.I)
-DROP_KEYS = {"credential_expires_at", "signature", "messaging_socket_path"}
+DROP_KEYS = {"credential_expires_at", "signature", "messaging_socket_path", "memory_paths"}
 _lock = threading.Lock()
 
 
