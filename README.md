@@ -2,6 +2,8 @@
 
 [![CI](https://github.com/yfdcbigb/axiom-trace-relate/actions/workflows/ci.yml/badge.svg)](https://github.com/yfdcbigb/axiom-trace-relate/actions/workflows/ci.yml)
 
+**Demo video (1:54):** https://youtu.be/KrArdp0DT78
+
 **Which axioms does this theorem really need?** Axiom Trace turns the 48,591
 machine-checked theorems of Metamath's `set.mm` into a [Relate](https://relatedb.ai)
 graph of who-uses-whom, so you can ask which axioms a theorem rests on, *why* (the
@@ -691,6 +693,11 @@ The oracle file is regenerated on Linux/macOS with `scripts/oracle_metamath.sh`
   labels of the 4 problem questions were then fixed and re-scored with no tuning (old
   numbers in the audit's changelog). The questions have **not** been reviewed by a
   human, and the 10 constraint questions were not audited.
+- **AI in the LLM study and the demo video:** the usefulness study (`eval/llm-study/`) uses
+  Anthropic's `claude-sonnet-5-5` as the test subject (scored by script, no AI judge); the
+  video's subtitles were written with AI help, every frame is real output of the project
+  running, and the recording and editing were directed by the author (Jun Yin), with Claude
+  Code writing the capture and edit scripts; no AI voice.
 - **Oracle provenance:** metamath-exe was built from source on Linux (commit
   `580b4bd5…`, "Metamath - Version 0.200.pre 17-Aug-2026"), not a Windows binary; its
   raw output is committed as `validation/oracle/metamath_trace_back_raw.txt.gz`.
@@ -722,4 +729,4 @@ The oracle file is regenerated on Linux/macOS with `scripts/oracle_metamath.sh`
 - Libraries: relate-db 1.5.0 (Apache-2.0), fastembed 0.9.1 (Apache-2.0), mcp 2.3.0
   (MIT), rich 15.0.0 (MIT), numpy 2.4.6 (BSD-3-Clause and others), onnxruntime (MIT) —
   as declared in their package metadata. Embedding model `BAAI/bge-small-en-v1.5`:
-  see its model card for the license (MIT at the time of writing; not re-checked here).
+  MIT (Hugging Face model card metadata, checked 2026-12-06).

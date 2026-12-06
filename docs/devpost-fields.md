@@ -121,8 +121,9 @@ Code, documentation, the evaluation questions and the audit of the 30 search que
 were written with Claude Code (Anthropic) under the author's direction. The 30 + 10
 evaluation questions are AI-written and were not reviewed by a human; the question
 audit was a separate AI pass (`eval/question-audit.md`). The demo video's subtitles
-were written with AI help, and its screen capture and editing were scripted with Claude
-Code; all footage is live output of the project. No AI voice is used.
+were written with AI help. Every frame of the demo video is real output of the project
+running; the recording and editing were directed by the author (Jun Yin), with Claude Code
+writing the capture and edit scripts. No AI voice is used.
 
 **LLM as a test subject (usefulness study, `eval/llm-study/`).** We ran Anthropic's
 `claude-sonnet-5-5` through headless Claude Code 80 times: 20 oracle-generated questions,
@@ -155,4 +156,5 @@ output of the project; no AI voice.
 - Video: https://youtu.be/KrArdp0DT78
 - Screenshots (frames of the demo video, 1920×1080, in `docs/screenshots/`):
   `1-why-zorn-ax-ac2.png`, `2-axioms-zorn-in-graph.png`, `3-claude-code-mcp.png`,
-  `4-constraint-demo-without-choice.png`, `5-verify-metamath-exe.png`
+  `4-constraint-demo-without-choice.png`, `5-verify-metamath-exe.png` (screenshot 5 shows a
+  500-proof stratified sample; the full 48,591/48,591 result is in `validation/report.md`)
