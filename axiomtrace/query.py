@@ -109,3 +109,43 @@ def impact_labels(conn, label):
     t0 = time.perf_counter()
     rows = conn.execute(IMPACT_LABELS_CYPHER, {"l": label}).fetchall()
     return {r["label"] for r in rows}, time.perf_counter() - t0
+
+
+# ---- paths: every USES path from a theorem to an axiom (or any assertion) -------------
+# A node lies on a path s ->+ x iff s reaches it and it reaches x. Relate computes the
+# second set (reverse reachability anchored at x, as in impact) and returns the USES
+# edges among those nodes; the client then keeps what s reaches inside that small
+# induced subgraph (every node after s on such a path reaches x, so no path leaves it).
+# Anchoring both ends in one MATCH with EXISTS {(s)-[:USES]->+(n)} per node did not
+# finish within 100 s in our tests. zorn -> ax-ac2: 339 candidates, 4 path edges, ~0.3 s.
+PATHS_EDGES_CYPHER = (
+    "MATCH (x:Assertion {label: $x})<-[:USES]-+(n:Theorem) WITH x, collect(DISTINCT n) AS ns "
+    "WITH [n IN ns | n.label] + [x.label] AS keep, ns "
+    "UNWIND ns AS a MATCH (a)-[:USES]->(b:Assertion) WHERE b.label IN keep "
+    "RETURN a.label AS a, b.label AS b"
+)
+
+
+def paths_subgraph(conn, source, target):
+    """USES edges on paths source ->+ target, as a sorted list of (a, b); and seconds."""
+    import collections
+    t0 = time.perf_counter()
+    edges = [(r["a"], r["b"]) for r in conn.execute(PATHS_EDGES_CYPHER, {"x": target}).fetchall()]
+    adj = collections.defaultdict(list)
+    for a, b in edges:
+        adj[a].append(b)
+    seen, todo = {source}, [source]
+    while todo:
+        for b in adj[todo.pop()]:
+            if b not in seen:
+                seen.add(b)
+                todo.append(b)
+    sub = sorted((a, b) for a, b in edges if a in seen and b in seen)
+    return sub, time.perf_counter() - t0
+
+
+def texts(conn, labels):
+    """label -> description text for the given assertions."""
+    rows = conn.execute("MATCH (n:Assertion) WHERE n.label IN $ls RETURN n.label AS l, n.text AS t",
+                        {"ls": list(labels)}).fetchall()
+    return {r["l"]: r["t"] or "" for r in rows}

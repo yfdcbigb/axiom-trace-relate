@@ -1,4 +1,4 @@
-"""Command line: axiomtrace fetch|parse|closure|embed|load|stats|axioms|why|impact|compare|search|
+"""Command line: axiomtrace fetch|parse|closure|embed|load|stats|axioms|why|paths|impact|compare|search|
 alt|constraint-demo|verify."""
 import argparse
 import json
@@ -208,11 +208,20 @@ def cmd_why(args):
         t0 = time.perf_counter()
         out = answer.why(conn, args.label, args.axiom, args.k)
         secs = time.perf_counter() - t0
+        if args.mermaid and out.get("chains"):
+            from .mermaid import chain_edges
+            chart = _mermaid(conn, chain_edges([[h["label"] for h in c["chain"]] for c in out["chains"]]),
+                             args.label, args.axiom, args.describe)
     finally:
         conn.close()
     if "error" in out:
         sys.exit(out["error"])
     out["seconds"] = round(secs, 3)
+    if args.mermaid:
+        if not out["chains"]:
+            sys.exit(f"{args.label} does not use {args.axiom}")
+        print(chart, end="")
+        return
     if args.json:
         _print_json(out)
         return
@@ -223,6 +232,48 @@ def cmd_why(args):
         _table(f"{args.label} -> {args.axiom}: {c['hops']} hops ({secs:.2f} s; every hop re-checked as a "
                f"USES edge: {out['evidence']['chain_each_hop_in_proof']})",
                ["hop", "label", "url"], [(i, h["label"], h["url"]) for i, h in enumerate(c["chain"])])
+
+
+def _mermaid(conn, edges, start, target, describe):
+    from . import mermaid
+    from .query import texts
+    descs = texts(conn, {x for e in edges for x in e}) if describe else None
+    return mermaid.flowchart(edges, descriptions=descs, start=start, target=target)
+
+
+def cmd_paths(args):
+    from . import mermaid
+    from .query import PATHS_EDGES_CYPHER, open_store, paths_subgraph, why as shortest
+    conn = open_store()
+    try:
+        edges, secs = paths_subgraph(conn, args.label, args.axiom)
+        chain, _ = shortest(conn, args.label, args.axiom)
+        kept, pruned = mermaid.prune(edges, args.label, args.axiom, args.max_edges)
+        chart = _mermaid(conn, kept, args.label, args.axiom, args.describe) if args.mermaid else None
+    finally:
+        conn.close()
+    if not edges:
+        sys.exit(f"{args.label} does not use {args.axiom} ({secs:.2f} s)")
+    nodes = sorted({x for e in edges for x in e})
+    out = {"question": f"Where does {args.label} get {args.axiom}?",
+           "source": args.label, "target": args.axiom,
+           "nodes_on_paths": len(nodes), "edges_on_paths": len(edges),
+           "edges_shown": len(kept), "pruned": pruned, "shortest_chain": chain,
+           "edges": [list(e) for e in kept], "seconds": round(secs, 3),
+           "method": "reverse USES reachability anchored at the target and the USES edges among "
+                     "those nodes, computed in Relate; nodes the source reaches kept on the client",
+           "cypher": PATHS_EDGES_CYPHER}
+    if args.mermaid:
+        print(chart, end="")
+        return
+    if args.json:
+        _print_json(out)
+        return
+    print(f"{args.label} -> {args.axiom}: {len(nodes)} nodes and {len(edges)} USES edges lie on "
+          f"paths ({secs:.2f} s)" + (f"; showing {len(kept)} (shortest path + first-hop "
+                                     f"alternatives)" if pruned else ""))
+    print("shortest: " + " -> ".join(chain or []))
+    _table("edges (a's proof uses b)", ["a", "b"], kept)
 
 
 def cmd_impact(args):
@@ -519,7 +570,21 @@ def main(argv=None):
     p.add_argument("axiom")
     p.add_argument("--k", type=int, default=1, help="number of shortest chains (max 5)")
     p.add_argument("--json", action="store_true")
+    p.add_argument("--mermaid", action="store_true", help="print the chain(s) as a Mermaid flowchart")
+    p.add_argument("--describe", action="store_true",
+                   help="with --mermaid: add the first words of each description")
     p.set_defaults(fn=cmd_why)
+    p = sub.add_parser("paths", help="every USES path from a theorem to an axiom: the subgraph "
+                                     "of nodes on such paths (where does X get axiom Y?)")
+    p.add_argument("label")
+    p.add_argument("axiom")
+    p.add_argument("--max-edges", type=int, default=30,
+                   help="larger subgraphs are pruned to a shortest path plus first-hop alternatives")
+    p.add_argument("--mermaid", action="store_true", help="print a Mermaid flowchart")
+    p.add_argument("--describe", action="store_true",
+                   help="with --mermaid: add the first words of each description")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(fn=cmd_paths)
     p = sub.add_parser("impact", help="theorems whose proofs depend on an axiom, definition or "
                                       "theorem, directly or transitively (they would need a new "
                                       "proof if it were removed)")
