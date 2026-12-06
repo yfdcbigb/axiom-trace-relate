@@ -18,8 +18,8 @@ directory, or set `AXIOMTRACE_HOME=<ABS_PATH>` so it finds `data/meta.json`
 
 Tested here: the scripted client (`python scripts/mcp_demo.py --all`), the stress
 client (`python scripts/mcp_stress.py`: concurrent + sequential calls, launched like a
-host) and one headless Claude Code session (below). Claude Desktop and Cursor were not
-configured on the development machine.
+host), one headless Claude Code session and one headless Cursor CLI session (below).
+Claude Desktop was not configured on the development machine.
 
 ## Claude Code
 
@@ -60,7 +60,33 @@ On Linux/macOS the wrapper is `<ABS_PATH>/.venv/bin/axiomtrace-mcp` (or wherever
   transcript with local paths removed: `python scripts/claude_code_transcript.py
   LOG.jsonl -o OUT.md --prompt-file PROMPT.txt`.
 
-## Claude Desktop / Cursor (JSON) — UNVERIFIED, not tested in a real host
+## Cursor
+
+Status: **VERIFIED** headless via the Cursor CLI (Windows 10, `cursor-agent`
+2026.12.02-5c6ebdc, both servers, 2026-12-06) — transcript: `docs/cursor-session.md`
+(same prompt as the Claude Code run; 5 MCP tool calls, all successful; answer checked
+against the store). Not tested: the Cursor editor (IDE) itself, Linux/macOS paths.
+
+Put the `mcpServers` JSON below into `.cursor/mcp.json` in your workspace (or
+`~/.cursor/mcp.json`), with absolute paths (on Windows, the full paths to `relate.exe`
+and `<ABS_PATH>/.venv/Scripts/axiomtrace-mcp.exe`). For a headless run you also need:
+
+- `--approve-mcps` (otherwise `cursor-agent mcp list` shows both servers as
+  `not loaded (needs approval)`; `cursor-agent mcp enable <name>` approves one
+  permanently);
+- an allowlist for the tools, e.g. `.cursor/cli.json`:
+  `{"permissions": {"allow": ["Mcp(axiomtrace:read_cypher)", "Mcp(axiomtrace-plus:why_axiom)", ...], "deny": []}}`
+  (all 8 tools are listed in `docs/cursor-session.md`). Without it, every MCP tool
+  call in `-p` mode came back `User rejected MCP: ...` (also with `--mode ask`);
+  `--force` would work too but also allows shell commands, so we used the allowlist.
+
+```sh
+cursor-agent -p "<question>" --output-format text --trust --approve-mcps
+```
+
+The `.cursor/` files hold absolute local paths; this repository git-ignores `.cursor/`.
+
+## Claude Desktop / Cursor (JSON) — Claude Desktop UNVERIFIED, not tested in a real host
 
 ```json
 {

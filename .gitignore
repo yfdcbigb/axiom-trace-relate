@@ -253,3 +253,5 @@ video/**/*.srt
 video/**/*.png
 video/**/*.jsonl
 .mcp.json.video-backup
+# Cursor project config (`.cursor/mcp.json`, `.cursor/cli.json`): holds absolute local paths
+.cursor/

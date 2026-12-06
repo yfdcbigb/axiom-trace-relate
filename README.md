@@ -634,8 +634,14 @@ Hosts send parallel tool calls; an earlier wrapper version failed them (fixed, s
   `claude mcp remove axiomtrace-plus -s project`. `claude mcp list` shows project
   servers as "Pending approval" until approved in an interactive `claude` session; a
   headless `claude -p` run still loaded and used them.
-- Claude Desktop (UNVERIFIED — not tested in a real host) and Cursor (UNVERIFIED — not
-  tested in a real host), `mcpServers` JSON:
+- Cursor: **VERIFIED** headless via the Cursor CLI (Windows 10, `cursor-agent`
+  2026.12.02-5c6ebdc, both servers, 2026-12-06): same prompt as the Claude Code run, 5 MCP tool calls,
+  all successful, answer checked against the store —
+  [`docs/cursor-session.md`](docs/cursor-session.md). Put the JSON below in
+  `.cursor/mcp.json`; headless runs need `--approve-mcps` and a tool allowlist
+  (`.cursor/cli.json`, see [`docs/mcp-hosts.md`](docs/mcp-hosts.md)). The Cursor editor
+  itself was not tested.
+- Claude Desktop (UNVERIFIED — not tested in a real host); same `mcpServers` JSON:
   ```json
   {"mcpServers": {
     "axiomtrace": {"command": "relate",
@@ -686,8 +692,8 @@ The oracle file is regenerated on Linux/macOS with `scripts/oracle_metamath.sh`
   384-d, stored as INT8; first use downloads ~65 MB.
 - **Known gaps:** `SHORTEST k` with k > 1 returned a single path in Relate 1.5.0, so
   `why --k` shows one chain; full-text/hybrid ~1.1 s per query vs a 1 s target;
-  Go/No-Go 5(a) below threshold (above); MCP host configurations for Claude Desktop
-  and Cursor untested (Claude Code verified headless on Windows, see section 8).
+  Go/No-Go 5(a) below threshold (above); MCP host configuration for Claude Desktop
+  untested (Claude Code and the Cursor CLI verified headless on Windows, see section 8).
 - **Telemetry:** the relate CLI prints a notice that it collects anonymous usage
   metrics. This project does not change that setting; you can check or change it with
   `relate telemetry status` / `relate telemetry off`.
