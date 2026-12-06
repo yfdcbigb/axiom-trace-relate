@@ -2,7 +2,7 @@
 
 ## Title
 
-Axiom Trace: which axioms does a Metamath theorem really need? (Relate graph demo, 1:53)
+Axiom Trace: which axioms does a Metamath theorem really need? (Relate graph demo, 1:54)
 
 ## Description
 
@@ -16,15 +16,15 @@ In the video (all footage is live terminal output):
 - 0:19 plain-English search over the theorems, with a "uses choice" column
 - 0:30 `axiomtrace why zorn ax-ac2`: where Zorn's lemma gets the axiom of choice, a 4-hop
   proof chain, every hop re-checked
-- 0:44 `axiomtrace axioms zorn`: the axiom set recomputed live in the graph (22 axioms),
+- 0:45 `axiomtrace axioms zorn`: the axiom set recomputed live in the graph (22 axioms),
   equal to the stored set
 - 0:55 `axiomtrace impact ax-ac2`: the reverse question, 339 theorems depend on ax-ac2
 - 1:03 Claude Code calling the axiomtrace MCP tools live
 - 1:25 "without choice" questions: search alone returns 29/100 choice-dependent hits,
   with the graph filter 0/100
-- 1:35 ground truth from Metamath's own program (metamath-exe): the axiom sets of all
+- 1:36 ground truth from Metamath's own program (metamath-exe): the axiom sets of all
   48,591 theorems match
-- 1:46 honest limits: vector search recall@10 57%, hybrid 47% (30 questions, trend only)
+- 1:47 honest limits: vector search recall@10 57%, hybrid 47% (30 questions, trend only)
 
 No API key needed. Code, store and setup: https://github.com/yfdcbigb/axiom-trace-relate
 
@@ -36,9 +36,9 @@ voiceover or music.
 
 ## Notes for the uploader
 
-- The chapter times above are the plan (`video/timing.py`); after assembly, take the real
-  segment starts from `D:\makefun\relate2026\video\axiom-trace-demo.report.json`
-  (`segments[].start`) and adjust them.
+- The chapter times above are the real segment starts of the assembled cut of 2026-12-06
+  19:14 (Beijing time, UTC+8), from `axiom-trace-demo.report.json` (`segments[].start`,
+  rounded down to the second; total 1:54.47). Re-check them if the video is re-assembled.
 - Upload `axiom-trace-demo.srt` as an English caption track as well (the subtitles are
   also burned in).
 - Visibility: public or unlisted, no login or payment needed to view (rules, section 4).
