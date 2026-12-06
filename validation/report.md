@@ -177,4 +177,19 @@ Validation against sources that do not use the graph (`python scripts/validate_i
 
 - Sampled theorems: zorn syl numth3 axac3 cvmcov2 cbvsbdavw uniex coprmdvds2 confun snsymgefmndeq hoidmvval0 grtrimap isdrngo2 cdleme36m 9t4e36 cdleme01N xgepnf usgrexmpl1tri kerf1ghm disjeccnvep
 - Sampled definitions: df-ac df-cnv df-r1p
-- metamath-exe: not run: metamath-exe is not installed on this Windows machine; `show usage <label> /recursive` would be a third source.
+- metamath-exe: see the next table.
+
+### impact vs metamath-exe `show usage <label> /recursive`
+
+Source: metamath-exe 0.200.pre (commit 580b4bd5) on Linux, set.mm commit e8e63547; command: show usage <label> /recursive (set width 9999) (`validation/oracle/impact_usage_recursive.json.gz`). `python scripts/validate_impact.py --oracle`, 2026-12-06T13:30:31+08:00, 79.2 s; per label in `validation/impact_oracle_check.csv`.
+
+**impact vs metamath-exe show usage /recursive: 163/163 labels identical (1,566,514 dependent pairs)**, compared as full sets (no filtering).
+
+| Targets | identical sets | dependent pairs (graph / metamath-exe) |
+|---|---|---|
+| Axiom (126) | **126/126** | 1,362,649 / 1,362,649 |
+| Theorem (37) | **37/37** | 203,865 / 203,865 |
+
+- Not compared: `wcel`, `wceq`, `wi` (syntax `$a`, not graph nodes; their metamath-exe sets also contain the 4 non-`|-` `$p` that are not `:Theorem` nodes: bj-0, sn-wcdeq, wel, weq).
+- Labels with graph-only dependents: none; metamath-exe dependents that are not `:Theorem` nodes (for the compared labels): none.
+- Empty on both sides (no dependents): ax-10d, ax-11d, ax-7d, ax-8d, ax-9d1, ax-9d2, ax-wl-clel, ax-wl-cleq, ac5, pnt, basel, 4sq, cayleyth, eulerid, alephval2, ttukey. The oracle covers 126 ax-* labels (all of set.mm's), so every :Axiom node is checked.

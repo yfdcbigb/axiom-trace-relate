@@ -11,7 +11,15 @@ sources that do not use the graph:
 Needs build/ (from a rebuild: scripts/build_all.*) and the store. Read-only. Writes
 validation/impact_check.csv and the summary to data/meta.json (`impactValidation`).
 
+3. `--oracle`: a third source, metamath-exe itself. validation/oracle/
+   impact_usage_recursive.json.gz holds `show usage <label> /recursive` for every ax-*
+   label in set.mm, 3 syntax $a and 37 theorems (produced on Linux, see its "meta").
+   Each label's graph dependents are compared with metamath-exe's full set. Needs only
+   the store (no build/). Writes validation/impact_oracle_check.csv and
+   `impactOracle` in data/meta.json.
+
 Run: python scripts/validate_impact.py [--sample 20] [--no-record]
+     python scripts/validate_impact.py --oracle [--no-record]
 """
 import argparse
 import collections
@@ -44,11 +52,111 @@ def reverse_bfs(rev, start):
     return seen
 
 
+ORACLE_PATH = VALIDATION_DIR / "oracle" / "impact_usage_recursive.json.gz"
+
+
+def load_oracle(path=ORACLE_PATH):
+    import gzip
+    import json
+    with gzip.open(path, "rt", encoding="utf-8") as f:
+        return json.load(f)
+
+
+def oracle_main(args):
+    """Compare graph impact with metamath-exe `show usage /recursive`, label by label."""
+    import relate
+    from axiomtrace import STORE_PATH
+    oracle = load_oracle()
+    conn = relate.connect(str(STORE_PATH), read_only=True)
+    t_all = time.perf_counter()
+    try:
+        theorems = {r["label"] for r in conn.execute("MATCH (t:Theorem) RETURN t.label AS label").fetchall()}
+        kinds = {r["label"]: r["labels"] for r in conn.execute(
+            "MATCH (x:Assertion) WHERE x.label IN $ls RETURN x.label AS label, labels(x) AS labels",
+            {"ls": list(oracle["usage"])}).fetchall()}
+        rows = []
+        for lab, ref_list in oracle["usage"].items():
+            ref = set(ref_list)
+            kind = next((k for k in ("Axiom", "Theorem", "Definition") if k in kinds.get(lab, ())), None)
+            if kind is None:                     # syntax $a (wcel, wceq, wi): not graph nodes
+                rows.append({"label": lab, "kind": "not a node", "graph": "", "oracle": len(ref),
+                             "identical": "", "onlyGraph": "", "onlyOracle": "",
+                             "onlyOracleNotTheoremNodes": "", "identicalOnTheoremNodes": "",
+                             "seconds": ""})
+                continue
+            graph, secs = Q.impact_labels(conn, lab)
+            not_nodes = sorted(ref - theorems)   # $p in set.mm that are not :Theorem nodes
+            rows.append({"label": lab, "kind": kind, "graph": len(graph), "oracle": len(ref),
+                         "identical": graph == ref,
+                         "onlyGraph": " ".join(sorted(graph - ref)),
+                         "onlyOracle": " ".join(sorted(ref - graph)),
+                         "onlyOracleNotTheoremNodes": " ".join(not_nodes),
+                         "identicalOnTheoremNodes": graph == (ref & theorems),
+                         "seconds": round(secs, 4)})
+    finally:
+        conn.close()
+    total = round(time.perf_counter() - t_all, 1)
+    with open(VALIDATION_DIR / "impact_oracle_check.csv", "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=list(rows[0]))
+        w.writeheader()
+        w.writerows(rows)
+
+    nodes = [r for r in rows if r["kind"] != "not a node"]
+    by_kind = {}
+    for r in nodes:
+        k = by_kind.setdefault(r["kind"], {"checked": 0, "identical": 0, "identicalOnTheoremNodes": 0,
+                                           "pairsOracle": 0, "pairsGraph": 0})
+        k["checked"] += 1
+        k["identical"] += r["identical"]
+        k["identicalOnTheoremNodes"] += r["identicalOnTheoremNodes"]
+        k["pairsOracle"] += r["oracle"]
+        k["pairsGraph"] += r["graph"]
+    extra = sorted({x for r in nodes for x in r["onlyOracleNotTheoremNodes"].split()})
+    summary = {
+        "source": oracle["meta"]["source"],
+        "file": "validation/oracle/impact_usage_recursive.json.gz",
+        "labelsInOracle": len(rows), "labelsCompared": len(nodes),
+        "identical": sum(r["identical"] for r in nodes),
+        "identicalOnTheoremNodes": sum(r["identicalOnTheoremNodes"] for r in nodes),
+        "pairsOracle": sum(r["oracle"] for r in nodes), "pairsGraph": sum(r["graph"] for r in nodes),
+        "byKind": by_kind,
+        "notNodes": [r["label"] for r in rows if r["kind"] == "not a node"],
+        "onlyGraphAny": [r["label"] for r in nodes if r["onlyGraph"]],
+        "oracleOnlyNonTheoremLabels": extra,
+        "mismatchedOnTheoremNodes": [r["label"] for r in nodes if not r["identicalOnTheoremNodes"]],
+        "totalSeconds": total,
+        "measuredAt": datetime.datetime.now().astimezone().isoformat(timespec="seconds"),
+        "platform": platform.platform(), "graphQuery": Q.IMPACT_LABELS_CYPHER,
+        "note": ("Empty on both sides (no dependents): "
+                 + ", ".join(r["label"] for r in nodes if r["oracle"] == 0 and r["graph"] == 0)
+                 + ". The oracle covers 126 ax-* labels (all of set.mm's), so every :Axiom node is checked."),
+    }
+    print(f"impact vs metamath-exe show usage /recursive: {summary['identical']}/{len(nodes)} labels "
+          f"identical as full sets; {summary['identicalOnTheoremNodes']}/{len(nodes)} identical restricted "
+          f"to :Theorem nodes")
+    print(f"dependent pairs: graph {summary['pairsGraph']:,}, metamath-exe {summary['pairsOracle']:,}")
+    for k, v in by_kind.items():
+        print(f"  {k}: {v}")
+    print(f"not graph nodes (skipped): {summary['notNodes']}")
+    print(f"labels only in metamath-exe sets that are not :Theorem nodes: {extra}")
+    print(f"labels with graph-only dependents: {summary['onlyGraphAny']}")
+    print(f"mismatched on :Theorem nodes: {summary['mismatchedOnTheoremNodes']}")
+    print(f"total {total} s; details in validation/impact_oracle_check.csv")
+    if not args.no_record:
+        update_meta(impactOracle=summary)
+        report.write()
+    sys.exit(0 if not summary["mismatchedOnTheoremNodes"] and not summary["onlyGraphAny"] else 1)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--sample", type=int, default=20, help="theorems to sample (incl. 4 notable)")
+    ap.add_argument("--oracle", action="store_true",
+                    help="compare with metamath-exe `show usage /recursive` (needs only the store)")
     ap.add_argument("--no-record", action="store_true")
     args = ap.parse_args()
+    if args.oracle:
+        return oracle_main(args)
     for p in (PARSED_PATH, CLOSURE_PATH):
         if not p.exists():
             sys.exit(f"{p} missing: run a rebuild first (scripts/build_all.*)")
@@ -111,8 +219,7 @@ def main():
                "measuredAt": datetime.datetime.now().astimezone().isoformat(timespec="seconds"),
                "platform": platform.platform(),
                "graphQuery": Q.IMPACT_LABELS_CYPHER,
-               "metamathExe": "not run: metamath-exe is not installed on this Windows machine; "
-                              "`show usage <label> /recursive` would be a third source"}
+               "metamathExe": "compared separately: `--oracle` (metamath-exe `show usage /recursive`)"}
     for k in ("axioms", "theorems", "definitions"):
         s = summary[k]
         print(f"{k}: {s['identical']}/{s['checked']} identical vs {s['referenceSource']} "

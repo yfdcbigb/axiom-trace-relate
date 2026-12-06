@@ -200,6 +200,45 @@
     "reachablePairs": 50,
     "unreachablePairs": 50
   },
+  "impactOracle": {
+    "byKind": {
+      "Axiom": {
+        "checked": 126,
+        "identical": 126,
+        "identicalOnTheoremNodes": 126,
+        "pairsGraph": 1362649,
+        "pairsOracle": 1362649
+      },
+      "Theorem": {
+        "checked": 37,
+        "identical": 37,
+        "identicalOnTheoremNodes": 37,
+        "pairsGraph": 203865,
+        "pairsOracle": 203865
+      }
+    },
+    "file": "validation/oracle/impact_usage_recursive.json.gz",
+    "graphQuery": "MATCH (x:Assertion {label: $l})<-[:USES]-+(t:Theorem) WITH DISTINCT t RETURN t.label AS label",
+    "identical": 163,
+    "identicalOnTheoremNodes": 163,
+    "labelsCompared": 163,
+    "labelsInOracle": 166,
+    "measuredAt": "2026-12-06T13:30:31+08:00",
+    "mismatchedOnTheoremNodes": [],
+    "notNodes": [
+      "wcel",
+      "wceq",
+      "wi"
+    ],
+    "note": "Empty on both sides (no dependents): ax-10d, ax-11d, ax-7d, ax-8d, ax-9d1, ax-9d2, ax-wl-clel, ax-wl-cleq, ac5, pnt, basel, 4sq, cayleyth, eulerid, alephval2, ttukey. The oracle covers 126 ax-* labels (all of set.mm's), so every :Axiom node is checked.",
+    "onlyGraphAny": [],
+    "oracleOnlyNonTheoremLabels": [],
+    "pairsGraph": 1566514,
+    "pairsOracle": 1566514,
+    "platform": "Windows-10-10.0.19045-SP0",
+    "source": "metamath-exe 0.200.pre (commit 580b4bd5) on Linux, set.mm commit e8e63547; command: show usage <label> /recursive (set width 9999)",
+    "totalSeconds": 79.2
+  },
   "impactTimings": {
     "mcpTimeoutSeconds": 30,
     "measuredAt": "2026-12-06 (UTC+8)",

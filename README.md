@@ -257,8 +257,12 @@ sections). Options: `--limit` (most-used dependents, ≤ 50), `--sections` (≤ 
 set equals the set of theorems whose client-side closure contains the axiom (126/126,
 1,362,649 theorem–axiom pairs); for 20 sampled theorems and 3 definitions it equals a
 client-side reverse breadth-first search over the parser's `USES` edges (20/20, 3/3).
-metamath-exe (`show usage <label> /recursive`) was not run for this check (not
-installed on the Windows dev machine).
+And against metamath-exe itself (`show usage <label> /recursive`, run on Linux with the
+same build and set.mm commit, `validation/oracle/impact_usage_recursive.json.gz`;
+`python scripts/validate_impact.py --oracle`, needs only the store, 79 s): **163/163
+labels identical** as full sets (all 126 axioms and 37 theorems; 1,566,514 dependent
+pairs). The 3 syntax `$a` in the file (`wcel`, `wceq`, `wi`) are not graph nodes and
+are not compared.
 
 More commands: `axiomtrace axioms 2p2e4` (15 axioms; computed live in the graph and compared
 with the stored set, `--stored` skips the live query), `verify --in-graph` (all theorems,
@@ -322,6 +326,7 @@ All numbers from `validation/report.md` / `data/meta.json`.
 | Oracle, stratified 500 (200 random + 100 choice + 100 mathbox + 100 deepest) | ax-* **500/500**, df-* **500/500** |
 | Oracle, every theorem | ax-* **48,591/48,591**, df-* **48,591/48,591** |
 | Impact (reverse reachability in the graph) vs client closure / reverse BFS (`scripts/validate_impact.py`) | axioms **126/126**, sampled theorems **20/20**, definitions **3/3** identical sets |
+| Impact vs metamath-exe `show usage <label> /recursive` (`scripts/validate_impact.py --oracle`) | **163/163** labels identical (126 axioms, 37 theorems; 1,566,514 dependent pairs), full sets |
 | In-graph closure of every theorem vs stored sets (`axiomtrace verify --in-graph`, one Cypher statement) | **126/126** axioms, **1,362,649/1,362,649** theorem–axiom pairs identical; 45.7 s engine (relate CLI), 60.4 s via Python |
 | FR-21 in-graph cross-check (50 reachable + 50 unreachable pairs, Cypher `SHORTEST 1`) | **100/100** agree; mean 0.002 s, max 0.153 s |
 | `why` chains for 20 theorems using `ax-ac2` (Go/No-Go 4) | 20/20 found, all < 5 s (max 0.14 s); longest chain 10 hops; every hop a parser `USES` edge |

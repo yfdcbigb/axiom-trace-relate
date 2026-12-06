@@ -191,5 +191,41 @@ class TestRealStoreInGraph(unittest.TestCase):
         self.assertEqual(r["pairs_agree"], 1362649)
 
 
+ORACLE = Path(__file__).resolve().parent.parent / "validation" / "oracle" / "impact_usage_recursive.json.gz"
+
+
+@unittest.skipUnless(ORACLE.exists(), "metamath-exe impact oracle not present")
+class TestImpactOracle(unittest.TestCase):
+    """`impact` (in the graph) vs metamath-exe `show usage <label> /recursive`, a few labels
+    (all 163 node labels: scripts/validate_impact.py --oracle)."""
+
+    @classmethod
+    def setUpClass(cls):
+        import gzip
+        import json
+        with gzip.open(ORACLE, "rt", encoding="utf-8") as f:
+            cls.oracle = json.load(f)
+        cls.usage = cls.oracle["usage"]
+
+    def test_oracle_file(self):
+        self.assertIn("580b4bd5", self.oracle["meta"]["source"])
+        self.assertIn("e8e63547", self.oracle["meta"]["source"])
+        self.assertEqual(sum(k.startswith("ax-") for k in self.usage), 126)
+        self.assertEqual(len(self.usage["ax-ac2"]), 339)
+        self.assertEqual(len(self.usage["zorn"]), 3)
+        self.assertEqual(len(self.usage["ax-groth"]), 22)
+        self.assertEqual(self.usage["ax-ac2"], sorted(self.usage["ax-ac2"]))
+
+    @unittest.skipUnless(STORE_PATH.exists(), "real store data/axiomtrace not present")
+    def test_graph_equals_metamath_exe(self):
+        conn = relate.connect(str(STORE_PATH), read_only=True)
+        try:
+            for lab in ("ax-ac2", "zorn", "ax-groth", "ax-reg", "numth3", "ac5"):
+                graph, _ = Q.impact_labels(conn, lab)
+                self.assertEqual(graph, set(self.usage[lab]), lab)
+        finally:
+            conn.close()
+
+
 if __name__ == "__main__":
     unittest.main()

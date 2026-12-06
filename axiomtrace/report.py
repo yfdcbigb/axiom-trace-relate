@@ -217,7 +217,27 @@ def _render_extra(meta):
                        f"{s['dependentsTotal']:,} | {s['referenceSource']} |")
         out += ["", f"- Sampled theorems: {' '.join(iv2['theorems']['labels'])}",
                 f"- Sampled definitions: {' '.join(iv2['definitions']['labels'])}",
-                f"- metamath-exe: {iv2['metamathExe']}.", ""]
+                (f"- metamath-exe: see the next table." if meta.get("impactOracle")
+                 else f"- metamath-exe: {iv2['metamathExe']}."), ""]
+    io = meta.get("impactOracle")
+    if io:
+        n = io["labelsCompared"]
+        out += [f"### impact vs metamath-exe `show usage <label> /recursive`", "",
+                f"Source: {io['source']} (`{io['file']}`). `python scripts/validate_impact.py --oracle`, "
+                f"{io['measuredAt']}, {io['totalSeconds']} s; per label in `validation/impact_oracle_check.csv`.", "",
+                f"**impact vs metamath-exe show usage /recursive: {io['identical']}/{n} labels identical "
+                f"({io['pairsGraph']:,} dependent pairs)**, compared as full sets (no filtering).", "",
+                "| Targets | identical sets | dependent pairs (graph / metamath-exe) |", "|---|---|---|"]
+        for k, v in io["byKind"].items():
+            out.append(f"| {k} ({v['checked']}) | **{v['identical']}/{v['checked']}** | "
+                       f"{v['pairsGraph']:,} / {v['pairsOracle']:,} |")
+        out += ["", f"- Not compared: {', '.join('`'+x+'`' for x in io['notNodes'])} (syntax `$a`, not graph "
+                "nodes; their metamath-exe sets also contain the 4 non-`|-` `$p` that are not `:Theorem` "
+                "nodes: bj-0, sn-wcdeq, wel, weq).",
+                f"- Labels with graph-only dependents: {io['onlyGraphAny'] or 'none'}; "
+                f"metamath-exe dependents that are not `:Theorem` nodes (for the compared labels): "
+                f"{io['oracleOnlyNonTheoremLabels'] or 'none'}.",
+                f"- {io['note']}", ""]
     return out
 
 
