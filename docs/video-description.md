@@ -1,0 +1,47 @@
+# Video description (YouTube / Devpost)
+
+## Title
+
+Axiom Trace: which axioms does a Metamath theorem really need? (Relate graph demo, 1:53)
+
+## Description
+
+Metamath machine-checks every proof in set.mm, but which axioms does a theorem really rest
+on? Axiom Trace loads all 48,591 theorems, 126 axioms and 922,775 proof edges ("the proof
+of A uses B") of set.mm into one Relate graph store that ships with the repository, and
+answers that question with graph queries.
+
+In the video (all footage is live terminal output):
+- 0:06 the relate CLI opens the store directly, no Python needed
+- 0:19 plain-English search over the theorems, with a "uses choice" column
+- 0:30 `axiomtrace why zorn ax-ac2`: where Zorn's lemma gets the axiom of choice, a 4-hop
+  proof chain, every hop re-checked
+- 0:44 `axiomtrace axioms zorn`: the axiom set recomputed live in the graph (22 axioms),
+  equal to the stored set
+- 0:55 `axiomtrace impact ax-ac2`: the reverse question, 339 theorems depend on ax-ac2
+- 1:03 Claude Code calling the axiomtrace MCP tools live
+- 1:25 "without choice" questions: search alone returns 29/100 choice-dependent hits,
+  with the graph filter 0/100
+- 1:35 ground truth from Metamath's own program (metamath-exe): the axiom sets of all
+  48,591 theorems match
+- 1:46 honest limits: vector search recall@10 57%, hybrid 47% (30 questions, trend only)
+
+No API key needed. Code, store and setup: https://github.com/yfdcbigb/axiom-trace-relate
+
+Data: Metamath set.mm (public domain, CC0). Built for the Relate hackathon.
+
+Screen capture and editing were scripted with an AI coding assistant (Claude Code) under
+the author's direction; all footage is live output of the project; subtitles only, no
+voiceover or music.
+
+## Notes for the uploader
+
+- The chapter times above are the plan (`video/timing.py`); after assembly, take the real
+  segment starts from `D:\makefun\relate2026\video\axiom-trace-demo.report.json`
+  (`segments[].start`) and adjust them.
+- Upload `axiom-trace-demo.srt` as an English caption track as well (the subtitles are
+  also burned in).
+- Visibility: public or unlisted, no login or payment needed to view (rules, section 4).
+- All material is the project's own: terminal footage, cards drawn by `video/assemble.py`,
+  the chain image rendered by `scripts/render_chain_png.py`; no third-party images, footage
+  or music.

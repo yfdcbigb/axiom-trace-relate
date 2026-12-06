@@ -1,114 +1,187 @@
 # Demo-video pipeline
 
-Scripts that record and assemble the ~1:45 demo video (`docs/video-script.md`) from
+Scripts that record and assemble the ~1:53 demo video (`docs/video-script.md`) from
 **genuine terminal footage**: the commands of `docs/demo-commands.txt` run live against
-`data/axiomtrace`, plus a real headless Claude Code session calling the real MCP tools.
+the Relate store, plus a real headless Claude Code session calling the real MCP tools.
+**Subtitles only:** no voiceover, no TTS, no music; the mp4 has no audio stream.
 Everything generated goes to `D:\makefun\relate2026\video\` (outside the repository;
 `.gitignore` also catches a misdirected `--out`).
 
 | File | Role |
 |---|---|
 | `record_all.ps1` | the one command: preflight, styled console window, ffmpeg capture, cleanup, optional assembly |
-| `segments.json` | segment plan: commands (typed exactly as on screen), reading holds, caption |
+| `segments.json` | the whole plan in order: terminal shots (commands typed exactly as on screen, capture holds), cards, one subtitle per segment |
+| `timing.py` | **the timing rule** (constants + functions; `python video/timing.py` prints the per-segment estimate) |
 | `term_runner.py` | scripted terminal inside the capture window: types, runs live, logs timing |
 | `mcp_viewer.py` | MCP shot: temporary `.mcp.json`, real `claude -p ... --output-format stream-json`, live rendering |
-| `web_check.py` | live check of `https://us.metamath.org/mpeuni/zorn.html` ("This proof depends on axioms:") vs the store |
-| `voiceover.json` | narration per segment (subtitle text + spoken form), voice and rate |
-| `make_voice.py` | edge-tts (free, no key) → one mp3 per segment + word boundaries + `voice_timing.json` |
-| `make_srt.py` | subtitles (≤ 2 lines × 42 chars) timed from the word boundaries |
-| `assemble.py` | cuts and fits the footage to the narration, cards, audio mix, burned subtitles → mp4 |
-| `make_synthetic.py` | TEST ONLY: synthetic test-pattern capture + fake timing for testing `assemble.py` |
-| `requirements.txt` | pinned Python deps of the video venv |
+| `make_srt.py` | subtitle cues (≤ 2 lines × 40 chars), ASS style, `.srt` |
+| `assemble.py` | cuts the footage to the timing rule, cards, auto-zoom, burned subtitles → mp4 (no audio) |
+| `make_synthetic.py` | TEST ONLY: synthetic capture + fake timing for testing `assemble.py` |
+| `web_check.py` | live check of the Metamath page vs the store (not in the current cut; kept) |
+| `tests/test_video.py` | unit tests: timing rule, cue shape, fit/zoom, every on-screen number traced to its source |
+| `requirements.txt` | nothing to install: standard library only (ffmpeg/ffprobe on PATH) |
+
+## Timing rule (`timing.py`)
+
+```
+terminal shot = lead 0.4 s + typing (45 chars/s) + pause 0.6 s
+              + command runtime, waits played at 4x (blank screen while the store opens,
+                Claude Code thinking; output streaming is never sped up)
+              + 1.0 s between two commands of one segment
+              + reading_hold(subtitle) after the last command
+card          = max(4.0 s, reading_hold(subtitle)) + 0.4 s fade
+reading_hold  = max(1.5 s, words / 2.5 words per second + 0.6 s)
+```
+
+Total target 100–115 s, hard limit 120 s (rules: ≤ 2 minutes). If a live run is slower
+than planned (mostly the Claude Code shot), `assemble.py` raises the wait speed in 0.5
+steps up to 8x until the total is ≤ 115 s and says so; above 120 s it reports an ERROR
+and exits 1. Each subtitle is shown for its whole segment; a segment's cues share the time
+by word count, so every cue gets at least words / 2.5 s.
+
+Planned timeline (`python video/timing.py`, runtimes from the dry runs and README):
+
+| Segment | Start | Words | Typing | Run (shortened) | Hold | Total |
+|---|---|---|---|---|---|---|
+| title (card) | 0:00.0 | 13 | – | – | 6.2 | 6.2 |
+| store `relate ... COUNT` | 0:06.2 | 15 | 4.7 | 1.3 | 6.6 | 12.7 |
+| search | 0:18.9 | 13 | 3.4 | 1.6 | 5.8 | 10.8 |
+| why `zorn ax-ac2` | 0:29.6 | 17 | 1.6 | 1.2 | 7.4 | 10.2 |
+| chain (image card) | 0:39.8 | 7 | – | – | 4.4 | 4.4 |
+| closure `axioms zorn` | 0:44.2 | 16 | 1.5 | 1.8 | 7.0 | 10.3 |
+| impact `impact ax-ac2` | 0:54.5 | 10 | 2.1 | 1.8 | 4.6 | 8.5 |
+| mcp (Claude Code) | 1:03.0 | 18 | 1.8 | 11.9 | 7.8 | 21.5 |
+| filter `constraint-demo` | 1:24.5 | 17 | 1.6 | 1.9 | 7.4 | 10.9 |
+| verify `--stratified` | 1:35.5 | 17 | 2.3 | 1.0 | 7.4 | 10.7 |
+| end (card) | 1:46.2 | 15 | – | – | 7.0 | 7.0 |
+| **total** | | | | | | **113.2 s (1:53)** |
+
+## Subtitle style
+
+Burned in with libass from an ASS file whose PlayRes is 1920×1080, so sizes are real
+pixels of the output: **Segoe UI Semibold 40 px, white on a 75 % opaque black box**
+(BorderStyle 3, 9 px padding), bottom centre, at most 2 lines × 40 characters.
+**Placement: a reserved bottom band.** The terminal footage is scaled into the box
+y = 10…911 and the subtitles live below it (highest possible subtitle pixel y = 937), so a
+subtitle never covers the command being typed (top of the terminal) or any output. The
+same cues are written as `axiom-trace-demo.srt` next to the mp4 (upload it as a caption
+track too).
+
+**Auto-zoom:** the console is 120 × 44 cells (Consolas 28 px) so that the longest shot
+(`axiomtrace axioms zorn`, ~43 rows) keeps its first lines (`in-graph: 22 axioms ... (match)`)
+on screen. For each segment `assemble.py` measures the used height of the terminal on the
+segment's last frame (ffmpeg `cropdetect`) and scales the footage so that height fills the
+box (width-limited at 1.14x), top-left anchored; nothing of the output is cut.
+`--no-autozoom` shows every segment at the full-terminal scale.
 
 ## Setup (once)
 
 ```powershell
 C:\Users\Administrator\AppData\Local\Programs\Python\Python311\python.exe -m venv D:\makefun\relate2026\video\.venv
-D:\makefun\relate2026\video\.venv\Scripts\python.exe -m pip install -r video\requirements.txt
 ```
 
-Also needed: the repo venv (`.venv\Scripts\axiomtrace.exe`, `axiomtrace-mcp.exe`), the
-relate CLI, ffmpeg (full build: gdigrab, drawtext, libass) on PATH, Claude Code logged in,
-`build/` from `scripts/build_all` (for `verify --stratified`).
+No packages are needed. Also needed: a checkout with `.venv\Scripts\axiomtrace.exe` and
+`axiomtrace-mcp.exe`, `data\axiomtrace` and `build\` (for `verify --stratified`) — by
+default `D:\makefun\relate2026\axiom-trace-relate` when this checkout has no `.venv`
+(override with `-Repo`); the relate CLI; ffmpeg (full build: gdigrab, drawtext, libass) on
+PATH; Claude Code logged in.
 
-## Run
+## Capture (the owner runs this; the PC must be left alone)
 
-From the repository root:
+From this checkout (`D:\makefun\relate2026\atr-video`, branch `video-subs`):
 
 ```powershell
-# 10-second check of window style and capture rectangle (no Claude session, no assembly)
-powershell -ExecutionPolicy Bypass -File video\record_all.ps1 -DryRun10s
-#   -> D:\makefun\relate2026\video\dryrun_<stamp>\dryrun_frame.png
-
-# full capture + assembly
 powershell -ExecutionPolicy Bypass -File video\record_all.ps1 -Assemble
-#   -> D:\makefun\relate2026\video\capture_<stamp>\raw.mkv, timing.json, mcp_live.jsonl, web_check.json
+#   -> D:\makefun\relate2026\video\capture_<stamp>\raw.mkv, timing.json, mcp_live.jsonl, font.json, capture.json
 #   -> D:\makefun\relate2026\video\axiom-trace-demo.mp4 (+ .srt, .report.json)
 ```
 
-**The PC must stay unlocked and untouched for about 4 minutes** (measured: warm-up
-~12 s before the capture starts, then ~2.5 min of capture: the seven terminal commands
-take 4–7 s each, typing at ~30 chars/s, reading holds, and the Claude Code run 20–40 s;
-the capture aborts after 7 minutes). The capture window is set topmost at a fixed
-position; anything that covers it (notifications, a locked screen) ends up in the
-footage. Preflight aborts if the screen is locked (`LogonUI` running) or if the session
-is not the active console session.
+**Leave the PC unlocked and untouched for about 5 minutes**: preflight + warm-up
+~15–20 s, then ~2.5–3 min of capture (8 terminal shots of 4–8 s each typed at 45 chars/s
+with reading holds, the Claude Code run 20–40 s; the capture aborts after 6 minutes). The
+console says "recording - do not touch the PC until it says done"; after "runner done;
+stopping ffmpeg" the screen is free again and the assembly (~1 min, no screen needed)
+finishes on its own. The capture window is topmost at a fixed position; anything that
+covers it (notifications, a locked screen, another window) ends up in the footage; the
+mouse cursor is not captured, but do not click or type. Turn notifications off (Focus
+Assist on). Preflight aborts
+if the screen is locked or the session is not the active console session. During the MCP
+shot a temporary `.mcp.json` exists in the `-Repo` checkout (removed in a `finally`
+block and checked again by the script).
 
-Re-run only the assembly (e.g. after editing the narration):
+Optional 10-second check of window style and capture rectangle first (a window pops up
+topmost for ~25 s; no Claude session, no assembly):
 
 ```powershell
-D:\makefun\relate2026\video\.venv\Scripts\python.exe video\make_voice.py      # only if voiceover.json changed
-D:\makefun\relate2026\video\.venv\Scripts\python.exe video\make_srt.py
-D:\makefun\relate2026\video\.venv\Scripts\python.exe video\assemble.py --capture D:\makefun\relate2026\video\capture_<stamp>
+powershell -ExecutionPolicy Bypass -File video\record_all.ps1 -DryRun10s
+#   -> D:\makefun\relate2026\video\dryrun_<stamp>\dryrun_frame.png
 ```
 
-Options: `record_all.ps1 -FontPx 28 -Cols 120 -Rows 33 -PosX 40 -PosY 40`;
+Options: `-Repo <checkout>`, `-FontPx 28 -Cols 120 -Rows 44 -PosX 40 -PosY 40`;
 `-CaptureMode title` or `-RectScale 0.8` if the dry-run PNG is shifted or cropped (see
-DPI below); `-Revoice` regenerates the narration. `make_voice.py --voice en-US-GuyNeural
---rate +5%`. `assemble.py --min-hold 1.2 --lead 0.4 --tail 0.6`.
+DPI below).
+
+## Assembly only (re-run after editing subtitles or timing)
+
+Subtitle text and capture holds live in `segments.json`, the rule in `timing.py`;
+re-assembling needs no new capture as long as the commands are unchanged:
+
+```powershell
+D:\makefun\relate2026\video\.venv\Scripts\python.exe video\timing.py                      # planned durations
+D:\makefun\relate2026\video\.venv\Scripts\python.exe -m unittest discover -s video\tests   # rule, cues, numbers
+D:\makefun\relate2026\video\.venv\Scripts\python.exe video\assemble.py --capture D:\makefun\relate2026\video\capture_<stamp>
+#   [--output FILE] [--no-autozoom] [--keep-work]
+```
+
+Synthetic end-to-end test (no capture; output under `D:\makefun\relate2026\video\test\`):
+
+```powershell
+D:\makefun\relate2026\video\.venv\Scripts\python.exe video\make_synthetic.py
+D:\makefun\relate2026\video\.venv\Scripts\python.exe video\assemble.py --capture D:\makefun\relate2026\video\test\capture_synth --output D:\makefun\relate2026\video\test\subs-test.mp4
+```
 
 ## How genuineness is ensured
 
-- Every terminal shot is a real process started by `term_runner.py` from the repository
-  root; its output goes straight into the captured console. The typed text is the
-  command from `docs/demo-commands.txt`; only the entry point is resolved
-  (`axiomtrace` → `.venv\Scripts\axiomtrace.exe`, `relate` → the installed CLI,
-  `python` → the video venv).
+- Every terminal shot is a real process started by `term_runner.py` in the `-Repo`
+  checkout; its output goes straight into the captured console. The typed text is the
+  command from `docs/demo-commands.txt` (a unit test checks this); only the entry point is
+  resolved (`axiomtrace` → `<repo>\.venv\Scripts\axiomtrace.exe`, `relate` → the installed
+  CLI, `python video/...` → the video venv and this checkout's script).
 - The MCP shot is a live `claude -p "<prompt of docs/claude-code-session.md>"
-  --allowedTools <the 8 axiomtrace tools> --output-format stream-json --verbose` with
-  both servers of `docs/mcp-hosts.md` in a temporary project `.mcp.json` (removed in a
-  `finally` block, checked by the viewer and again by `record_all.ps1`). The raw stream
-  is saved as `mcp_live.jsonl` next to the capture. `mcp_viewer.py --replay` exists for
-  tests and refuses to run without `--test`; `term_runner.py` only passes it in `--dry`
-  mode, and `assemble.py` warns if the MCP events are not from a live run.
-- The web check fetches the Metamath page at capture time; if the site is unreachable it
-  says so on screen. `assemble.py` warns if its result differs from the narration
-  (22 axioms including `ax-ac2`).
-- Editing is limited to cutting: waits while a command runs are sped up at most 2.5×,
-  reading holds are trimmed to ≥ 1.2 s, short shots are extended with a freeze of the
-  last frame. Typing and output are never altered. Per-segment factors are written to
-  `axiom-trace-demo.report.json`.
-- Narration numbers are the measured ones (README, `validation/report.md`,
-  `eval/results.md`); the cards use the same numbers.
+  --allowedTools <the 8 axiomtrace tools> --output-format stream-json --verbose` with both
+  servers of `docs/mcp-hosts.md` in a temporary project `.mcp.json` (removed in a `finally`
+  block, checked by the viewer and again by `record_all.ps1`). The raw stream is saved as
+  `mcp_live.jsonl`. `mcp_viewer.py --replay` refuses to run without `--test`, and
+  `assemble.py` warns if the MCP events are not from a live run.
+- Editing is cutting only: waits while a command runs are played faster (4x, at most 8x),
+  reading holds are trimmed to the rule, a hold recorded too short becomes a freeze of the
+  last frame, the terminal is scaled (auto-zoom). Typing and output are never altered.
+  Per-segment numbers go to `axiom-trace-demo.report.json`; non-zero exit codes are warned.
+- Every number in a subtitle or on a card is listed in `tests/test_video.py` with the
+  exact text it must match in `README.md`, `eval/results.md` or `validation/report.md`;
+  a new unlisted number fails the test.
+- Cards are drawn by `assemble.py` (ffmpeg drawtext); the chain card is
+  `docs/img/zorn-ax-ac2-chain.png`, rendered from the store by `scripts/render_chain_png.py`.
+  No third-party footage, images or music.
 
-## Timing and fitting
+## Timing log
 
 `term_runner.py` logs, relative to the capture start, each segment's start/end and per
-command the typing, execution and hold intervals (`timing.json`). The capture start is
-the epoch of ffmpeg's first frame, computed by `record_all.ps1` from ffmpeg's
-`-progress` output (`out_time_us`) before the go signal. For the MCP shot the viewer
-logs the intervals in which it was waiting for Claude Code (≥ 0.8 s gaps in the stream);
-only those count as speedable.
+command the typing, execution and hold intervals (`timing.json`). The capture start is the
+epoch of ffmpeg's first frame, computed by `record_all.ps1` from ffmpeg's `-progress`
+output before the go signal. For the MCP shot the viewer logs the intervals in which it was
+waiting for Claude Code (≥ 0.8 s gaps in the stream); only those count as waits.
 
 ## Risks / notes
 
+- **Not yet run for real** with this plan: the 44-row window, the auto-zoom on real
+  terminal frames and the `-Repo` split were tested only with the unit tests, a
+  `term_runner.py --dry --no-exec` run and the synthetic assembly.
 - **DPI:** this PC runs 2560×1440 physical at 125 % (DPI 120). `record_all.ps1` is
-  DPI-aware and passes physical client-area coordinates to gdigrab. Check the dry-run PNG;
-  if the rectangle is off, use `-RectScale 0.8` or `-CaptureMode title`.
-- Console font size: conhost may scale `FontSize` with the DPI; the script aborts if the
-  window does not fit on screen (lower `-FontPx` or `-Rows`).
+  DPI-aware and passes physical client-area coordinates to gdigrab; it aborts if the window
+  (120 × 44 cells of 28 px ≈ 1680 × 1232 px) is not fully on screen (then lower `-FontPx`).
 - gdigrab grabs the screen area, so the window is made topmost for the capture.
-- edge-tts needs internet (Microsoft's read-aloud service); the voice files are cached in
-  `D:\makefun\relate2026\video\voice\` and reused unless `-Revoice`.
-- The Claude Code answer differs between runs; the narration only names what the prompt
-  asks for (why_axiom chain, Cypher shortest path, validation status).
+- The Claude Code answer differs between runs; the subtitle only names what the prompt asks
+  for (the same chain, with evidence).
+- `-Repo` defaults to the main checkout, which another session may be changing; the store
+  and `build/` must be in their committed state at capture time.
