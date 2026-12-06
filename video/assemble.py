@@ -11,6 +11,13 @@ was recorded too short is extended by freezing the last frame. Typing and output
 altered. If the total exceeds timing.TARGET_MAX, waits are sped up further (at most
 FIT_MAX_SPEED x); a total above timing.HARD_MAX (120 s) is reported as an error.
 
+Timeline: timing.json is relative to an estimated capture start that lagged ~2.45 s in the
+2026-12-06 dry run. Before cutting, every logged time is moved onto the real timestamps of
+raw.mkv (video/sync.py: the runner's start/end sync markers, else the first visible change
+vs the first type_start). Cuts end strictly at the last scripted hold (corrected time) and
+no source frame after the start of the end marker / console close is used (checked; the
+assembly aborts otherwise).
+
 Layout (1920x1080, 30 fps): the footage is scaled into the box above a reserved subtitle
 band (y < make_srt.BAND_TOP), so subtitles never cover the typed command or its output.
 Auto-zoom: per segment the used height of the terminal (last frame of the segment,
@@ -34,6 +41,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import make_srt  # noqa: E402
+import sync  # noqa: E402
 import timing  # noqa: E402
 
 OUT = Path(r"D:\makefun\relate2026\video")
@@ -147,7 +155,22 @@ def zoom_geometry(raw_w, raw_h, used_h, rows):
 
 
 # ---------------------------------------------------------------- rendering
-def render_footage(raw, raw_w, raw_h, seg, plan, freeze, total, out, sc, crop_h):
+def source_window(t0, end, limit):
+    """Duration of raw input read for one segment: up to the last cut (+0.1 s for the last
+    frame), never past limit (start of the end marker / console close, video time)."""
+    return max(0.05, min(end + 0.1, limit) - max(0.0, t0))
+
+
+def check_cuts(plans, content_end):
+    """plans: {id: plan [(t0, t1, speed)]} on the video timeline -> SystemExit if any cut
+    would use a frame after content_end."""
+    bad = {sid: sync.last_cut_check([b for _, b, _ in plan], content_end) for sid, plan in plans.items()}
+    bad = {k: v for k, v in bad.items() if v}
+    if bad:
+        raise SystemExit(f"cuts reach past the end of the scripted content (video t {content_end:.3f} s): {bad}")
+
+
+def render_footage(raw, raw_w, raw_h, seg, plan, freeze, total, out, sc, crop_h, limit):
     t0 = seg["start"]
     w2, h2 = even(raw_w * sc), even(crop_h * sc)
     x, y = (W - w2) // 2, BOX_Y
@@ -163,7 +186,7 @@ def render_footage(raw, raw_w, raw_h, seg, plan, freeze, total, out, sc, crop_h)
     script = out.with_suffix(".filter.txt")
     script.write_text(";\n".join(parts), encoding="utf-8")
     end = max(b for _, b, _ in plan)
-    run(["ffmpeg", "-y", "-v", "error", "-ss", f"{max(0.0, t0):.3f}", "-t", f"{end - t0 + 1.0:.3f}",
+    run(["ffmpeg", "-y", "-v", "error", "-ss", f"{max(0.0, t0):.3f}", "-t", f"{source_window(t0, end, limit):.3f}",
          "-i", str(raw), "-/filter_complex", str(script), "-map", "[v]", "-r", str(FPS),
          "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p", "-an", str(out)])
 
@@ -261,7 +284,14 @@ def main():
     raw = Path(a.raw) if a.raw else capture / "raw.mkv"
     tj = json.loads((capture / "timing.json").read_text(encoding="utf-8"))
     order = timing.load_plan(a.plan)["segments"]
-    segs = {s["id"]: s for s in tj["segments"]}
+    # move every logged time onto the real video timeline (sync markers / first change)
+    frames = sync.decode_frames(raw)
+    tl, content_end, sync_notes = sync.build_timeline(tj, frames)
+    raw_end = frames[-1][0] if frames else 0.0
+    content_end = min(content_end, raw_end)
+    print(f"timeline: {tl.method}, video = {tl.offset:+.3f} s + {tl.scale:.5f} x log; "
+          f"scripted content ends at video {content_end:.3f} s (raw ends {raw_end:.3f} s)")
+    segs = {s["id"]: s for s in sync.map_segments(tj["segments"], tl)}
     missing = [p["id"] for p in order if p.get("kind") != "card" and p["id"] not in segs]
     if missing:
         raise SystemExit(f"capture has no footage for segments {missing}")
@@ -272,7 +302,9 @@ def main():
     work.mkdir(parents=True)
     vs = next(s for s in probe(raw)["streams"] if s["codec_type"] == "video")
     raw_w, raw_h = vs["width"], vs["height"]
-    warnings = checks(capture)
+    warnings = checks(capture) + sync_notes
+    if tl.method != "markers":
+        warnings.append(f"timeline from '{tl.method}' only (both sync markers expected)")
 
     # wait speed: timing.SPEED, raised (<= FIT_MAX_SPEED) only if the total would exceed TARGET_MAX
     cards = sum(timing.card_length(p["subtitle"]) for p in order if p.get("kind") == "card")
@@ -283,6 +315,7 @@ def main():
         speed = min(FIT_MAX_SPEED, speed + 0.5)
         fitted = plan_segments(order, segs, speed)
         total_est = cards + sum(f[2] for f in fitted.values())
+    check_cuts({sid: f[0] for sid, f in fitted.items()}, content_end)
     if speed > timing.SPEED:
         warnings.append(f"waits sped up {speed}x (not {timing.SPEED}x) to stay within {timing.TARGET_MAX:.0f} s")
 
@@ -309,7 +342,7 @@ def main():
                 sc, crop_h = zoom_geometry(raw_w, raw_h, used, rows)
                 info["used_px"] = used
             info["scale"] = round(sc, 3)
-            render_footage(raw, raw_w, raw_h, segs[sid], plan, freeze, total, clip, sc, crop_h)
+            render_footage(raw, raw_w, raw_h, segs[sid], plan, freeze, total, clip, sc, crop_h, content_end)
         cues += make_srt.segment_cues(p["subtitle"], t, t + total)
         report.append({"id": sid, "start": round(t, 2), "duration": round(total, 2),
                        "words": timing.words(p["subtitle"]), "reading_hold": timing.reading_hold(p["subtitle"]),
@@ -336,7 +369,9 @@ def main():
         warnings.append(f"ERROR: duration {dur:.1f} s exceeds the {timing.HARD_MAX:.0f} s limit")
     elif not (timing.TARGET_MIN <= dur <= timing.TARGET_MAX):
         warnings.append(f"duration {dur:.1f} s outside target {timing.TARGET_MIN:.0f}-{timing.TARGET_MAX:.0f} s")
+    last_cut = max((b for f in fitted.values() for _, b, _ in f[0]), default=0.0)
     rep = {"output": str(out), "duration": round(dur, 2), "audio_streams": len(audio), "wait_speed": speed,
+           "timeline": tl.as_dict(), "content_end": round(content_end, 3), "last_source_t": round(last_cut, 3),
            "segments": report, "cues": len(cues), "warnings": warnings, "streams": pr["streams"]}
     out.with_suffix(".report.json").write_text(json.dumps(rep, indent=1), encoding="utf-8")
     for r in report:

@@ -3,7 +3,11 @@ without a screen capture. The clip is a dark terminal-coloured frame with a SYNT
 label, a running clock and a few text lines at the top (so the auto-zoom has something to
 measure); the timing log mimics term_runner.py using the estimates of video/timing.py
 (typing speed, command run times from the --dry runs, holds from segments.json, MCP waits
-shaped like the headless run). Never used for the real video.
+shaped like the headless run). Like a real capture, the clip shows the runner's sync
+markers (magenta flash after the go signal, cyan from the end of the last shot) and every
+event appears LAG seconds later in the video than the log says (the ~2.45 s lag of the
+2026-12-06 dry run), so assemble.py's timeline correction is exercised. Never used for the
+real video.
 
   python video/make_synthetic.py [--out D:\\makefun\\relate2026\\video\\test\\capture_synth]
 """
@@ -12,8 +16,11 @@ import json
 import subprocess
 from pathlib import Path
 
+import sync
 import timing
 
+LAG = 2.45          # video time - log time, as measured in the 2026-12-06 dry run
+MARKER_HOLD = 0.6
 HERE = Path(__file__).resolve().parent
 
 
@@ -25,7 +32,8 @@ def main():
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     plan = timing.load_plan()
-    t = 1.0
+    sync_start = 0.3
+    t = sync_start + MARKER_HOLD + 0.1
     segs = []
     for seg in plan["segments"]:
         if seg.get("kind") == "card":
@@ -53,9 +61,12 @@ def main():
             s["commands"].append(c)
         s["end"] = round(t, 3)
         segs.append(s)
-    total = t + 1.0
+    sync_end = round(t + 0.01, 3)
+    total = sync_end + LAG + 1.0
     timing_log = {"cols": 120, "font": {"rows": 44}, "capture_start_epoch": 0, "synthetic": True,
-                  "segments": segs, "end": round(t, 3)}
+                  "segments": segs, "end": round(t, 3),
+                  "sync": {"start": sync_start, "end": sync_end,
+                           "start_rgb": list(sync.MARKER_START), "end_rgb": list(sync.MARKER_END)}}
     (out / "timing.json").write_text(json.dumps(timing_log, indent=1), encoding="utf-8")
     (out / "mcp_events.json").write_text(json.dumps({"mode": "synthetic-test", "synthetic": True,
                                                      "result": "success", "tool_errors": 0}), encoding="utf-8")
@@ -67,12 +78,15 @@ def main():
     vf = (f"drawtext=fontfile='{font}':text='SYNTHETIC TEST CLIP  t=%{{pts\\:hms}}':fontsize=28:"
           f"fontcolor=0xB8D7A3:x=10:y=6,"
           f"drawtext=fontfile='{font}':textfile='{lines.name}':fontsize=28:line_spacing=0:"
-          f"fontcolor=0xD4D4D4:x=10:y=40")
+          f"fontcolor=0xD4D4D4:x=10:y=40,"
+          f"drawbox=x=0:y=0:w=iw:h=ih:t=fill:color=0xFF00FF:"
+          f"enable='between(t,{sync_start + LAG:.3f},{sync_start + LAG + MARKER_HOLD:.3f})',"
+          f"drawbox=x=0:y=0:w=iw:h=ih:t=fill:color=0x00FFFF:enable='gte(t,{sync_end + LAG:.3f})'")
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i",
                     f"color=c=0x161616:size={a.size}:rate=30:duration={total:.3f}", "-vf", vf,
                     "-c:v", "libx264", "-preset", "ultrafast", "-crf", "23", "-pix_fmt", "yuv420p",
                     "raw.mkv"], check=True, cwd=out)
-    print(f"synthetic capture {total:.1f} s -> {out}")
+    print(f"synthetic capture {total:.1f} s (video = log + {LAG} s, sync markers drawn) -> {out}")
 
 
 if __name__ == "__main__":
