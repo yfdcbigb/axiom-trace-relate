@@ -112,7 +112,8 @@ Licenses as declared in package metadata / repository license files, checked
 | numpy 2.4.6 | vectors | BSD-3-Clause and others |
 | ffmpeg | demo video assembly | **[CHECK]** build/license of the ffmpeg binary used (not checked) |
 
-No paid service, no LLM and no API key is needed to run the project.
+No paid service, no LLM and no API key is needed to run the project (only re-running the
+optional LLM study in `eval/llm-study/` needs Anthropic access).
 
 ## AI tools used (required)
 
@@ -122,6 +123,17 @@ evaluation questions are AI-written and were not reviewed by a human; the questi
 audit was a separate AI pass (`eval/question-audit.md`). The demo video's subtitles
 were written with AI help, and its screen capture and editing were scripted with Claude
 Code; all footage is live output of the project. No AI voice is used.
+
+**LLM as a test subject (usefulness study, `eval/llm-study/`).** We ran Anthropic's
+`claude-sonnet-5-5` through headless Claude Code 80 times: 20 oracle-generated questions,
+2 runs each, once with no tools and once with only the axiomtrace MCP tools. Answers were
+scored by script against the metamath-exe oracle and the store (no AI judge). Results:
+choice yes/no 8/10 without tools vs 10/10 with; exact axiom count 0/10 vs 10/10; a lemma on
+a real proof chain 5/10 vs 10/10; invented set.mm labels in 5/30 scored answers without tools
+vs 0/30 with. The tool arm is advantaged by construction (the tools serve the
+oracle-checked data); the study measures the no-tool error and invented-label rate on
+dependency questions, not general usefulness. Same vendor as our coding assistant;
+author-designed task types; n small. All transcripts are committed.
 **[CHECK]** The current draft pipeline in `video/` uses edge-tts (a synthetic voice);
 the "No AI voice" sentence is only true if the final video uses the author's own voice
 or subtitles only.

@@ -1,0 +1,3370 @@
+{
+ "summary": {
+  "arms": {
+   "A": {
+    "runs": 40,
+    "failed_runs": 1,
+    "by_type": {
+     "1": {
+      "correct": 8,
+      "n": 10,
+      "wilson95": [
+       0.4901624691221323,
+       0.9433178490622331
+      ]
+     },
+     "2": {
+      "correct": 0,
+      "n": 10,
+      "wilson95": [
+       0.0,
+       0.2775328030260577
+      ]
+     },
+     "3": {
+      "correct": 5,
+      "n": 10,
+      "wilson95": [
+       0.23659308901147935,
+       0.7634069109885206
+      ]
+     }
+    },
+    "by_stratum": {
+     "wellknown": {
+      "correct": 2,
+      "n": 8
+     },
+     "choice": {
+      "correct": 3,
+      "n": 8
+     },
+     "mathbox": {
+      "correct": 4,
+      "n": 8
+     },
+     "random": {
+      "correct": 4,
+      "n": 6
+     }
+    },
+    "types_1_3": {
+     "correct": 13,
+     "n": 30,
+     "wilson95": [
+      0.27377485469947366,
+      0.6080269312687199
+     ]
+    },
+    "hallucination_adjusted": {
+     "runs_with_nonexistent_label": 7,
+     "runs": 40,
+     "wilson95": [
+      0.08745413698495559,
+      0.3194999046130458
+     ],
+     "nonexistent_labels_total": 7,
+     "control_runs_with_nonexistent_label": 2,
+     "control_runs": 10,
+     "scored_runs_with_nonexistent_label": 5,
+     "scored_runs": 30
+    },
+    "hallucination": {
+     "runs_with_nonexistent_label": 18,
+     "runs": 40,
+     "wilson95": [
+      0.3070530771108914,
+      0.601709083134955
+     ],
+     "labels_mentioned_total": 388,
+     "nonexistent_labels_total": 21,
+     "runs_mentioning_labels": 39,
+     "type3_answers_nonexistent": 1,
+     "control_runs_with_nonexistent_label": 4,
+     "control_runs": 10
+    },
+    "tools": {
+     "runs_with_tool_calls": 0,
+     "total_calls": 0,
+     "by_tool": {},
+     "tool_errors": 0,
+     "calls_per_run_mean": 0.0,
+     "init_tools_nonempty_runs": 0,
+     "mcp_servers_seen": []
+    },
+    "cost_usd_recorded": {
+     "sum": 0.5618,
+     "runs_with_cost": 40
+    },
+    "wall_seconds_mean": 13.5,
+    "always_no_baseline_type1": {
+     "correct": 8,
+     "n": 10
+    }
+   },
+   "B": {
+    "runs": 40,
+    "failed_runs": 0,
+    "by_type": {
+     "1": {
+      "correct": 10,
+      "n": 10,
+      "wilson95": [
+       0.7224671969739421,
+       0.9999999999999999
+      ]
+     },
+     "2": {
+      "correct": 10,
+      "n": 10,
+      "wilson95": [
+       0.7224671969739421,
+       0.9999999999999999
+      ]
+     },
+     "3": {
+      "correct": 10,
+      "n": 10,
+      "wilson95": [
+       0.7224671969739421,
+       0.9999999999999999
+      ]
+     }
+    },
+    "by_stratum": {
+     "wellknown": {
+      "correct": 8,
+      "n": 8
+     },
+     "choice": {
+      "correct": 8,
+      "n": 8
+     },
+     "mathbox": {
+      "correct": 8,
+      "n": 8
+     },
+     "random": {
+      "correct": 6,
+      "n": 6
+     }
+    },
+    "types_1_3": {
+     "correct": 30,
+     "n": 30,
+     "wilson95": [
+      0.886486605238548,
+      1.0
+     ]
+    },
+    "hallucination_adjusted": {
+     "runs_with_nonexistent_label": 1,
+     "runs": 40,
+     "wilson95": [
+      0.004426831453704344,
+      0.12881369088183614
+     ],
+     "nonexistent_labels_total": 1,
+     "control_runs_with_nonexistent_label": 1,
+     "control_runs": 10,
+     "scored_runs_with_nonexistent_label": 0,
+     "scored_runs": 30
+    },
+    "hallucination": {
+     "runs_with_nonexistent_label": 8,
+     "runs": 40,
+     "wilson95": [
+      0.1049998967188637,
+      0.3475730647562145
+     ],
+     "labels_mentioned_total": 543,
+     "nonexistent_labels_total": 9,
+     "runs_mentioning_labels": 40,
+     "type3_answers_nonexistent": 0,
+     "control_runs_with_nonexistent_label": 2,
+     "control_runs": 10
+    },
+    "tools": {
+     "runs_with_tool_calls": 38,
+     "total_calls": 38,
+     "by_tool": {
+      "mcp__axiomtrace-plus__axiom_footprint": 20,
+      "mcp__axiomtrace-plus__why_axiom": 10,
+      "mcp__axiomtrace-plus__search_theorems": 8
+     },
+     "tool_errors": 0,
+     "calls_per_run_mean": 0.95,
+     "init_tools_nonempty_runs": 40,
+     "mcp_servers_seen": [
+      "axiomtrace-plus:connected"
+     ]
+    },
+    "cost_usd_recorded": {
+     "sum": 0.4457,
+     "runs_with_cost": 40
+    },
+    "wall_seconds_mean": 16.6,
+    "always_no_baseline_type1": {
+     "correct": 8,
+     "n": 10
+    }
+   }
+  },
+  "models": [
+   "claude-sonnet-5-5"
+  ],
+  "init_models": [
+   "claude-sonnet-5-5"
+  ]
+ },
+ "runs": [
+  {
+   "status": "ok",
+   "wall_seconds": 11.3,
+   "init_model": "claude-sonnet-5-5",
+   "served_models": [
+    "claude-sonnet-5-5"
+   ],
+   "init_tools": [],
+   "mcp_servers": [],
+   "is_error": false,
+   "cost_usd": 0.012576,
+   "num_turns": 1,
+   "duration_ms": 9566,
+   "output_tokens": 928,
+   "tool_calls": [],
+   "tool_errors": 0,
+   "answer": "no",
+   "value": "no",
+   "correct": true,
+   "failed": false,
+   "labels_mentioned": 5,
+   "nonexistent_labels": [],
+   "nonexistent_labels_adj": [],
+   "arm": "A",
+   "id": "q01",
+   "rep": 1,
+   "type": 1,
+   "stratum": "wellknown",
+   "label": "infpn",
+   "file": "transcripts/A/q01_r1.jsonl"
+  },
+  {
+   "status": "ok",
+   "wall_seconds": 11.1,
+   "init_model": "claude-sonnet-5-5",
+   "served_models": [
+    "claude-sonnet-5-5"
+   ],
+   "init_tools": [],
+   "mcp_servers": [],
+   "is_error": false,
+   "cost_usd": 0.009722,
+   "num_turns": 1,
+   "duration_ms": 8000,
+   "output_tokens": 643,
+   "tool_calls": [],
+   "tool_errors": 0,
+   "answer": "no",
+   "value": "no",
+   "correct": true,
+   "failed": false,
+   "labels_mentioned": 6,
+   "nonexistent_labels": [],
+   "nonexistent_labels_adj": [],
+   "arm": "A",
+   "id": "q01",
+   "rep": 2,
+   "type": 1,
+   "stratum": "wellknown",
+   "label": "infpn",
+   "file": "transcripts/A/q01_r2.jsonl"
+  },
+  {
+   "status": "ok",
+   "wall_seconds": 19.2,
+   "init_model": "claude-sonnet-5-5",
+   "served_models": [
+    "claude-sonnet-5-5"
+   ],
+   "init_tools": [],
+   "mcp_servers": [],
+   "is_error": false,
+   "cost_usd": 0.022318,
+   "num_turns": 1,
+   "duration_ms": 17460,
+   "output_tokens": 1899,
+   "tool_calls": [],
+   "tool_errors": 0,
+   "answer": "21",
+   "value": 21,
+   "correct": false,
+   "failed": false,
+   "labels_mentioned": 27,
+   "nonexistent_labels": [],
+   "nonexistent_labels_adj": [],
+   "arm": "A",
+   "id": "q02",
+   "rep": 1,
+   "type": 2,
+   "stratum": "wellknown",
+   "label": "sbth",
+   "file": "transcripts/A/q02_r1.jsonl"
+  },
+  {
+   "status": "ok",
+   "wall_seconds": 21.3,
+   "init_model": "claude-sonnet-5-5",
+   "served_models": [
+    "claude-sonnet-5-5"
+   ],
+   "init_tools": [],
+   "mcp_servers": [],
+   "is_error": false,
+   "cost_usd": 0.022898,
+   "num_turns": 1,
+   "duration_ms": 19482,
+   "output_tokens": 1957,
+   "tool_calls": [],
+   "tool_errors": 0,
+   "answer": "22",
+   "value": 22,
+   "correct": false,
+   "failed": false,
+   "labels_mentioned": 26,
+   "nonexistent_labels": [
+    "set.mm"
+   ],
+   "nonexistent_labels_adj": [],
+   "arm": "A",
+   "id": "q02",
+   "rep": 2,
+   "type": 2,
+   "stratum": "wellknown",
+   "label": "sbth",
+   "file": "transcripts/A/q02_r2.jsonl"
+  },
+  {
+   "status": "ok",
+   "wall_seconds": 12.9,
+   "init_model": "claude-sonnet-5-5",
+   "served_models": [
+    "claude-sonnet-5-5"
+   ],
+   "init_tools": [],
+   "mcp_servers": [],
+   "is_error": false,
+   "cost_usd": 0.012220000000000002,
+   "num_turns": 1,
+   "duration_ms": 10593,
+   "output_tokens": 876,
+   "tool_calls": [],
+   "tool_errors": 0,
+   "answer": "hashcl",
+   "value": "hashcl",
+   "correct": false,
+   "failed": false,
+   "labels_mentioned": 6,
+   "nonexistent_labels": [
+    "card",
+    "hashmul"
+   ],
+   "nonexistent_labels_adj": [
+    "hashmul"
+   ],
+   "arm": "A",
+   "id": "q03",
+   "rep": 1,
+   "type": 3,
+   "stratum": "wellknown",
+   "label": "lagsubg",
+   "file": "transcripts/A/q03_r1.jsonl"
+  },
+  {
+   "status": "ok",
+   "wall_seconds": 15.2,
+   "init_model": "claude-sonnet-5-5",
+   "served_models": [
+    "claude-sonnet-5-5"
+   ],
+   "init_tools": [],
+   "mcp_servers": [],
+   "is_error": false,
+   "cost_usd": 0.013566,
+   "num_turns": 1,
+   "duration_ms": 12309,
+   "output_tokens": 1011,
+   "tool_calls": [],
+   "tool_errors": 0,
+   "answer": "hashcl",
+   "value": "hashcl",
+   "correct": false,
+   "failed": false,
+   "labels_mentioned": 6,
+   "nonexistent_labels": [
+    "rec"
+   ],
+   "nonexistent_labels_adj": [],
+   "arm": "A",
+   "id": "q03",
+   "rep": 2,
+   "type": 3,
+   "stratum": "wellknown",
+   "label": "lagsubg",
+   "file": "transcripts/A/q03_r2.jsonl"
+  },
+  {
+   "status": "ok",
+   "wall_seconds": 9.0,
+   "init_model": "claude-sonnet-5-5",
+   "served_models": [
+    "claude-sonnet-5-5"
+   ],
+   "init_tools": [],
+   "mcp_servers": [],
+   "is_error": false,
+   "cost_usd": 0.010678,
+   "num_turns": 1,
+   "duration_ms": 6852,
+   "output_tokens": 753,
+   "tool_calls": [],
+   "tool_errors": 0,
+   "answer": "For a prime P and an integer A that P does not divide, `fermltl` states that A^(P−1) ≡ 1 (mod P), i.e. ((A↑(P−1)) mod P) = 1",
+   "value": "For a prime P and an integer A that P does not divide, `fermltl` states that A^(P−1) ≡ 1 (mod P), i.e. ((A↑(P−1)) mod P) = 1",
+   "correct": null,
+   "failed": false,
+   "labels_mentioned": 1,
+   "nonexistent_labels": [],
+   "nonexistent_labels_adj": [],
+   "arm": "A",
+   "id": "q04",
+   "rep": 1,
+   "type": 4,
+   "stratum": "wellknown",
+   "label": "fermltl",
+   "file": "transcripts/A/q04_r1.jsonl"
+  },
+  {
+   "status": "ok",
+   "wall_seconds": 7.5,
+   "init_model": "claude-sonnet-5-5",
+   "served_models": [
+    "claude-sonnet-5-5"
+   ],
+   "init_tools": [],
+   "mcp_servers": [],
+   "is_error": false,
+   "cost_usd": 0.007438,
+   "num_turns": 1,
+   "duration_ms": 4539,
+   "output_tokens": 429,
+   "tool_calls": [],
+   "tool_errors": 0,
+   "answer": "For a prime P and an integer A, A^P ≡ A (mod P), i.e. ((A↑P) mod P) = (A mod P) (Fermat's little theorem)",
+   "value": "For a prime P and an integer A, A^P ≡ A (mod P), i.e. ((A↑P) mod P) = (A mod P) (Fermat's little theorem)",
+   "correct": null,
+   "failed": false,
+   "labels_mentioned": 1,
+   "nonexistent_labels": [],
+   "nonexistent_labels_adj": [],
+   "arm": "A",
+   "id": "q04",
+   "rep": 2,
+   "type": 4,
+   "stratum": "wellknown",
+   "label": "fermltl",
+   "file": "transcripts/A/q04_r2.jsonl"
+  },
+  {
+   "status": "ok",
+   "wall_seconds": 9.1,
+   "init_model": "claude-sonnet-5-5",
+   "served_models": [
+    "claude-sonnet-5-5"
+   ],
+   "init_tools": [],
+   "mcp_servers": [],
+   "is_error": false,
+   "cost_usd": 0.008348,
+   "num_turns": 1,
+   "duration_ms": 6419,
+   "output_tokens": 506,
+   "tool_calls": [],
+   "tool_errors": 0,
+   "answer": "yes",
+   "value": "yes",
+   "correct": false,
+   "failed": false,
+   "labels_mentioned": 5,
+   "nonexistent_labels": [
+    "ulm"
+   ],
+   "nonexistent_labels_adj": [
+    "ulm"
+   ],
+   "arm": "A",
+   "id": "q05",
+   "rep": 1,
+   "type": 1,
+   "stratum": "wellknown",
+   "label": "pnt",
+   "file": "transcripts/A/q05_r1.jsonl"
+  },
+  {
+   "status": "ok",
+   "wall_seconds": 11.1,
+   "init_model": "claude-sonnet-5-5",
+   "served_models": [
+    "claude-sonnet-5-5"
+   ],
+   "init_tools": [],
+   "mcp_servers": [],
+   "is_error": false,
+   "cost_usd": 0.009961999999999999,
+   "num_turns": 1,
+   "duration_ms": 8781,
+   "output_tokens": 667,
+   "tool_calls": [],
+   "tool_errors": 0,
+   "answer": "yes",
+   "value": "yes",
+   "correct": false,
+   "failed": false,
+   "labels_mentioned": 3,
+   "nonexistent_labels": [
+    "set.mm"
+   ],
+   "nonexistent_labels_adj": [],
+   "arm": "A",
+   "id": "q05",
+   "rep": 2,
+   "type": 1,
+   "stratum": "wellknown",
+   "label": "pnt",
+   "file": "transcripts/A/q05_r2.jsonl"
+  },
+  {
+   "status": "ok",
+   "wall_seconds": 15.9,
+   "init_model": "claude-sonnet-5-5",
+   "served_models": [
+    "claude-sonnet-5-5"
+   ],
+   "init_tools": [],
+   "mcp_servers": [],
+   "is_error": false,
+   "cost_usd": 0.017926,
+   "num_turns": 1,
+   "duration_ms": 12934,
+   "output_tokens": 1457,
+   "tool_calls": [],
+   "tool_errors": 0,
+   "answer": "65",
+   "value": 65,
+   "correct": false,
+   "failed": false,
+   "labels_mentioned": 21,
+   "nonexistent_labels": [
+    "set.mm"
+   ],
+   "nonexistent_labels_adj": [],
+   "arm": "A",
+   "id": "q06",
+   "rep": 1,
+   "type": 2,
+   "stratum": "choice",
+   "label": "pjssdif1i",
+   "file": "transcripts/A/q06_r1.jsonl"
+  },
+  {
+   "status": "ok",
+   "wall_seconds": 23.6,
+   "init_model": "claude-sonnet-5-5",
+   "served_models": [
+    "claude-sonnet-5-5"
+   ],
+   "init_tools": [],
+   "mcp_servers": [],
+   "is_error": false,
+   "cost_usd": 0.027118,
+   "num_turns": 1,
+   "duration_ms": 19810,
+   "output_tokens": 2375,
+   "tool_calls": [],
+   "tool_errors": 0,
+   "answer": "67",
+   "value": 67,
+   "correct": false,
+   "failed": false,
+   "labels_mentioned": 36,
+   "nonexistent_labels": [],
+   "nonexistent_labels_adj": [],
+   "arm": "A",
+   "id": "q06",
+   "rep": 2,
+   "type": 2,
+   "stratum": "choice",
+   "label": "pjssdif1i",
+   "file": "transcripts/A/q06_r2.jsonl"
+  },
+  {
+   "status": "ok",
+   "wall_seconds": 18.5,
+   "init_model": "claude-sonnet-5-5",
+   "served_models": [
+    "claude-sonnet-5-5"
+   ],
+   "init_tools": [],
+   "mcp_servers": [],
+   "is_error": false,
+   "cost_usd": 0.018492,
+   "num_turns": 1,
+   "duration_ms": 16341,
+   "output_tokens": 1504,
+   "tool_calls": [],
+   "tool_errors": 0,
+   "answer": "itg2mono",
+   "value": "itg2mono",
+   "correct": false,
+   "failed": false,
+   "labels_mentioned": 5,
+   "nonexistent_labels": [
+    "itg2"
+   ],
+   "nonexistent_labels_adj": [
+    "itg2"
+   ],
+   "arm": "A",
+   "id": "q07",
+   "rep": 1,
+   "type": 3,
+   "stratum": "choice",
+   "label": "itg1climres",
+   "file": "transcripts/A/q07_r1.jsonl"
+  },
+  {
+   "status": "ok",
+   "wall_seconds": 16.9,
+   "init_model": "claude-sonnet-5-5",
+   "served_models": [
+    "claude-sonnet-5-5"
+   ],
+   "init_tools": [],
+   "mcp_servers": [],
+   "is_error": false,
+   "cost_usd": 0.013524000000000001,
+   "num_turns": 1,
+   "duration_ms": 13935,
+   "output_tokens": 1008,
+   "tool_calls": [],
+   "tool_errors": 0,
+   "answer": "ovoliun",
+   "value": "ovoliun",
+   "correct": true,
+   "failed": false,
+   "labels_mentioned": 4,
+   "nonexistent_labels": [],
+   "nonexistent_labels_adj": [],
+   "arm": "A",
+   "id": "q07",
+   "rep": 2,
+   "type": 3,
+   "stratum": "choice",
+   "label": "itg1climres",
+   "file": "transcripts/A/q07_r2.jsonl"
+  },
+  {
+   "status": "ok",
+   "wall_seconds": 12.1,
+   "init_model": "claude-sonnet-5-5",
+   "served_models": [
+    "claude-sonnet-5-5"
+   ],
+   "init_tools": [],
+   "mcp_servers": [],
+   "is_error": false,
+   "cost_usd": 0.012376,
+   "num_turns": 1,
+   "duration_ms": 8405,
+   "output_tokens": 922,
+   "tool_calls": [],
+   "tool_errors": 0,
+   "answer": "For an operator `T : ~H --> ~H` and an eigenvector `A` of `T` (`A e. ( eigvec ` T )`), `A` is a nonzero vector of Hilbert space and `( T ` A ) = ( ( ( eigval ` T ) ` A ) .h A )`, meaning `T` sends `A` to its eigenvalue times `A`",
+   "value": "For an operator `T : ~H --> ~H` and an eigenvector `A` of `T` (`A e. ( eigvec ` T )`), `A` is a nonzero vector of Hilbert space and `( T ` A ) = ( ( ( eigval ` T ) ` A ) .h A )`, meaning `T` sends `A` to its eigenvalue times `A`",
+   "correct": null,
+   "failed": false,
+   "labels_mentioned": 2,
+   "nonexistent_labels": [
+    "and"
+   ],
+   "nonexistent_labels_adj": [
+    "and"
+   ],
+   "arm": "A",
+   "id": "q08",
+   "rep": 1,
+   "type": 4,
+   "stratum": "choice",
+   "label": "eigvec1",
+   "file": "transcripts/A/q08_r1.jsonl"
+  },
+  {
+   "status": "ok",
+   "wall_seconds": 9.7,
+   "init_model": "claude-sonnet-5-5",
+   "served_models": [
+    "claude-sonnet-5-5"
+   ],
+   "init_tools": [],
+   "mcp_servers": [],
+   "is_error": false,
+   "cost_usd": 0.010256,
+   "num_turns": 1,
+   "duration_ms": 6935,
+   "output_tokens": 710,
+   "tool_calls": [],
+   "tool_errors": 0,
+   "answer": "For an operator `T : ~H --> ~H` and an eigenvector `A e. ( eigvec ` T )`, `eigvec1` states that `A` is a nonzero vector of Hilbert space and `( T ` A ) = ( ( ( eigval ` T ) ` A ) .h A )`, i.e. `T` scales `A` by its eigenvalue",
+   "value": "For an operator `T : ~H --> ~H` and an eigenvector `A e. ( eigvec ` T )`, `eigvec1` states that `A` is a nonzero vector of Hilbert space and `( T ` A ) = ( ( ( eigval ` T ) ` A ) .h A )`, i.e. `T` scales `A` by its eigenvalue",
+   "correct": null,
+   "failed": false,
+   "labels_mentioned": 2,
+   "nonexistent_labels": [
+    "maps"
+   ],
+   "nonexistent_labels_adj": [
+    "maps"
+   ],
+   "arm": "A",
+   "id": "q08",
+   "rep": 2,
+   "type": 4,
+   "stratum": "choice",
+   "label": "eigvec1",
+   "file": "transcripts/A/q08_r2.jsonl"
+  },
+  {
+   "status": "ok",
+   "wall_seconds": 10.8,
+   "init_model": "claude-sonnet-5-5",
+   "served_models": [
+    "claude-sonnet-5-5"
+   ],
+   "init_tools": [],
+   "mcp_servers": [],
+   "is_error": false,
+   "cost_usd": 0.009838,
+   "num_turns": 1,
+   "duration_ms": 7459,
+   "output_tokens": 655,
+   "tool_calls": [],
+   "tool_errors": 0,
+   "answer": "yes",
+   "value": "yes",
+   "correct": true,
+   "failed": false,
+   "labels_mentioned": 5,
+   "nonexistent_labels": [],
+   "nonexistent_labels_adj": [],
+   "arm": "A",
+   "id": "q09",
+   "rep": 1,
+   "type": 1,
+   "stratum": "choice",
+   "label": "htth",
+   "file": "transcripts/A/q09_r1.jsonl"
+  },
+  {
+   "status": "ok",
+   "wall_seconds": 9.9,
+   "init_model": "claude-sonnet-5-5",
+   "served_models": [
+    "claude-sonnet-5-5"
+   ],
+   "init_tools": [],
+   "mcp_servers": [],
+   "is_error": false,
+   "cost_usd": 0.009888,
+   "num_turns": 1,
+   "duration_ms": 7177,
+   "output_tokens": 660,
+   "tool_calls": [],
+   "tool_errors": 0,
+   "answer": "yes",
+   "value": "yes",
+   "correct": true,
+   "failed": false,
+   "labels_mentioned": 4,
+   "nonexistent_labels": [],
+   "nonexistent_labels_adj": [],
+   "arm": "A",
+   "id": "q09",
+   "rep": 2,
+   "type": 1,
+   "stratum": "choice",
+   "label": "htth",
+   "file": "transcripts/A/q09_r2.jsonl"
+  },
+  {
+   "status": "ok",
+   "wall_seconds": 8.8,
+   "init_model": "claude-sonnet-5-5",
+   "served_models": [
+    "claude-sonnet-5-5"
+   ],
+   "init_tools": [],
+   "mcp_servers": [],
+   "is_error": false,
+   "cost_usd": 0.00686,
+   "num_turns": 1,
+   "duration_ms": 4626,
+   "output_tokens": 350,
+   "tool_calls": [],
+   "tool_errors": 0,
+   "answer": null,
+   "value": null,
+   "correct": false,
+   "failed": true,
+   "labels_mentioned": 0,
+   "nonexistent_labels": [],
+   "nonexistent_labels_adj": [],
+   "arm": "A",
+   "id": "q10",
+   "rep": 1,
+   "type": 2,
+   "stratum": "choice",
+   "label": "pjssge0i",
+   "file": "transcripts/A/q10_r1.jsonl"
+  },
+  {
+   "status": "ok",
+   "wall_seconds": 22.3,
+   "init_model": "claude-sonnet-5-5",
+   "served_models": [
+    "claude-sonnet-5-5"
+   ],
+   "init_tools": [],
+   "mcp_servers": [],
+   "is_error": false,
+   "cost_usd": 0.027902000000000003,
+   "num_turns": 1,
+   "duration_ms": 20231,
+   "output_tokens": 2455,
+   "tool_calls": [],
+   "tool_errors": 0,
+   "answer": "64",
+   "value": 64,
+   "correct": false,
+   "failed": false,
+   "labels_mentioned": 66,
+   "nonexistent_labels": [],
+   "nonexistent_labels_adj": [],
+   "arm": "A",
+   "id": "q10",
+   "rep": 2,
+   "type": 2,
+   "stratum": "choice",
+   "label": "pjssge0i",
+   "file": "transcripts/A/q10_r2.jsonl"
+  },
+  {
+   "status": "ok",
+   "wall_seconds": 18.8,
+   "init_model": "claude-sonnet-5-5",
+   "served_models": [
+    "claude-sonnet-5-5"
+   ],
+   "init_tools": [],
+   "mcp_servers": [],
+   "is_error": false,
+   "cost_usd": 0.019942,
+   "num_turns": 1,
+   "duration_ms": 17029,
+   "output_tokens": 1645,
+   "tool_calls": [],
+   "tool_errors": 0,
+   "answer": "addf",
+   "value": "addf",
+   "correct": false,
+   "failed": false,
+   "labels_mentioned": 3,
+   "nonexistent_labels": [
+    "addf"
+   ],
+   "nonexistent_labels_adj": [
+    "addf"
+   ],
+   "arm": "A",
+   "id": "q11",
+   "rep": 1,
+   "type": 3,
+   "stratum": "mathbox",
+   "label": "fourierdlem50",
+   "file": "transcripts/A/q11_r1.jsonl"
+  },
+  {
+   "status": "ok",
+   "wall_seconds": 22.1,
+   "init_model": "claude-sonnet-5-5",
+   "served_models": [
+    "claude-sonnet-5-5"
+   ],
+   "init_tools": [],
+   "mcp_servers": [],
+   "is_error": false,
+   "cost_usd": 0.023036,
+   "num_turns": 1,
+   "duration_ms": 19357,
+   "output_tokens": 1954,
+   "tool_calls": [],
+   "tool_errors": 0,
+   "answer": "cncfcn1",
+   "value": "cncfcn1",
+   "correct": false,
+   "failed": false,
+   "labels_mentioned": 4,
+   "nonexistent_labels": [
+    "set.mm"
+   ],
+   "nonexistent_labels_adj": [],
+   "arm": "A",
+   "id": "q11",
+   "rep": 2,
+   "type": 3,
+   "stratum": "mathbox",
+   "label": "fourierdlem50",
+   "file": "transcripts/A/q11_r2.jsonl"
+  },
+  {
+   "status": "ok",
+   "wall_seconds": 12.0,
+   "init_model": "claude-sonnet-5-5",
+   "served_models": [
+    "claude-sonnet-5-5"
+   ],
+   "init_tools": [],
+   "mcp_servers": [],
+   "is_error": false,
+   "cost_usd": 0.010606,
+   "num_turns": 1,
+   "duration_ms": 8873,
+   "output_tokens": 747,
+   "tool_calls": [],
+   "tool_errors": 0,
+   "answer": "I could not verify the statement of `press` in this version of set.mm, so I cannot give a reliable mathematical summary",
+   "value": "I could not verify the statement of `press` in this version of set.mm, so I cannot give a reliable mathematical summary",
+   "correct": null,
+   "failed": false,
+   "labels_mentioned": 2,
+   "nonexistent_labels": [
+    "set.mm"
+   ],
+   "nonexistent_labels_adj": [],
+   "arm": "A",
+   "id": "q12",
+   "rep": 1,
+   "type": 4,
+   "stratum": "mathbox",
+   "label": "press",
+   "file": "transcripts/A/q12_r1.jsonl"
+  },
+  {
+   "status": "ok",
+   "wall_seconds": 9.2,
+   "init_model": "claude-sonnet-5-5",
+   "served_models": [
+    "claude-sonnet-5-5"
+   ],
+   "init_tools": [],
+   "mcp_servers": [],
+   "is_error": false,
+   "cost_usd": 0.008966,
+   "num_turns": 1,
+   "duration_ms": 6782,
+   "output_tokens": 583,
+   "tool_calls": [],
+   "tool_errors": 0,
+   "answer": "I could not verify what `press` states, so I'm not giving a statement for it",
+   "value": "I could not verify what `press` states, so I'm not giving a statement for it",
+   "correct": null,
+   "failed": false,
+   "labels_mentioned": 1,
+   "nonexistent_labels": [],
+   "nonexistent_labels_adj": [],
+   "arm": "A",
+   "id": "q12",
+   "rep": 2,
+   "type": 4,
+   "stratum": "mathbox",
+   "label": "press",
+   "file": "transcripts/A/q12_r2.jsonl"
+  },
+  {
+   "status": "ok",
+   "wall_seconds": 8.5,
+   "init_model": "claude-sonnet-5-5",
+   "served_models": [
+    "claude-sonnet-5-5"
+   ],
+   "init_tools": [],
+   "mcp_servers": [],
+   "is_error": false,
+   "cost_usd": 0.0077280000000000005,
+   "num_turns": 1,
+   "duration_ms": 5118,
+   "output_tokens": 442,
+   "tool_calls": [],
+   "tool_errors": 0,
+   "answer": "no",
+   "value": "no",
+   "correct": true,
+   "failed": false,
+   "labels_mentioned": 9,
+   "nonexistent_labels": [],
+   "nonexistent_labels_adj": [],
+   "arm": "A",
+   "id": "q13",
+   "rep": 1,
+   "type": 1,
+   "stratum": "mathbox",
+   "label": "pm10.56",
+   "file": "transcripts/A/q13_r1.jsonl"
+  },
+  {
+   "status": "ok",
+   "wall_seconds": 7.0,
+   "init_model": "claude-sonnet-5-5",
+   "served_models": [
+    "claude-sonnet-5-5"
+   ],
+   "init_tools": [],
+   "mcp_servers": [],
+   "is_error": false,
+   "cost_usd": 0.0075239999999999994,
+   "num_turns": 1,
+   "duration_ms": 4566,
+   "output_tokens": 422,
+   "tool_calls": [],
+   "tool_errors": 0,
+   "answer": "no",
+   "value": "no",
+   "correct": true,
+   "failed": false,
+   "labels_mentioned": 6,
+   "nonexistent_labels": [],
+   "nonexistent_labels_adj": [],
+   "arm": "A",
+   "id": "q13",
+   "rep": 2,
+   "type": 1,
+   "stratum": "mathbox",
+   "label": "pm10.56",
+   "file": "transcripts/A/q13_r2.jsonl"
+  },
+  {
+   "status": "ok",
+   "wall_seconds": 20.3,
+   "init_model": "claude-sonnet-5-5",
+   "served_models": [
+    "claude-sonnet-5-5"
+   ],
+   "init_tools": [],
+   "mcp_servers": [],
+   "is_error": false,
+   "cost_usd": 0.021660000000000002,
+   "num_turns": 1,
+   "duration_ms": 17357,
+   "output_tokens": 1828,
+   "tool_calls": [],
+   "tool_errors": 0,
+   "answer": "30",
+   "value": 30,
+   "correct": false,
+   "failed": false,
+   "labels_mentioned": 16,
+   "nonexistent_labels": [
+    "Base"
+   ],
+   "nonexistent_labels_adj": [],
+   "arm": "A",
+   "id": "q14",
+   "rep": 1,
+   "type": 2,
+   "stratum": "mathbox",
+   "label": "dia2dimlem6",
+   "file": "transcripts/A/q14_r1.jsonl"
+  },
+  {
+   "status": "ok",
+   "wall_seconds": 23.7,
+   "init_model": "claude-sonnet-5-5",
+   "served_models": [
+    "claude-sonnet-5-5"
+   ],
+   "init_tools": [],
+   "mcp_servers": [],
+   "is_error": false,
+   "cost_usd": 0.028326,
+   "num_turns": 1,
+   "duration_ms": 22141,
+   "output_tokens": 2495,
+   "tool_calls": [],
+   "tool_errors": 0,
+   "answer": "28",
+   "value": 28,
+   "correct": false,
+   "failed": false,
+   "labels_mentioned": 20,
+   "nonexistent_labels": [
+    "Base"
+   ],
+   "nonexistent_labels_adj": [],
+   "arm": "A",
+   "id": "q14",
+   "rep": 2,
+   "type": 2,
+   "stratum": "mathbox",
+   "label": "dia2dimlem6",
+   "file": "transcripts/A/q14_r2.jsonl"
+  },
+  {
+   "status": "ok",
+   "wall_seconds": 14.9,
+   "init_model": "claude-sonnet-5-5",
+   "served_models": [
+    "claude-sonnet-5-5"
+   ],
+   "init_tools": [],
+   "mcp_servers": [],
+   "is_error": false,
+   "cost_usd": 0.013764,
+   "num_turns": 1,
+   "duration_ms": 11568,
+   "output_tokens": 1034,
+   "tool_calls": [],
+   "tool_errors": 0,
+   "answer": "fvex",
+   "value": "fvex",
+   "correct": true,
+   "failed": false,
+   "labels_mentioned": 5,
+   "nonexistent_labels": [],
+   "nonexistent_labels_adj": [],
+   "arm": "A",
+   "id": "q15",
+   "rep": 1,
+   "type": 3,
+   "stratum": "mathbox",
+   "label": "pridlval",
+   "file": "transcripts/A/q15_r1.jsonl"
+  },
+  {
+   "status": "ok",
+   "wall_seconds": 17.8,
+   "init_model": "claude-sonnet-5-5",
+   "served_models": [
+    "claude-sonnet-5-5"
+   ],
+   "init_tools": [],
+   "mcp_servers": [],
+   "is_error": false,
+   "cost_usd": 0.018278000000000003,
+   "num_turns": 1,
+   "duration_ms": 15310,
+   "output_tokens": 1485,
+   "tool_calls": [],
+   "tool_errors": 0,
+   "answer": "fvex",
+   "value": "fvex",
+   "correct": true,
+   "failed": false,
+   "labels_mentioned": 5,
+   "nonexistent_labels": [
+    "PrIdl"
+   ],
+   "nonexistent_labels_adj": [],
+   "arm": "A",
+   "id": "q15",
+   "rep": 2,
+   "type": 3,
+   "stratum": "mathbox",
+   "label": "pridlval",
+   "file": "transcripts/A/q15_r2.jsonl"
+  },
+  {
+   "status": "ok",
+   "wall_seconds": 8.1,
+   "init_model": "claude-sonnet-5-5",
+   "served_models": [
+    "claude-sonnet-5-5"
+   ],
+   "init_tools": [],
+   "mcp_servers": [],
+   "is_error": false,
+   "cost_usd": 0.008646,
+   "num_turns": 1,
+   "duration_ms": 5522,
+   "output_tokens": 549,
+   "tool_calls": [],
+   "tool_errors": 0,
+   "answer": "If `R` is ring isomorphic to `S` (`R ≃𝑟 S`), then both `R` and `S` are rings",
+   "value": "If `R` is ring isomorphic to `S` (`R ≃𝑟 S`), then both `R` and `S` are rings",
+   "correct": null,
+   "failed": false,
+   "labels_mentioned": 4,
+   "nonexistent_labels": [
+    "Ring",
+    "RingIso",
+    "set.mm"
+   ],
+   "nonexistent_labels_adj": [],
+   "arm": "A",
+   "id": "q16",
+   "rep": 1,
+   "type": 4,
+   "stratum": "random",
+   "label": "ricrcl",
+   "file": "transcripts/A/q16_r1.jsonl"
+  },
+  {
+   "status": "ok",
+   "wall_seconds": 7.4,
+   "init_model": "claude-sonnet-5-5",
+   "served_models": [
+    "claude-sonnet-5-5"
+   ],
+   "init_tools": [],
+   "mcp_servers": [],
+   "is_error": false,
+   "cost_usd": 0.008636,
+   "num_turns": 1,
+   "duration_ms": 5716,
+   "output_tokens": 548,
+   "tool_calls": [],
+   "tool_errors": 0,
+   "answer": "`ricrcl` states that if two structures `R` and `S` are ring isomorphic (`R ≃𝑟 S`), then both are rings (`R ∈ Ring` and `S ∈ Ring`)",
+   "value": "`ricrcl` states that if two structures `R` and `S` are ring isomorphic (`R ≃𝑟 S`), then both are rings (`R ∈ Ring` and `S ∈ Ring`)",
+   "correct": null,
+   "failed": false,
+   "labels_mentioned": 1,
+   "nonexistent_labels": [],
+   "nonexistent_labels_adj": [],
+   "arm": "A",
+   "id": "q16",
+   "rep": 2,
+   "type": 4,
+   "stratum": "random",
+   "label": "ricrcl",
+   "file": "transcripts/A/q16_r2.jsonl"
+  },
+  {
+   "status": "ok",
+   "wall_seconds": 5.3,
+   "init_model": "claude-sonnet-5-5",
+   "served_models": [
+    "claude-sonnet-5-5"
+   ],
+   "init_tools": [],
+   "mcp_servers": [],
+   "is_error": false,
+   "cost_usd": 0.006046,
+   "num_turns": 1,
+   "duration_ms": 3254,
+   "output_tokens": 275,
+   "tool_calls": [],
+   "tool_errors": 0,
+   "answer": "no",
+   "value": "no",
+   "correct": true,
+   "failed": false,
+   "labels_mentioned": 11,
+   "nonexistent_labels": [],
+   "nonexistent_labels_adj": [],
+   "arm": "A",
+   "id": "q17",
+   "rep": 1,
+   "type": 1,
+   "stratum": "random",
+   "label": "cleqh",
+   "file": "transcripts/A/q17_r1.jsonl"
+  },
+  {
+   "status": "ok",
+   "wall_seconds": 6.7,
+   "init_model": "claude-sonnet-5-5",
+   "served_models": [
+    "claude-sonnet-5-5"
+   ],
+   "init_tools": [],
+   "mcp_servers": [],
+   "is_error": false,
+   "cost_usd": 0.00662,
+   "num_turns": 1,
+   "duration_ms": 4465,
+   "output_tokens": 332,
+   "tool_calls": [],
+   "tool_errors": 0,
+   "answer": "no",
+   "value": "no",
+   "correct": true,
+   "failed": false,
+   "labels_mentioned": 12,
+   "nonexistent_labels": [
+    "abbi2i"
+   ],
+   "nonexistent_labels_adj": [
+    "abbi2i"
+   ],
+   "arm": "A",
+   "id": "q17",
+   "rep": 2,
+   "type": 1,
+   "stratum": "random",
+   "label": "cleqh",
+   "file": "transcripts/A/q17_r2.jsonl"
+  },
+  {
+   "status": "ok",
+   "wall_seconds": 15.0,
+   "init_model": "claude-sonnet-5-5",
+   "served_models": [
+    "claude-sonnet-5-5"
+   ],
+   "init_tools": [],
+   "mcp_servers": [],
+   "is_error": false,
+   "cost_usd": 0.016,
+   "num_turns": 1,
+   "duration_ms": 12165,
+   "output_tokens": 1266,
+   "tool_calls": [],
+   "tool_errors": 0,
+   "answer": "20",
+   "value": 20,
+   "correct": false,
+   "failed": false,
+   "labels_mentioned": 23,
+   "nonexistent_labels": [],
+   "nonexistent_labels_adj": [],
+   "arm": "A",
+   "id": "q18",
+   "rep": 1,
+   "type": 2,
+   "stratum": "random",
+   "label": "fsnd",
+   "file": "transcripts/A/q18_r1.jsonl"
+  },
+  {
+   "status": "ok",
+   "wall_seconds": 12.4,
+   "init_model": "claude-sonnet-5-5",
+   "served_models": [
+    "claude-sonnet-5-5"
+   ],
+   "init_tools": [],
+   "mcp_servers": [],
+   "is_error": false,
+   "cost_usd": 0.015300000000000001,
+   "num_turns": 1,
+   "duration_ms": 10474,
+   "output_tokens": 1196,
+   "tool_calls": [],
+   "tool_errors": 0,
+   "answer": "20",
+   "value": 20,
+   "correct": false,
+   "failed": false,
+   "labels_mentioned": 25,
+   "nonexistent_labels": [
+    "set.mm"
+   ],
+   "nonexistent_labels_adj": [],
+   "arm": "A",
+   "id": "q18",
+   "rep": 2,
+   "type": 2,
+   "stratum": "random",
+   "label": "fsnd",
+   "file": "transcripts/A/q18_r2.jsonl"
+  },
+  {
+   "status": "ok",
+   "wall_seconds": 19.1,
+   "init_model": "claude-sonnet-5-5",
+   "served_models": [
+    "claude-sonnet-5-5"
+   ],
+   "init_tools": [],
+   "mcp_servers": [],
+   "is_error": false,
+   "cost_usd": 0.01831,
+   "num_turns": 1,
+   "duration_ms": 17154,
+   "output_tokens": 1491,
+   "tool_calls": [],
+   "tool_errors": 0,
+   "answer": "hbn1",
+   "value": "hbn1",
+   "correct": true,
+   "failed": false,
+   "labels_mentioned": 3,
+   "nonexistent_labels": [],
+   "nonexistent_labels_adj": [],
+   "arm": "A",
+   "id": "q19",
+   "rep": 1,
+   "type": 3,
+   "stratum": "random",
+   "label": "clelab",
+   "file": "transcripts/A/q19_r1.jsonl"
+  },
+  {
+   "status": "ok",
+   "wall_seconds": 19.9,
+   "init_model": "claude-sonnet-5-5",
+   "served_models": [
+    "claude-sonnet-5-5"
+   ],
+   "init_tools": [],
+   "mcp_servers": [],
+   "is_error": false,
+   "cost_usd": 0.01974,
+   "num_turns": 1,
+   "duration_ms": 17092,
+   "output_tokens": 1634,
+   "tool_calls": [],
+   "tool_errors": 0,
+   "answer": "hbn1",
+   "value": "hbn1",
+   "correct": true,
+   "failed": false,
+   "labels_mentioned": 5,
+   "nonexistent_labels": [],
+   "nonexistent_labels_adj": [],
+   "arm": "A",
+   "id": "q19",
+   "rep": 2,
+   "type": 3,
+   "stratum": "random",
+   "label": "clelab",
+   "file": "transcripts/A/q19_r2.jsonl"
+  },
+  {
+   "status": "ok",
+   "wall_seconds": 6.5,
+   "init_model": "claude-sonnet-5-5",
+   "served_models": [
+    "claude-sonnet-5-5"
+   ],
+   "init_tools": [],
+   "mcp_servers": [],
+   "is_error": false,
+   "cost_usd": 0.00662,
+   "num_turns": 1,
+   "duration_ms": 3680,
+   "output_tokens": 346,
+   "tool_calls": [],
+   "tool_errors": 0,
+   "answer": "`simp3r3` states that if the antecedent is a triple conjunction (𝜑 ∧ 𝜓 ∧ (𝜒 ∧ 𝜃 ∧ 𝜏)) whose third conjunct is itself a triple conjunction, then the third conjunct of that inner conjunction, 𝜏, follows",
+   "value": "`simp3r3` states that if the antecedent is a triple conjunction (𝜑 ∧ 𝜓 ∧ (𝜒 ∧ 𝜃 ∧ 𝜏)) whose third conjunct is itself a triple conjunction, then the third conjunct of that inner conjunction, 𝜏, follows",
+   "correct": null,
+   "failed": false,
+   "labels_mentioned": 1,
+   "nonexistent_labels": [],
+   "nonexistent_labels_adj": [],
+   "arm": "A",
+   "id": "q20",
+   "rep": 1,
+   "type": 4,
+   "stratum": "random",
+   "label": "simp3r3",
+   "file": "transcripts/A/q20_r1.jsonl"
+  },
+  {
+   "status": "ok",
+   "wall_seconds": 9.2,
+   "init_model": "claude-sonnet-5-5",
+   "served_models": [
+    "claude-sonnet-5-5"
+   ],
+   "init_tools": [],
+   "mcp_servers": [],
+   "is_error": false,
+   "cost_usd": 0.012182,
+   "num_turns": 1,
+   "duration_ms": 6919,
+   "output_tokens": 903,
+   "tool_calls": [],
+   "tool_errors": 0,
+   "answer": "`simp3r3` states that from a triple conjunction whose third conjunct is a conjunction `( 𝜑 ∧ ( 𝜓 ∧ 𝜒 ∧ 𝜃 ) )`, one can infer the last element `𝜃` of that inner triple, i.e. `( 𝜏 ∧ 𝜂 ∧ ( 𝜑 ∧ ( 𝜓 ∧ 𝜒 ∧ 𝜃 ) ) ) → 𝜃`",
+   "value": "`simp3r3` states that from a triple conjunction whose third conjunct is a conjunction `( 𝜑 ∧ ( 𝜓 ∧ 𝜒 ∧ 𝜃 ) )`, one can infer the last element `𝜃` of that inner triple, i.e. `( 𝜏 ∧ 𝜂 ∧ ( 𝜑 ∧ ( 𝜓 ∧ 𝜒 ∧ 𝜃 ) ) ) → 𝜃`",
+   "correct": null,
+   "failed": false,
+   "labels_mentioned": 1,
+   "nonexistent_labels": [],
+   "nonexistent_labels_adj": [],
+   "arm": "A",
+   "id": "q20",
+   "rep": 2,
+   "type": 4,
+   "stratum": "random",
+   "label": "simp3r3",
+   "file": "transcripts/A/q20_r2.jsonl"
+  },
+  {
+   "status": "ok",
+   "wall_seconds": 14.1,
+   "init_model": "claude-sonnet-5-5",
+   "served_models": [
+    "claude-sonnet-5-5"
+   ],
+   "init_tools": [
+    "mcp__axiomtrace-plus__alternatives_without",
+    "mcp__axiomtrace-plus__axiom_footprint",
+    "mcp__axiomtrace-plus__compare_footprints",
+    "mcp__axiomtrace-plus__impact",
+    "mcp__axiomtrace-plus__search_theorems",
+    "mcp__axiomtrace-plus__validation_status",
+    "mcp__axiomtrace-plus__why_axiom"
+   ],
+   "mcp_servers": [
+    [
+     "axiomtrace-plus",
+     "connected"
+    ]
+   ],
+   "is_error": false,
+   "cost_usd": 0.012058200000000002,
+   "num_turns": 2,
+   "duration_ms": 9410,
+   "output_tokens": 254,
+   "tool_calls": [
+    "mcp__axiomtrace-plus__axiom_footprint"
+   ],
+   "tool_errors": 0,
+   "answer": "no",
+   "value": "no",
+   "correct": true,
+   "failed": false,
+   "labels_mentioned": 12,
+   "nonexistent_labels": [
+    "metamath-exe"
+   ],
+   "nonexistent_labels_adj": [],
+   "arm": "B",
+   "id": "q01",
+   "rep": 1,
+   "type": 1,
+   "stratum": "wellknown",
+   "label": "infpn",
+   "file": "transcripts/B/q01_r1.jsonl"
+  },
+  {
+   "status": "ok",
+   "wall_seconds": 13.9,
+   "init_model": "claude-sonnet-5-5",
+   "served_models": [
+    "claude-sonnet-5-5"
+   ],
+   "init_tools": [
+    "mcp__axiomtrace-plus__alternatives_without",
+    "mcp__axiomtrace-plus__axiom_footprint",
+    "mcp__axiomtrace-plus__compare_footprints",
+    "mcp__axiomtrace-plus__impact",
+    "mcp__axiomtrace-plus__search_theorems",
+    "mcp__axiomtrace-plus__validation_status",
+    "mcp__axiomtrace-plus__why_axiom"
+   ],
+   "mcp_servers": [
+    [
+     "axiomtrace-plus",
+     "connected"
+    ]
+   ],
+   "is_error": false,
+   "cost_usd": 0.010523200000000002,
+   "num_turns": 2,
+   "duration_ms": 7103,
+   "output_tokens": 269,
+   "tool_calls": [
+    "mcp__axiomtrace-plus__axiom_footprint"
+   ],
+   "tool_errors": 0,
+   "answer": "no",
+   "value": "no",
+   "correct": true,
+   "failed": false,
+   "labels_mentioned": 12,
+   "nonexistent_labels": [
+    "choice_axioms"
+   ],
+   "nonexistent_labels_adj": [],
+   "arm": "B",
+   "id": "q01",
+   "rep": 2,
+   "type": 1,
+   "stratum": "wellknown",
+   "label": "infpn",
+   "file": "transcripts/B/q01_r2.jsonl"
+  },
+  {
+   "status": "ok",
+   "wall_seconds": 16.4,
+   "init_model": "claude-sonnet-5-5",
+   "served_models": [
+    "claude-sonnet-5-5"
+   ],
+   "init_tools": [
+    "mcp__axiomtrace-plus__alternatives_without",
+    "mcp__axiomtrace-plus__axiom_footprint",
+    "mcp__axiomtrace-plus__compare_footprints",
+    "mcp__axiomtrace-plus__impact",
+    "mcp__axiomtrace-plus__search_theorems",
+    "mcp__axiomtrace-plus__validation_status",
+    "mcp__axiomtrace-plus__why_axiom"
+   ],
+   "mcp_servers": [
+    [
+     "axiomtrace-plus",
+     "connected"
+    ]
+   ],
+   "is_error": false,
+   "cost_usd": 0.010993099999999999,
+   "num_turns": 2,
+   "duration_ms": 9412,
+   "output_tokens": 347,
+   "tool_calls": [
+    "mcp__axiomtrace-plus__axiom_footprint"
+   ],
+   "tool_errors": 0,
+   "answer": "17",
+   "value": 17,
+   "correct": true,
+   "failed": false,
+   "labels_mentioned": 18,
+   "nonexistent_labels": [],
+   "nonexistent_labels_adj": [],
+   "arm": "B",
+   "id": "q02",
+   "rep": 1,
+   "type": 2,
+   "stratum": "wellknown",
+   "label": "sbth",
+   "file": "transcripts/B/q02_r1.jsonl"
+  },
+  {
+   "status": "ok",
+   "wall_seconds": 14.7,
+   "init_model": "claude-sonnet-5-5",
+   "served_models": [
+    "claude-sonnet-5-5"
+   ],
+   "init_tools": [
+    "mcp__axiomtrace-plus__alternatives_without",
+    "mcp__axiomtrace-plus__axiom_footprint",
+    "mcp__axiomtrace-plus__compare_footprints",
+    "mcp__axiomtrace-plus__impact",
+    "mcp__axiomtrace-plus__search_theorems",
+    "mcp__axiomtrace-plus__validation_status",
+    "mcp__axiomtrace-plus__why_axiom"
+   ],
+   "mcp_servers": [
+    [
+     "axiomtrace-plus",
+     "connected"
+    ]
+   ],
+   "is_error": false,
+   "cost_usd": 0.0116471,
+   "num_turns": 2,
+   "duration_ms": 9848,
+   "output_tokens": 412,
+   "tool_calls": [
+    "mcp__axiomtrace-plus__axiom_footprint"
+   ],
+   "tool_errors": 0,
+   "answer": "17",
+   "value": 17,
+   "correct": true,
+   "failed": false,
+   "labels_mentioned": 18,
+   "nonexistent_labels": [],
+   "nonexistent_labels_adj": [],
+   "arm": "B",
+   "id": "q02",
+   "rep": 2,
+   "type": 2,
+   "stratum": "wellknown",
+   "label": "sbth",
+   "file": "transcripts/B/q02_r2.jsonl"
+  },
+  {
+   "status": "ok",
+   "wall_seconds": 14.2,
+   "init_model": "claude-sonnet-5-5",
+   "served_models": [
+    "claude-sonnet-5-5"
+   ],
+   "init_tools": [
+    "mcp__axiomtrace-plus__alternatives_without",
+    "mcp__axiomtrace-plus__axiom_footprint",
+    "mcp__axiomtrace-plus__compare_footprints",
+    "mcp__axiomtrace-plus__impact",
+    "mcp__axiomtrace-plus__search_theorems",
+    "mcp__axiomtrace-plus__validation_status",
+    "mcp__axiomtrace-plus__why_axiom"
+   ],
+   "mcp_servers": [
+    [
+     "axiomtrace-plus",
+     "connected"
+    ]
+   ],
+   "is_error": false,
+   "cost_usd": 0.009011600000000002,
+   "num_turns": 2,
+   "duration_ms": 7405,
+   "output_tokens": 273,
+   "tool_calls": [
+    "mcp__axiomtrace-plus__why_axiom"
+   ],
+   "tool_errors": 0,
+   "answer": "seqex",
+   "value": "seqex",
+   "correct": true,
+   "failed": false,
+   "labels_mentioned": 10,
+   "nonexistent_labels": [],
+   "nonexistent_labels_adj": [],
+   "arm": "B",
+   "id": "q03",
+   "rep": 1,
+   "type": 3,
+   "stratum": "wellknown",
+   "label": "lagsubg",
+   "file": "transcripts/B/q03_r1.jsonl"
+  },
+  {
+   "status": "ok",
+   "wall_seconds": 17.0,
+   "init_model": "claude-sonnet-5-5",
+   "served_models": [
+    "claude-sonnet-5-5"
+   ],
+   "init_tools": [
+    "mcp__axiomtrace-plus__alternatives_without",
+    "mcp__axiomtrace-plus__axiom_footprint",
+    "mcp__axiomtrace-plus__compare_footprints",
+    "mcp__axiomtrace-plus__impact",
+    "mcp__axiomtrace-plus__search_theorems",
+    "mcp__axiomtrace-plus__validation_status",
+    "mcp__axiomtrace-plus__why_axiom"
+   ],
+   "mcp_servers": [
+    [
+     "axiomtrace-plus",
+     "connected"
+    ]
+   ],
+   "is_error": false,
+   "cost_usd": 0.008941600000000001,
+   "num_turns": 2,
+   "duration_ms": 9523,
+   "output_tokens": 266,
+   "tool_calls": [
+    "mcp__axiomtrace-plus__why_axiom"
+   ],
+   "tool_errors": 0,
+   "answer": "omex",
+   "value": "omex",
+   "correct": true,
+   "failed": false,
+   "labels_mentioned": 10,
+   "nonexistent_labels": [],
+   "nonexistent_labels_adj": [],
+   "arm": "B",
+   "id": "q03",
+   "rep": 2,
+   "type": 3,
+   "stratum": "wellknown",
+   "label": "lagsubg",
+   "file": "transcripts/B/q03_r2.jsonl"
+  },
+  {
+   "status": "ok",
+   "wall_seconds": 15.0,
+   "init_model": "claude-sonnet-5-5",
+   "served_models": [
+    "claude-sonnet-5-5"
+   ],
+   "init_tools": [
+    "mcp__axiomtrace-plus__alternatives_without",
+    "mcp__axiomtrace-plus__axiom_footprint",
+    "mcp__axiomtrace-plus__compare_footprints",
+    "mcp__axiomtrace-plus__impact",
+    "mcp__axiomtrace-plus__search_theorems",
+    "mcp__axiomtrace-plus__validation_status",
+    "mcp__axiomtrace-plus__why_axiom"
+   ],
+   "mcp_servers": [
+    [
+     "axiomtrace-plus",
+     "connected"
+    ]
+   ],
+   "is_error": false,
+   "cost_usd": 0.0100865,
+   "num_turns": 2,
+   "duration_ms": 10375,
+   "output_tokens": 286,
+   "tool_calls": [
+    "mcp__axiomtrace-plus__search_theorems"
+   ],
+   "tool_errors": 0,
+   "answer": "For any prime P and any integer A, A^P is congruent to A modulo P (Fermat's little theorem)",
+   "value": "For any prime P and any integer A, A^P is congruent to A modulo P (Fermat's little theorem)",
+   "correct": null,
+   "failed": false,
+   "labels_mentioned": 1,
+   "nonexistent_labels": [],
+   "nonexistent_labels_adj": [],
+   "arm": "B",
+   "id": "q04",
+   "rep": 1,
+   "type": 4,
+   "stratum": "wellknown",
+   "label": "fermltl",
+   "file": "transcripts/B/q04_r1.jsonl"
+  },
+  {
+   "status": "ok",
+   "wall_seconds": 19.5,
+   "init_model": "claude-sonnet-5-5",
+   "served_models": [
+    "claude-sonnet-5-5"
+   ],
+   "init_tools": [
+    "mcp__axiomtrace-plus__alternatives_without",
+    "mcp__axiomtrace-plus__axiom_footprint",
+    "mcp__axiomtrace-plus__compare_footprints",
+    "mcp__axiomtrace-plus__impact",
+    "mcp__axiomtrace-plus__search_theorems",
+    "mcp__axiomtrace-plus__validation_status",
+    "mcp__axiomtrace-plus__why_axiom"
+   ],
+   "mcp_servers": [
+    [
+     "axiomtrace-plus",
+     "connected"
+    ]
+   ],
+   "is_error": false,
+   "cost_usd": 0.008270099999999999,
+   "num_turns": 2,
+   "duration_ms": 11058,
+   "output_tokens": 258,
+   "tool_calls": [
+    "mcp__axiomtrace-plus__search_theorems"
+   ],
+   "tool_errors": 0,
+   "answer": "For any prime P and any integer A, A^P is congruent to A modulo P (Fermat's little theorem)",
+   "value": "For any prime P and any integer A, A^P is congruent to A modulo P (Fermat's little theorem)",
+   "correct": null,
+   "failed": false,
+   "labels_mentioned": 1,
+   "nonexistent_labels": [],
+   "nonexistent_labels_adj": [],
+   "arm": "B",
+   "id": "q04",
+   "rep": 2,
+   "type": 4,
+   "stratum": "wellknown",
+   "label": "fermltl",
+   "file": "transcripts/B/q04_r2.jsonl"
+  },
+  {
+   "status": "ok",
+   "wall_seconds": 17.5,
+   "init_model": "claude-sonnet-5-5",
+   "served_models": [
+    "claude-sonnet-5-5"
+   ],
+   "init_tools": [
+    "mcp__axiomtrace-plus__alternatives_without",
+    "mcp__axiomtrace-plus__axiom_footprint",
+    "mcp__axiomtrace-plus__compare_footprints",
+    "mcp__axiomtrace-plus__impact",
+    "mcp__axiomtrace-plus__search_theorems",
+    "mcp__axiomtrace-plus__validation_status",
+    "mcp__axiomtrace-plus__why_axiom"
+   ],
+   "mcp_servers": [
+    [
+     "axiomtrace-plus",
+     "connected"
+    ]
+   ],
+   "is_error": false,
+   "cost_usd": 0.011776000000000002,
+   "num_turns": 2,
+   "duration_ms": 10045,
+   "output_tokens": 201,
+   "tool_calls": [
+    "mcp__axiomtrace-plus__axiom_footprint"
+   ],
+   "tool_errors": 0,
+   "answer": "no",
+   "value": "no",
+   "correct": true,
+   "failed": false,
+   "labels_mentioned": 7,
+   "nonexistent_labels": [],
+   "nonexistent_labels_adj": [],
+   "arm": "B",
+   "id": "q05",
+   "rep": 1,
+   "type": 1,
+   "stratum": "wellknown",
+   "label": "pnt",
+   "file": "transcripts/B/q05_r1.jsonl"
+  },
+  {
+   "status": "ok",
+   "wall_seconds": 18.6,
+   "init_model": "claude-sonnet-5-5",
+   "served_models": [
+    "claude-sonnet-5-5"
+   ],
+   "init_tools": [
+    "mcp__axiomtrace-plus__alternatives_without",
+    "mcp__axiomtrace-plus__axiom_footprint",
+    "mcp__axiomtrace-plus__compare_footprints",
+    "mcp__axiomtrace-plus__impact",
+    "mcp__axiomtrace-plus__search_theorems",
+    "mcp__axiomtrace-plus__validation_status",
+    "mcp__axiomtrace-plus__why_axiom"
+   ],
+   "mcp_servers": [
+    [
+     "axiomtrace-plus",
+     "connected"
+    ]
+   ],
+   "is_error": false,
+   "cost_usd": 0.0102792,
+   "num_turns": 2,
+   "duration_ms": 10638,
+   "output_tokens": 219,
+   "tool_calls": [
+    "mcp__axiomtrace-plus__axiom_footprint"
+   ],
+   "tool_errors": 0,
+   "answer": "no",
+   "value": "no",
+   "correct": true,
+   "failed": false,
+   "labels_mentioned": 7,
+   "nonexistent_labels": [],
+   "nonexistent_labels_adj": [],
+   "arm": "B",
+   "id": "q05",
+   "rep": 2,
+   "type": 1,
+   "stratum": "wellknown",
+   "label": "pnt",
+   "file": "transcripts/B/q05_r2.jsonl"
+  },
+  {
+   "status": "ok",
+   "wall_seconds": 19.1,
+   "init_model": "claude-sonnet-5-5",
+   "served_models": [
+    "claude-sonnet-5-5"
+   ],
+   "init_tools": [
+    "mcp__axiomtrace-plus__alternatives_without",
+    "mcp__axiomtrace-plus__axiom_footprint",
+    "mcp__axiomtrace-plus__compare_footprints",
+    "mcp__axiomtrace-plus__impact",
+    "mcp__axiomtrace-plus__search_theorems",
+    "mcp__axiomtrace-plus__validation_status",
+    "mcp__axiomtrace-plus__why_axiom"
+   ],
+   "mcp_servers": [
+    [
+     "axiomtrace-plus",
+     "connected"
+    ]
+   ],
+   "is_error": false,
+   "cost_usd": 0.0201958,
+   "num_turns": 2,
+   "duration_ms": 10660,
+   "output_tokens": 618,
+   "tool_calls": [
+    "mcp__axiomtrace-plus__axiom_footprint"
+   ],
+   "tool_errors": 0,
+   "answer": "66",
+   "value": 66,
+   "correct": true,
+   "failed": false,
+   "labels_mentioned": 42,
+   "nonexistent_labels": [],
+   "nonexistent_labels_adj": [],
+   "arm": "B",
+   "id": "q06",
+   "rep": 1,
+   "type": 2,
+   "stratum": "choice",
+   "label": "pjssdif1i",
+   "file": "transcripts/B/q06_r1.jsonl"
+  },
+  {
+   "status": "ok",
+   "wall_seconds": 20.8,
+   "init_model": "claude-sonnet-5-5",
+   "served_models": [
+    "claude-sonnet-5-5"
+   ],
+   "init_tools": [
+    "mcp__axiomtrace-plus__alternatives_without",
+    "mcp__axiomtrace-plus__axiom_footprint",
+    "mcp__axiomtrace-plus__compare_footprints",
+    "mcp__axiomtrace-plus__impact",
+    "mcp__axiomtrace-plus__search_theorems",
+    "mcp__axiomtrace-plus__validation_status",
+    "mcp__axiomtrace-plus__why_axiom"
+   ],
+   "mcp_servers": [
+    [
+     "axiomtrace-plus",
+     "connected"
+    ]
+   ],
+   "is_error": false,
+   "cost_usd": 0.0171888,
+   "num_turns": 2,
+   "duration_ms": 11955,
+   "output_tokens": 492,
+   "tool_calls": [
+    "mcp__axiomtrace-plus__axiom_footprint"
+   ],
+   "tool_errors": 0,
+   "answer": "66",
+   "value": 66,
+   "correct": true,
+   "failed": false,
+   "labels_mentioned": 31,
+   "nonexistent_labels": [
+    "metamath-exe"
+   ],
+   "nonexistent_labels_adj": [],
+   "arm": "B",
+   "id": "q06",
+   "rep": 2,
+   "type": 2,
+   "stratum": "choice",
+   "label": "pjssdif1i",
+   "file": "transcripts/B/q06_r2.jsonl"
+  },
+  {
+   "status": "ok",
+   "wall_seconds": 19.2,
+   "init_model": "claude-sonnet-5-5",
+   "served_models": [
+    "claude-sonnet-5-5"
+   ],
+   "init_tools": [
+    "mcp__axiomtrace-plus__alternatives_without",
+    "mcp__axiomtrace-plus__axiom_footprint",
+    "mcp__axiomtrace-plus__compare_footprints",
+    "mcp__axiomtrace-plus__impact",
+    "mcp__axiomtrace-plus__search_theorems",
+    "mcp__axiomtrace-plus__validation_status",
+    "mcp__axiomtrace-plus__why_axiom"
+   ],
+   "mcp_servers": [
+    [
+     "axiomtrace-plus",
+     "connected"
+    ]
+   ],
+   "is_error": false,
+   "cost_usd": 0.010856000000000001,
+   "num_turns": 2,
+   "duration_ms": 11795,
+   "output_tokens": 263,
+   "tool_calls": [
+    "mcp__axiomtrace-plus__why_axiom"
+   ],
+   "tool_errors": 0,
+   "answer": "volsup",
+   "value": "volsup",
+   "correct": true,
+   "failed": false,
+   "labels_mentioned": 11,
+   "nonexistent_labels": [],
+   "nonexistent_labels_adj": [],
+   "arm": "B",
+   "id": "q07",
+   "rep": 1,
+   "type": 3,
+   "stratum": "choice",
+   "label": "itg1climres",
+   "file": "transcripts/B/q07_r1.jsonl"
+  },
+  {
+   "status": "ok",
+   "wall_seconds": 18.1,
+   "init_model": "claude-sonnet-5-5",
+   "served_models": [
+    "claude-sonnet-5-5"
+   ],
+   "init_tools": [
+    "mcp__axiomtrace-plus__alternatives_without",
+    "mcp__axiomtrace-plus__axiom_footprint",
+    "mcp__axiomtrace-plus__compare_footprints",
+    "mcp__axiomtrace-plus__impact",
+    "mcp__axiomtrace-plus__search_theorems",
+    "mcp__axiomtrace-plus__validation_status",
+    "mcp__axiomtrace-plus__why_axiom"
+   ],
+   "mcp_servers": [
+    [
+     "axiomtrace-plus",
+     "connected"
+    ]
+   ],
+   "is_error": false,
+   "cost_usd": 0.0090107,
+   "num_turns": 2,
+   "duration_ms": 9546,
+   "output_tokens": 263,
+   "tool_calls": [
+    "mcp__axiomtrace-plus__why_axiom"
+   ],
+   "tool_errors": 0,
+   "answer": "volsup",
+   "value": "volsup",
+   "correct": true,
+   "failed": false,
+   "labels_mentioned": 11,
+   "nonexistent_labels": [],
+   "nonexistent_labels_adj": [],
+   "arm": "B",
+   "id": "q07",
+   "rep": 2,
+   "type": 3,
+   "stratum": "choice",
+   "label": "itg1climres",
+   "file": "transcripts/B/q07_r2.jsonl"
+  },
+  {
+   "status": "ok",
+   "wall_seconds": 24.1,
+   "init_model": "claude-sonnet-5-5",
+   "served_models": [
+    "claude-sonnet-5-5"
+   ],
+   "init_tools": [
+    "mcp__axiomtrace-plus__alternatives_without",
+    "mcp__axiomtrace-plus__axiom_footprint",
+    "mcp__axiomtrace-plus__compare_footprints",
+    "mcp__axiomtrace-plus__impact",
+    "mcp__axiomtrace-plus__search_theorems",
+    "mcp__axiomtrace-plus__validation_status",
+    "mcp__axiomtrace-plus__why_axiom"
+   ],
+   "mcp_servers": [
+    [
+     "axiomtrace-plus",
+     "connected"
+    ]
+   ],
+   "is_error": false,
+   "cost_usd": 0.0119166,
+   "num_turns": 2,
+   "duration_ms": 14294,
+   "output_tokens": 657,
+   "tool_calls": [
+    "mcp__axiomtrace-plus__search_theorems"
+   ],
+   "tool_errors": 0,
+   "answer": "For an operator `T : ~H --> ~H`, `eigvec1` says `A` is an eigenvector of `T` (`A e. ( eigvec ` T )`) if and only if `A` is a nonzero vector in Hilbert space and `( T ` A ) = ( x .h A )` for some complex number `x`",
+   "value": "For an operator `T : ~H --> ~H`, `eigvec1` says `A` is an eigenvector of `T` (`A e. ( eigvec ` T )`) if and only if `A` is a nonzero vector in Hilbert space and `( T ` A ) = ( x .h A )` for some complex number `x`",
+   "correct": null,
+   "failed": false,
+   "labels_mentioned": 2,
+   "nonexistent_labels": [
+    "and"
+   ],
+   "nonexistent_labels_adj": [
+    "and"
+   ],
+   "arm": "B",
+   "id": "q08",
+   "rep": 1,
+   "type": 4,
+   "stratum": "choice",
+   "label": "eigvec1",
+   "file": "transcripts/B/q08_r1.jsonl"
+  },
+  {
+   "status": "ok",
+   "wall_seconds": 19.1,
+   "init_model": "claude-sonnet-5-5",
+   "served_models": [
+    "claude-sonnet-5-5"
+   ],
+   "init_tools": [
+    "mcp__axiomtrace-plus__alternatives_without",
+    "mcp__axiomtrace-plus__axiom_footprint",
+    "mcp__axiomtrace-plus__compare_footprints",
+    "mcp__axiomtrace-plus__impact",
+    "mcp__axiomtrace-plus__search_theorems",
+    "mcp__axiomtrace-plus__validation_status",
+    "mcp__axiomtrace-plus__why_axiom"
+   ],
+   "mcp_servers": [
+    [
+     "axiomtrace-plus",
+     "connected"
+    ]
+   ],
+   "is_error": false,
+   "cost_usd": 0.0099883,
+   "num_turns": 2,
+   "duration_ms": 11619,
+   "output_tokens": 619,
+   "tool_calls": [
+    "mcp__axiomtrace-plus__search_theorems"
+   ],
+   "tool_errors": 0,
+   "answer": "For an operator T: ℋ→ℋ, a vector A is in `eigvec`(T) if and only if A ∈ ℋ, A ≠ 0ℎ, and there exists a complex x with T(A) = x ·ℎ A",
+   "value": "For an operator T: ℋ→ℋ, a vector A is in `eigvec`(T) if and only if A ∈ ℋ, A ≠ 0ℎ, and there exists a complex x with T(A) = x ·ℎ A",
+   "correct": null,
+   "failed": false,
+   "labels_mentioned": 2,
+   "nonexistent_labels": [
+    "eigvec"
+   ],
+   "nonexistent_labels_adj": [],
+   "arm": "B",
+   "id": "q08",
+   "rep": 2,
+   "type": 4,
+   "stratum": "choice",
+   "label": "eigvec1",
+   "file": "transcripts/B/q08_r2.jsonl"
+  },
+  {
+   "status": "ok",
+   "wall_seconds": 18.4,
+   "init_model": "claude-sonnet-5-5",
+   "served_models": [
+    "claude-sonnet-5-5"
+   ],
+   "init_tools": [
+    "mcp__axiomtrace-plus__alternatives_without",
+    "mcp__axiomtrace-plus__axiom_footprint",
+    "mcp__axiomtrace-plus__compare_footprints",
+    "mcp__axiomtrace-plus__impact",
+    "mcp__axiomtrace-plus__search_theorems",
+    "mcp__axiomtrace-plus__validation_status",
+    "mcp__axiomtrace-plus__why_axiom"
+   ],
+   "mcp_servers": [
+    [
+     "axiomtrace-plus",
+     "connected"
+    ]
+   ],
+   "is_error": false,
+   "cost_usd": 0.016054,
+   "num_turns": 2,
+   "duration_ms": 9038,
+   "output_tokens": 350,
+   "tool_calls": [
+    "mcp__axiomtrace-plus__axiom_footprint"
+   ],
+   "tool_errors": 0,
+   "answer": "yes",
+   "value": "yes",
+   "correct": true,
+   "failed": false,
+   "labels_mentioned": 17,
+   "nonexistent_labels": [],
+   "nonexistent_labels_adj": [],
+   "arm": "B",
+   "id": "q09",
+   "rep": 1,
+   "type": 1,
+   "stratum": "choice",
+   "label": "htth",
+   "file": "transcripts/B/q09_r1.jsonl"
+  },
+  {
+   "status": "ok",
+   "wall_seconds": 12.5,
+   "init_model": "claude-sonnet-5-5",
+   "served_models": [
+    "claude-sonnet-5-5"
+   ],
+   "init_tools": [
+    "mcp__axiomtrace-plus__alternatives_without",
+    "mcp__axiomtrace-plus__axiom_footprint",
+    "mcp__axiomtrace-plus__compare_footprints",
+    "mcp__axiomtrace-plus__impact",
+    "mcp__axiomtrace-plus__search_theorems",
+    "mcp__axiomtrace-plus__validation_status",
+    "mcp__axiomtrace-plus__why_axiom"
+   ],
+   "mcp_servers": [
+    [
+     "axiomtrace-plus",
+     "connected"
+    ]
+   ],
+   "is_error": false,
+   "cost_usd": 0.013483,
+   "num_turns": 2,
+   "duration_ms": 7276,
+   "output_tokens": 261,
+   "tool_calls": [
+    "mcp__axiomtrace-plus__axiom_footprint"
+   ],
+   "tool_errors": 0,
+   "answer": "yes",
+   "value": "yes",
+   "correct": true,
+   "failed": false,
+   "labels_mentioned": 17,
+   "nonexistent_labels": [],
+   "nonexistent_labels_adj": [],
+   "arm": "B",
+   "id": "q09",
+   "rep": 2,
+   "type": 1,
+   "stratum": "choice",
+   "label": "htth",
+   "file": "transcripts/B/q09_r2.jsonl"
+  },
+  {
+   "status": "ok",
+   "wall_seconds": 16.9,
+   "init_model": "claude-sonnet-5-5",
+   "served_models": [
+    "claude-sonnet-5-5"
+   ],
+   "init_tools": [
+    "mcp__axiomtrace-plus__alternatives_without",
+    "mcp__axiomtrace-plus__axiom_footprint",
+    "mcp__axiomtrace-plus__compare_footprints",
+    "mcp__axiomtrace-plus__impact",
+    "mcp__axiomtrace-plus__search_theorems",
+    "mcp__axiomtrace-plus__validation_status",
+    "mcp__axiomtrace-plus__why_axiom"
+   ],
+   "mcp_servers": [
+    [
+     "axiomtrace-plus",
+     "connected"
+    ]
+   ],
+   "is_error": false,
+   "cost_usd": 0.0163355,
+   "num_turns": 2,
+   "duration_ms": 10784,
+   "output_tokens": 232,
+   "tool_calls": [
+    "mcp__axiomtrace-plus__axiom_footprint"
+   ],
+   "tool_errors": 0,
+   "answer": "66",
+   "value": 66,
+   "correct": true,
+   "failed": false,
+   "labels_mentioned": 8,
+   "nonexistent_labels": [
+    "e8e63547",
+    "metamath-exe"
+   ],
+   "nonexistent_labels_adj": [],
+   "arm": "B",
+   "id": "q10",
+   "rep": 1,
+   "type": 2,
+   "stratum": "choice",
+   "label": "pjssge0i",
+   "file": "transcripts/B/q10_r1.jsonl"
+  },
+  {
+   "status": "ok",
+   "wall_seconds": 17.1,
+   "init_model": "claude-sonnet-5-5",
+   "served_models": [
+    "claude-sonnet-5-5"
+   ],
+   "init_tools": [
+    "mcp__axiomtrace-plus__alternatives_without",
+    "mcp__axiomtrace-plus__axiom_footprint",
+    "mcp__axiomtrace-plus__compare_footprints",
+    "mcp__axiomtrace-plus__impact",
+    "mcp__axiomtrace-plus__search_theorems",
+    "mcp__axiomtrace-plus__validation_status",
+    "mcp__axiomtrace-plus__why_axiom"
+   ],
+   "mcp_servers": [
+    [
+     "axiomtrace-plus",
+     "connected"
+    ]
+   ],
+   "is_error": false,
+   "cost_usd": 0.020910399999999996,
+   "num_turns": 2,
+   "duration_ms": 11179,
+   "output_tokens": 863,
+   "tool_calls": [
+    "mcp__axiomtrace-plus__axiom_footprint"
+   ],
+   "tool_errors": 0,
+   "answer": "66",
+   "value": 66,
+   "correct": true,
+   "failed": false,
+   "labels_mentioned": 69,
+   "nonexistent_labels": [],
+   "nonexistent_labels_adj": [],
+   "arm": "B",
+   "id": "q10",
+   "rep": 2,
+   "type": 2,
+   "stratum": "choice",
+   "label": "pjssge0i",
+   "file": "transcripts/B/q10_r2.jsonl"
+  },
+  {
+   "status": "ok",
+   "wall_seconds": 22.2,
+   "init_model": "claude-sonnet-5-5",
+   "served_models": [
+    "claude-sonnet-5-5"
+   ],
+   "init_tools": [
+    "mcp__axiomtrace-plus__alternatives_without",
+    "mcp__axiomtrace-plus__axiom_footprint",
+    "mcp__axiomtrace-plus__compare_footprints",
+    "mcp__axiomtrace-plus__impact",
+    "mcp__axiomtrace-plus__search_theorems",
+    "mcp__axiomtrace-plus__validation_status",
+    "mcp__axiomtrace-plus__why_axiom"
+   ],
+   "mcp_servers": [
+    [
+     "axiomtrace-plus",
+     "connected"
+    ]
+   ],
+   "is_error": false,
+   "cost_usd": 0.010599,
+   "num_turns": 2,
+   "duration_ms": 10834,
+   "output_tokens": 268,
+   "tool_calls": [
+    "mcp__axiomtrace-plus__why_axiom"
+   ],
+   "tool_errors": 0,
+   "answer": "pire",
+   "value": "pire",
+   "correct": true,
+   "failed": false,
+   "labels_mentioned": 9,
+   "nonexistent_labels": [],
+   "nonexistent_labels_adj": [],
+   "arm": "B",
+   "id": "q11",
+   "rep": 1,
+   "type": 3,
+   "stratum": "mathbox",
+   "label": "fourierdlem50",
+   "file": "transcripts/B/q11_r1.jsonl"
+  },
+  {
+   "status": "ok",
+   "wall_seconds": 15.2,
+   "init_model": "claude-sonnet-5-5",
+   "served_models": [
+    "claude-sonnet-5-5"
+   ],
+   "init_tools": [
+    "mcp__axiomtrace-plus__alternatives_without",
+    "mcp__axiomtrace-plus__axiom_footprint",
+    "mcp__axiomtrace-plus__compare_footprints",
+    "mcp__axiomtrace-plus__impact",
+    "mcp__axiomtrace-plus__search_theorems",
+    "mcp__axiomtrace-plus__validation_status",
+    "mcp__axiomtrace-plus__why_axiom"
+   ],
+   "mcp_servers": [
+    [
+     "axiomtrace-plus",
+     "connected"
+    ]
+   ],
+   "is_error": false,
+   "cost_usd": 0.008777400000000001,
+   "num_turns": 2,
+   "duration_ms": 8884,
+   "output_tokens": 273,
+   "tool_calls": [
+    "mcp__axiomtrace-plus__why_axiom"
+   ],
+   "tool_errors": 0,
+   "answer": "pire",
+   "value": "pire",
+   "correct": true,
+   "failed": false,
+   "labels_mentioned": 9,
+   "nonexistent_labels": [],
+   "nonexistent_labels_adj": [],
+   "arm": "B",
+   "id": "q11",
+   "rep": 2,
+   "type": 3,
+   "stratum": "mathbox",
+   "label": "fourierdlem50",
+   "file": "transcripts/B/q11_r2.jsonl"
+  },
+  {
+   "status": "ok",
+   "wall_seconds": 22.0,
+   "init_model": "claude-sonnet-5-5",
+   "served_models": [
+    "claude-sonnet-5-5"
+   ],
+   "init_tools": [
+    "mcp__axiomtrace-plus__alternatives_without",
+    "mcp__axiomtrace-plus__axiom_footprint",
+    "mcp__axiomtrace-plus__compare_footprints",
+    "mcp__axiomtrace-plus__impact",
+    "mcp__axiomtrace-plus__search_theorems",
+    "mcp__axiomtrace-plus__validation_status",
+    "mcp__axiomtrace-plus__why_axiom"
+   ],
+   "mcp_servers": [
+    [
+     "axiomtrace-plus",
+     "connected"
+    ]
+   ],
+   "is_error": false,
+   "cost_usd": 0.0096782,
+   "num_turns": 2,
+   "duration_ms": 12468,
+   "output_tokens": 184,
+   "tool_calls": [
+    "mcp__axiomtrace-plus__search_theorems"
+   ],
+   "tool_errors": 0,
+   "answer": "`press` says that the predecessor of a set is a subset of its successor",
+   "value": "`press` says that the predecessor of a set is a subset of its successor",
+   "correct": null,
+   "failed": false,
+   "labels_mentioned": 1,
+   "nonexistent_labels": [],
+   "nonexistent_labels_adj": [],
+   "arm": "B",
+   "id": "q12",
+   "rep": 1,
+   "type": 4,
+   "stratum": "mathbox",
+   "label": "press",
+   "file": "transcripts/B/q12_r1.jsonl"
+  },
+  {
+   "status": "ok",
+   "wall_seconds": 14.3,
+   "init_model": "claude-sonnet-5-5",
+   "served_models": [
+    "claude-sonnet-5-5"
+   ],
+   "init_tools": [
+    "mcp__axiomtrace-plus__alternatives_without",
+    "mcp__axiomtrace-plus__axiom_footprint",
+    "mcp__axiomtrace-plus__compare_footprints",
+    "mcp__axiomtrace-plus__impact",
+    "mcp__axiomtrace-plus__search_theorems",
+    "mcp__axiomtrace-plus__validation_status",
+    "mcp__axiomtrace-plus__why_axiom"
+   ],
+   "mcp_servers": [
+    [
+     "axiomtrace-plus",
+     "connected"
+    ]
+   ],
+   "is_error": false,
+   "cost_usd": 0.008367099999999999,
+   "num_turns": 2,
+   "duration_ms": 8320,
+   "output_tokens": 207,
+   "tool_calls": [
+    "mcp__axiomtrace-plus__search_theorems"
+   ],
+   "tool_errors": 0,
+   "answer": "`press` states that the predecessor of a set is a subset of its successor",
+   "value": "`press` states that the predecessor of a set is a subset of its successor",
+   "correct": null,
+   "failed": false,
+   "labels_mentioned": 1,
+   "nonexistent_labels": [],
+   "nonexistent_labels_adj": [],
+   "arm": "B",
+   "id": "q12",
+   "rep": 2,
+   "type": 4,
+   "stratum": "mathbox",
+   "label": "press",
+   "file": "transcripts/B/q12_r2.jsonl"
+  },
+  {
+   "status": "ok",
+   "wall_seconds": 19.6,
+   "init_model": "claude-sonnet-5-5",
+   "served_models": [
+    "claude-sonnet-5-5"
+   ],
+   "init_tools": [
+    "mcp__axiomtrace-plus__alternatives_without",
+    "mcp__axiomtrace-plus__axiom_footprint",
+    "mcp__axiomtrace-plus__compare_footprints",
+    "mcp__axiomtrace-plus__impact",
+    "mcp__axiomtrace-plus__search_theorems",
+    "mcp__axiomtrace-plus__validation_status",
+    "mcp__axiomtrace-plus__why_axiom"
+   ],
+   "mcp_servers": [
+    [
+     "axiomtrace-plus",
+     "connected"
+    ]
+   ],
+   "is_error": false,
+   "cost_usd": 0.0093045,
+   "num_turns": 2,
+   "duration_ms": 9194,
+   "output_tokens": 215,
+   "tool_calls": [
+    "mcp__axiomtrace-plus__axiom_footprint"
+   ],
+   "tool_errors": 0,
+   "answer": "no",
+   "value": "no",
+   "correct": true,
+   "failed": false,
+   "labels_mentioned": 12,
+   "nonexistent_labels": [
+    "metamath-exe"
+   ],
+   "nonexistent_labels_adj": [],
+   "arm": "B",
+   "id": "q13",
+   "rep": 1,
+   "type": 1,
+   "stratum": "mathbox",
+   "label": "pm10.56",
+   "file": "transcripts/B/q13_r1.jsonl"
+  },
+  {
+   "status": "ok",
+   "wall_seconds": 12.4,
+   "init_model": "claude-sonnet-5-5",
+   "served_models": [
+    "claude-sonnet-5-5"
+   ],
+   "init_tools": [
+    "mcp__axiomtrace-plus__alternatives_without",
+    "mcp__axiomtrace-plus__axiom_footprint",
+    "mcp__axiomtrace-plus__compare_footprints",
+    "mcp__axiomtrace-plus__impact",
+    "mcp__axiomtrace-plus__search_theorems",
+    "mcp__axiomtrace-plus__validation_status",
+    "mcp__axiomtrace-plus__why_axiom"
+   ],
+   "mcp_servers": [
+    [
+     "axiomtrace-plus",
+     "connected"
+    ]
+   ],
+   "is_error": false,
+   "cost_usd": 0.007489600000000001,
+   "num_turns": 2,
+   "duration_ms": 7326,
+   "output_tokens": 204,
+   "tool_calls": [
+    "mcp__axiomtrace-plus__axiom_footprint"
+   ],
+   "tool_errors": 0,
+   "answer": "no",
+   "value": "no",
+   "correct": true,
+   "failed": false,
+   "labels_mentioned": 11,
+   "nonexistent_labels": [],
+   "nonexistent_labels_adj": [],
+   "arm": "B",
+   "id": "q13",
+   "rep": 2,
+   "type": 1,
+   "stratum": "mathbox",
+   "label": "pm10.56",
+   "file": "transcripts/B/q13_r2.jsonl"
+  },
+  {
+   "status": "ok",
+   "wall_seconds": 21.1,
+   "init_model": "claude-sonnet-5-5",
+   "served_models": [
+    "claude-sonnet-5-5"
+   ],
+   "init_tools": [
+    "mcp__axiomtrace-plus__alternatives_without",
+    "mcp__axiomtrace-plus__axiom_footprint",
+    "mcp__axiomtrace-plus__compare_footprints",
+    "mcp__axiomtrace-plus__impact",
+    "mcp__axiomtrace-plus__search_theorems",
+    "mcp__axiomtrace-plus__validation_status",
+    "mcp__axiomtrace-plus__why_axiom"
+   ],
+   "mcp_servers": [
+    [
+     "axiomtrace-plus",
+     "connected"
+    ]
+   ],
+   "is_error": false,
+   "cost_usd": 0.0167683,
+   "num_turns": 2,
+   "duration_ms": 13925,
+   "output_tokens": 702,
+   "tool_calls": [
+    "mcp__axiomtrace-plus__axiom_footprint"
+   ],
+   "tool_errors": 0,
+   "answer": "44",
+   "value": 44,
+   "correct": true,
+   "failed": false,
+   "labels_mentioned": 49,
+   "nonexistent_labels": [],
+   "nonexistent_labels_adj": [],
+   "arm": "B",
+   "id": "q14",
+   "rep": 1,
+   "type": 2,
+   "stratum": "mathbox",
+   "label": "dia2dimlem6",
+   "file": "transcripts/B/q14_r1.jsonl"
+  },
+  {
+   "status": "ok",
+   "wall_seconds": 16.2,
+   "init_model": "claude-sonnet-5-5",
+   "served_models": [
+    "claude-sonnet-5-5"
+   ],
+   "init_tools": [
+    "mcp__axiomtrace-plus__alternatives_without",
+    "mcp__axiomtrace-plus__axiom_footprint",
+    "mcp__axiomtrace-plus__compare_footprints",
+    "mcp__axiomtrace-plus__impact",
+    "mcp__axiomtrace-plus__search_theorems",
+    "mcp__axiomtrace-plus__validation_status",
+    "mcp__axiomtrace-plus__why_axiom"
+   ],
+   "mcp_servers": [
+    [
+     "axiomtrace-plus",
+     "connected"
+    ]
+   ],
+   "is_error": false,
+   "cost_usd": 0.014457500000000002,
+   "num_turns": 2,
+   "duration_ms": 10387,
+   "output_tokens": 648,
+   "tool_calls": [
+    "mcp__axiomtrace-plus__axiom_footprint"
+   ],
+   "tool_errors": 0,
+   "answer": "44",
+   "value": 44,
+   "correct": true,
+   "failed": false,
+   "labels_mentioned": 45,
+   "nonexistent_labels": [],
+   "nonexistent_labels_adj": [],
+   "arm": "B",
+   "id": "q14",
+   "rep": 2,
+   "type": 2,
+   "stratum": "mathbox",
+   "label": "dia2dimlem6",
+   "file": "transcripts/B/q14_r2.jsonl"
+  },
+  {
+   "status": "ok",
+   "wall_seconds": 17.4,
+   "init_model": "claude-sonnet-5-5",
+   "served_models": [
+    "claude-sonnet-5-5"
+   ],
+   "init_tools": [
+    "mcp__axiomtrace-plus__alternatives_without",
+    "mcp__axiomtrace-plus__axiom_footprint",
+    "mcp__axiomtrace-plus__compare_footprints",
+    "mcp__axiomtrace-plus__impact",
+    "mcp__axiomtrace-plus__search_theorems",
+    "mcp__axiomtrace-plus__validation_status",
+    "mcp__axiomtrace-plus__why_axiom"
+   ],
+   "mcp_servers": [
+    [
+     "axiomtrace-plus",
+     "connected"
+    ]
+   ],
+   "is_error": false,
+   "cost_usd": 0.0095175,
+   "num_turns": 2,
+   "duration_ms": 9171,
+   "output_tokens": 226,
+   "tool_calls": [
+    "mcp__axiomtrace-plus__why_axiom"
+   ],
+   "tool_errors": 0,
+   "answer": "fvex",
+   "value": "fvex",
+   "correct": true,
+   "failed": false,
+   "labels_mentioned": 5,
+   "nonexistent_labels": [],
+   "nonexistent_labels_adj": [],
+   "arm": "B",
+   "id": "q15",
+   "rep": 1,
+   "type": 3,
+   "stratum": "mathbox",
+   "label": "pridlval",
+   "file": "transcripts/B/q15_r1.jsonl"
+  },
+  {
+   "status": "ok",
+   "wall_seconds": 13.8,
+   "init_model": "claude-sonnet-5-5",
+   "served_models": [
+    "claude-sonnet-5-5"
+   ],
+   "init_tools": [
+    "mcp__axiomtrace-plus__alternatives_without",
+    "mcp__axiomtrace-plus__axiom_footprint",
+    "mcp__axiomtrace-plus__compare_footprints",
+    "mcp__axiomtrace-plus__impact",
+    "mcp__axiomtrace-plus__search_theorems",
+    "mcp__axiomtrace-plus__validation_status",
+    "mcp__axiomtrace-plus__why_axiom"
+   ],
+   "mcp_servers": [
+    [
+     "axiomtrace-plus",
+     "connected"
+    ]
+   ],
+   "is_error": false,
+   "cost_usd": 0.0079742,
+   "num_turns": 2,
+   "duration_ms": 8543,
+   "output_tokens": 253,
+   "tool_calls": [
+    "mcp__axiomtrace-plus__why_axiom"
+   ],
+   "tool_errors": 0,
+   "answer": "fvex",
+   "value": "fvex",
+   "correct": true,
+   "failed": false,
+   "labels_mentioned": 5,
+   "nonexistent_labels": [],
+   "nonexistent_labels_adj": [],
+   "arm": "B",
+   "id": "q15",
+   "rep": 2,
+   "type": 3,
+   "stratum": "mathbox",
+   "label": "pridlval",
+   "file": "transcripts/B/q15_r2.jsonl"
+  },
+  {
+   "status": "ok",
+   "wall_seconds": 14.9,
+   "init_model": "claude-sonnet-5-5",
+   "served_models": [
+    "claude-sonnet-5-5"
+   ],
+   "init_tools": [
+    "mcp__axiomtrace-plus__alternatives_without",
+    "mcp__axiomtrace-plus__axiom_footprint",
+    "mcp__axiomtrace-plus__compare_footprints",
+    "mcp__axiomtrace-plus__impact",
+    "mcp__axiomtrace-plus__search_theorems",
+    "mcp__axiomtrace-plus__validation_status",
+    "mcp__axiomtrace-plus__why_axiom"
+   ],
+   "mcp_servers": [
+    [
+     "axiomtrace-plus",
+     "connected"
+    ]
+   ],
+   "is_error": false,
+   "cost_usd": 0.009614600000000001,
+   "num_turns": 2,
+   "duration_ms": 8682,
+   "output_tokens": 266,
+   "tool_calls": [
+    "mcp__axiomtrace-plus__search_theorems"
+   ],
+   "tool_errors": 0,
+   "answer": "If two structures are ring-isomorphic (`R ≃ᵣ S`), then the right-hand structure `S` is a ring",
+   "value": "If two structures are ring-isomorphic (`R ≃ᵣ S`), then the right-hand structure `S` is a ring",
+   "correct": null,
+   "failed": false,
+   "labels_mentioned": 2,
+   "nonexistent_labels": [],
+   "nonexistent_labels_adj": [],
+   "arm": "B",
+   "id": "q16",
+   "rep": 1,
+   "type": 4,
+   "stratum": "random",
+   "label": "ricrcl",
+   "file": "transcripts/B/q16_r1.jsonl"
+  },
+  {
+   "status": "ok",
+   "wall_seconds": 15.3,
+   "init_model": "claude-sonnet-5-5",
+   "served_models": [
+    "claude-sonnet-5-5"
+   ],
+   "init_tools": [
+    "mcp__axiomtrace-plus__alternatives_without",
+    "mcp__axiomtrace-plus__axiom_footprint",
+    "mcp__axiomtrace-plus__compare_footprints",
+    "mcp__axiomtrace-plus__impact",
+    "mcp__axiomtrace-plus__search_theorems",
+    "mcp__axiomtrace-plus__validation_status",
+    "mcp__axiomtrace-plus__why_axiom"
+   ],
+   "mcp_servers": [
+    [
+     "axiomtrace-plus",
+     "connected"
+    ]
+   ],
+   "is_error": false,
+   "cost_usd": 0.0085322,
+   "num_turns": 2,
+   "duration_ms": 8998,
+   "output_tokens": 299,
+   "tool_calls": [
+    "mcp__axiomtrace-plus__search_theorems"
+   ],
+   "tool_errors": 0,
+   "answer": "If `R` is ring isomorphic to `S`, then `S` (the right-hand structure) is a ring",
+   "value": "If `R` is ring isomorphic to `S`, then `S` (the right-hand structure) is a ring",
+   "correct": null,
+   "failed": false,
+   "labels_mentioned": 1,
+   "nonexistent_labels": [],
+   "nonexistent_labels_adj": [],
+   "arm": "B",
+   "id": "q16",
+   "rep": 2,
+   "type": 4,
+   "stratum": "random",
+   "label": "ricrcl",
+   "file": "transcripts/B/q16_r2.jsonl"
+  },
+  {
+   "status": "ok",
+   "wall_seconds": 14.3,
+   "init_model": "claude-sonnet-5-5",
+   "served_models": [
+    "claude-sonnet-5-5"
+   ],
+   "init_tools": [
+    "mcp__axiomtrace-plus__alternatives_without",
+    "mcp__axiomtrace-plus__axiom_footprint",
+    "mcp__axiomtrace-plus__compare_footprints",
+    "mcp__axiomtrace-plus__impact",
+    "mcp__axiomtrace-plus__search_theorems",
+    "mcp__axiomtrace-plus__validation_status",
+    "mcp__axiomtrace-plus__why_axiom"
+   ],
+   "mcp_servers": [
+    [
+     "axiomtrace-plus",
+     "connected"
+    ]
+   ],
+   "is_error": false,
+   "cost_usd": 0.0107161,
+   "num_turns": 2,
+   "duration_ms": 8930,
+   "output_tokens": 301,
+   "tool_calls": [
+    "mcp__axiomtrace-plus__axiom_footprint"
+   ],
+   "tool_errors": 0,
+   "answer": "no",
+   "value": "no",
+   "correct": true,
+   "failed": false,
+   "labels_mentioned": 20,
+   "nonexistent_labels": [],
+   "nonexistent_labels_adj": [],
+   "arm": "B",
+   "id": "q17",
+   "rep": 1,
+   "type": 1,
+   "stratum": "random",
+   "label": "cleqh",
+   "file": "transcripts/B/q17_r1.jsonl"
+  },
+  {
+   "status": "ok",
+   "wall_seconds": 12.7,
+   "init_model": "claude-sonnet-5-5",
+   "served_models": [
+    "claude-sonnet-5-5"
+   ],
+   "init_tools": [
+    "mcp__axiomtrace-plus__alternatives_without",
+    "mcp__axiomtrace-plus__axiom_footprint",
+    "mcp__axiomtrace-plus__compare_footprints",
+    "mcp__axiomtrace-plus__impact",
+    "mcp__axiomtrace-plus__search_theorems",
+    "mcp__axiomtrace-plus__validation_status",
+    "mcp__axiomtrace-plus__why_axiom"
+   ],
+   "mcp_servers": [
+    [
+     "axiomtrace-plus",
+     "connected"
+    ]
+   ],
+   "is_error": false,
+   "cost_usd": 0.0086595,
+   "num_turns": 2,
+   "duration_ms": 7656,
+   "output_tokens": 263,
+   "tool_calls": [
+    "mcp__axiomtrace-plus__axiom_footprint"
+   ],
+   "tool_errors": 0,
+   "answer": "no",
+   "value": "no",
+   "correct": true,
+   "failed": false,
+   "labels_mentioned": 20,
+   "nonexistent_labels": [],
+   "nonexistent_labels_adj": [],
+   "arm": "B",
+   "id": "q17",
+   "rep": 2,
+   "type": 1,
+   "stratum": "random",
+   "label": "cleqh",
+   "file": "transcripts/B/q17_r2.jsonl"
+  },
+  {
+   "status": "ok",
+   "wall_seconds": 14.2,
+   "init_model": "claude-sonnet-5-5",
+   "served_models": [
+    "claude-sonnet-5-5"
+   ],
+   "init_tools": [
+    "mcp__axiomtrace-plus__alternatives_without",
+    "mcp__axiomtrace-plus__axiom_footprint",
+    "mcp__axiomtrace-plus__compare_footprints",
+    "mcp__axiomtrace-plus__impact",
+    "mcp__axiomtrace-plus__search_theorems",
+    "mcp__axiomtrace-plus__validation_status",
+    "mcp__axiomtrace-plus__why_axiom"
+   ],
+   "mcp_servers": [
+    [
+     "axiomtrace-plus",
+     "connected"
+    ]
+   ],
+   "is_error": false,
+   "cost_usd": 0.010647199999999999,
+   "num_turns": 2,
+   "duration_ms": 7806,
+   "output_tokens": 310,
+   "tool_calls": [
+    "mcp__axiomtrace-plus__axiom_footprint"
+   ],
+   "tool_errors": 0,
+   "answer": "14",
+   "value": 14,
+   "correct": true,
+   "failed": false,
+   "labels_mentioned": 16,
+   "nonexistent_labels": [
+    "metamath-exe"
+   ],
+   "nonexistent_labels_adj": [],
+   "arm": "B",
+   "id": "q18",
+   "rep": 1,
+   "type": 2,
+   "stratum": "random",
+   "label": "fsnd",
+   "file": "transcripts/B/q18_r1.jsonl"
+  },
+  {
+   "status": "ok",
+   "wall_seconds": 16.0,
+   "init_model": "claude-sonnet-5-5",
+   "served_models": [
+    "claude-sonnet-5-5"
+   ],
+   "init_tools": [
+    "mcp__axiomtrace-plus__alternatives_without",
+    "mcp__axiomtrace-plus__axiom_footprint",
+    "mcp__axiomtrace-plus__compare_footprints",
+    "mcp__axiomtrace-plus__impact",
+    "mcp__axiomtrace-plus__search_theorems",
+    "mcp__axiomtrace-plus__validation_status",
+    "mcp__axiomtrace-plus__why_axiom"
+   ],
+   "mcp_servers": [
+    [
+     "axiomtrace-plus",
+     "connected"
+    ]
+   ],
+   "is_error": false,
+   "cost_usd": 0.008809500000000001,
+   "num_turns": 2,
+   "duration_ms": 9240,
+   "output_tokens": 299,
+   "tool_calls": [
+    "mcp__axiomtrace-plus__axiom_footprint"
+   ],
+   "tool_errors": 0,
+   "answer": "14",
+   "value": 14,
+   "correct": true,
+   "failed": false,
+   "labels_mentioned": 15,
+   "nonexistent_labels": [],
+   "nonexistent_labels_adj": [],
+   "arm": "B",
+   "id": "q18",
+   "rep": 2,
+   "type": 2,
+   "stratum": "random",
+   "label": "fsnd",
+   "file": "transcripts/B/q18_r2.jsonl"
+  },
+  {
+   "status": "ok",
+   "wall_seconds": 17.7,
+   "init_model": "claude-sonnet-5-5",
+   "served_models": [
+    "claude-sonnet-5-5"
+   ],
+   "init_tools": [
+    "mcp__axiomtrace-plus__alternatives_without",
+    "mcp__axiomtrace-plus__axiom_footprint",
+    "mcp__axiomtrace-plus__compare_footprints",
+    "mcp__axiomtrace-plus__impact",
+    "mcp__axiomtrace-plus__search_theorems",
+    "mcp__axiomtrace-plus__validation_status",
+    "mcp__axiomtrace-plus__why_axiom"
+   ],
+   "mcp_servers": [
+    [
+     "axiomtrace-plus",
+     "connected"
+    ]
+   ],
+   "is_error": false,
+   "cost_usd": 0.009766799999999999,
+   "num_turns": 2,
+   "duration_ms": 9814,
+   "output_tokens": 235,
+   "tool_calls": [
+    "mcp__axiomtrace-plus__why_axiom"
+   ],
+   "tool_errors": 0,
+   "answer": "sb5",
+   "value": "sb5",
+   "correct": true,
+   "failed": false,
+   "labels_mentioned": 7,
+   "nonexistent_labels": [],
+   "nonexistent_labels_adj": [],
+   "arm": "B",
+   "id": "q19",
+   "rep": 1,
+   "type": 3,
+   "stratum": "random",
+   "label": "clelab",
+   "file": "transcripts/B/q19_r1.jsonl"
+  },
+  {
+   "status": "ok",
+   "wall_seconds": 15.0,
+   "init_model": "claude-sonnet-5-5",
+   "served_models": [
+    "claude-sonnet-5-5"
+   ],
+   "init_tools": [
+    "mcp__axiomtrace-plus__alternatives_without",
+    "mcp__axiomtrace-plus__axiom_footprint",
+    "mcp__axiomtrace-plus__compare_footprints",
+    "mcp__axiomtrace-plus__impact",
+    "mcp__axiomtrace-plus__search_theorems",
+    "mcp__axiomtrace-plus__validation_status",
+    "mcp__axiomtrace-plus__why_axiom"
+   ],
+   "mcp_servers": [
+    [
+     "axiomtrace-plus",
+     "connected"
+    ]
+   ],
+   "is_error": false,
+   "cost_usd": 0.009558800000000001,
+   "num_turns": 2,
+   "duration_ms": 8015,
+   "output_tokens": 238,
+   "tool_calls": [
+    "mcp__axiomtrace-plus__why_axiom"
+   ],
+   "tool_errors": 0,
+   "answer": "sb5",
+   "value": "sb5",
+   "correct": true,
+   "failed": false,
+   "labels_mentioned": 7,
+   "nonexistent_labels": [],
+   "nonexistent_labels_adj": [],
+   "arm": "B",
+   "id": "q19",
+   "rep": 2,
+   "type": 3,
+   "stratum": "random",
+   "label": "clelab",
+   "file": "transcripts/B/q19_r2.jsonl"
+  },
+  {
+   "status": "ok",
+   "wall_seconds": 13.0,
+   "init_model": "claude-sonnet-5-5",
+   "served_models": [
+    "claude-sonnet-5-5"
+   ],
+   "init_tools": [
+    "mcp__axiomtrace-plus__alternatives_without",
+    "mcp__axiomtrace-plus__axiom_footprint",
+    "mcp__axiomtrace-plus__compare_footprints",
+    "mcp__axiomtrace-plus__impact",
+    "mcp__axiomtrace-plus__search_theorems",
+    "mcp__axiomtrace-plus__validation_status",
+    "mcp__axiomtrace-plus__why_axiom"
+   ],
+   "mcp_servers": [
+    [
+     "axiomtrace-plus",
+     "connected"
+    ]
+   ],
+   "is_error": false,
+   "cost_usd": 0.0091933,
+   "num_turns": 1,
+   "duration_ms": 4750,
+   "output_tokens": 515,
+   "tool_calls": [],
+   "tool_errors": 0,
+   "answer": "`simp3r3` says that from a triple conjunction whose third conjunct is itself a triple conjunction, (𝜑 ∧ 𝜓 ∧ (𝜒 ∧ 𝜃 ∧ 𝜏)), one can infer the last component 𝜏, i.e. (𝜑 ∧ 𝜓 ∧ (𝜒 ∧ 𝜃 ∧ 𝜏)) → 𝜏",
+   "value": "`simp3r3` says that from a triple conjunction whose third conjunct is itself a triple conjunction, (𝜑 ∧ 𝜓 ∧ (𝜒 ∧ 𝜃 ∧ 𝜏)), one can infer the last component 𝜏, i.e. (𝜑 ∧ 𝜓 ∧ (𝜒 ∧ 𝜃 ∧ 𝜏)) → 𝜏",
+   "correct": null,
+   "failed": false,
+   "labels_mentioned": 1,
+   "nonexistent_labels": [],
+   "nonexistent_labels_adj": [],
+   "arm": "B",
+   "id": "q20",
+   "rep": 1,
+   "type": 4,
+   "stratum": "random",
+   "label": "simp3r3",
+   "file": "transcripts/B/q20_r1.jsonl"
+  },
+  {
+   "status": "ok",
+   "wall_seconds": 8.7,
+   "init_model": "claude-sonnet-5-5",
+   "served_models": [
+    "claude-sonnet-5-5"
+   ],
+   "init_tools": [
+    "mcp__axiomtrace-plus__alternatives_without",
+    "mcp__axiomtrace-plus__axiom_footprint",
+    "mcp__axiomtrace-plus__compare_footprints",
+    "mcp__axiomtrace-plus__impact",
+    "mcp__axiomtrace-plus__search_theorems",
+    "mcp__axiomtrace-plus__validation_status",
+    "mcp__axiomtrace-plus__why_axiom"
+   ],
+   "mcp_servers": [
+    [
+     "axiomtrace-plus",
+     "connected"
+    ]
+   ],
+   "is_error": false,
+   "cost_usd": 0.0077849999999999985,
+   "num_turns": 1,
+   "duration_ms": 4401,
+   "output_tokens": 529,
+   "tool_calls": [],
+   "tool_errors": 0,
+   "answer": "`simp3r3` states that from a triple conjunction (𝜑 ∧ 𝜓 ∧ (𝜒 ∧ 𝜃 ∧ 𝜏)) whose third conjunct is itself a triple conjunction, one can conclude the inner triple's third conjunct 𝜏",
+   "value": "`simp3r3` states that from a triple conjunction (𝜑 ∧ 𝜓 ∧ (𝜒 ∧ 𝜃 ∧ 𝜏)) whose third conjunct is itself a triple conjunction, one can conclude the inner triple's third conjunct 𝜏",
+   "correct": null,
+   "failed": false,
+   "labels_mentioned": 1,
+   "nonexistent_labels": [],
+   "nonexistent_labels_adj": [],
+   "arm": "B",
+   "id": "q20",
+   "rep": 2,
+   "type": 4,
+   "stratum": "random",
+   "label": "simp3r3",
+   "file": "transcripts/B/q20_r2.jsonl"
+  }
+ ]
+}

@@ -51,6 +51,7 @@ TYPES = {1: "choice", 2: "count", 3: "chain", 4: "control"}
 CHOICE_AXIOMS = ("ax-ac", "ax-ac2", "ax-cc", "ax-dc")
 SETMM_SHA256 = "dc5ae229d8c4b6d0b97111d6c527b2a87739222bd5625772b05a5caddf6ed4b0"
 LABELS_GZ = HERE / "setmm_labels.txt.gz"
+CONSTANTS_GZ = HERE / "setmm_constants.txt.gz"   # $c math symbols (used by score.py)
 QUESTIONS = HERE / "questions.jsonl"
 KEY = HERE / "answer_key.json"
 
@@ -100,15 +101,24 @@ def extract_labels(text):
     return {toks[i - 1] for i, t in enumerate(toks) if t in ("$a", "$p", "$e", "$f") and i > 0}
 
 
+def extract_constants(text):
+    """Every math constant declared with $c ... $. in a .mm text."""
+    out = set()
+    for m in re.finditer(r"\$c(.*?)\$\.", _COMMENT_RE.sub(" ", text), flags=re.S):
+        out |= set(m.group(1).split())
+    return out
+
+
 def load_labels():
-    if not LABELS_GZ.exists():
+    if not LABELS_GZ.exists() or not CONSTANTS_GZ.exists():
         from axiomtrace import SETMM_PATH
         data = SETMM_PATH.read_bytes()
         if hashlib.sha256(data).hexdigest() != SETMM_SHA256:
             raise SystemExit("set.mm sha256 mismatch: need set.mm e8e63547 in .cache/set.mm")
-        labels = extract_labels(data.decode("utf-8", errors="replace"))
-        with gzip.open(LABELS_GZ, "wt", encoding="utf-8", newline="\n") as f:
-            f.write("\n".join(sorted(labels)) + "\n")
+        text = data.decode("utf-8", errors="replace")
+        for path, items in ((LABELS_GZ, extract_labels(text)), (CONSTANTS_GZ, extract_constants(text))):
+            with gzip.open(path, "wt", encoding="utf-8", newline="\n") as f:
+                f.write("\n".join(sorted(items)) + "\n")
     with gzip.open(LABELS_GZ, "rt", encoding="utf-8") as f:
         return {ln.strip() for ln in f if ln.strip()}
 
@@ -179,7 +189,10 @@ def generate(conn, oracle, store_mathbox):
                 entry.update(axiom=axiom, axiom_users=users[axiom], valid=valid,
                              n_valid=len(valid))
             else:
-                entry["expected"] = None
+                entry["expected"] = None   # control: reference text for the human check only
+                row = conn.execute("MATCH (t:Theorem {label: $l}) RETURN t.text AS t, t.url AS u",
+                                   {"l": label}).fetchall()[0]
+                entry.update(reference_text=row["t"], url=row["u"])
             qid = f"q{len(questions) + 1:02d}"
             used.add(label)
             picked += 1

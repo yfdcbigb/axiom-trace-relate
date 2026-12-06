@@ -69,6 +69,8 @@
    "stratum": "wellknown",
    "label": "fermltl",
    "expected": null,
+   "reference_text": "Fermat's little theorem. When is prime, (mod) for any, see theorem 5.19 in ApostolNT.",
+   "url": "https://us.metamath.org/mpeuni/fermltl.html",
    "id": "q04"
   },
   "q05": {
@@ -116,6 +118,8 @@
    "stratum": "choice",
    "label": "eigvec1",
    "expected": null,
+   "reference_text": "Property of an eigenvector.",
+   "url": "https://us.metamath.org/mpeuni/eigvec1.html",
    "id": "q08"
   },
   "q09": {
@@ -172,6 +176,8 @@
    "stratum": "mathbox",
    "label": "press",
    "expected": null,
+   "reference_text": "Predecessor is a subset of its successor.",
+   "url": "https://us.metamath.org/mpeuni/press.html",
    "id": "q12"
   },
   "q13": {
@@ -211,6 +217,8 @@
    "stratum": "random",
    "label": "ricrcl",
    "expected": null,
+   "reference_text": "Ring isomorphism implies the right side is a ring.",
+   "url": "https://us.metamath.org/mpeuni/ricrcl.html",
    "id": "q16"
   },
   "q17": {
@@ -255,6 +263,8 @@
    "stratum": "random",
    "label": "simp3r3",
    "expected": null,
+   "reference_text": "Simplification of conjunction.",
+   "url": "https://us.metamath.org/mpeuni/simp3r3.html",
    "id": "q20"
   }
  }

@@ -117,6 +117,34 @@ a proof — and its transitive closure down to `(:Axiom)` nodes. Sections
   Axiom Trace answers in a verifiable format: labels, one URL per proof hop, and
   whether the answer matches metamath-exe.
 
+**Measured, not argued** ([`eval/llm-study/`](eval/llm-study/README.md)). We asked the same
+model (`claude-sonnet-5-5`, headless Claude Code) 20 questions twice each, once **without any
+tools** and once with **only the axiomtrace MCP tools**. The questions were generated from the
+oracle with a fixed seed: 4 strata of theorems (well-known, uses choice, mathbox, random),
+named by set.mm label only, no description. Answers were scored by script against the
+metamath-exe oracle and the store, not by an AI judge. All 80 raw transcripts are committed.
+
+| task (10 runs per cell) | no tools | axiomtrace MCP tools |
+|---|---|---|
+| Does X depend on choice? (yes/no) | 8/10 (95% CI 49–94%) | 10/10 (72–100%) |
+| How many ax-* axioms does X use? (exact) | 0/10 (0–28%) | 10/10 (72–100%) |
+| Name a lemma on a chain from X to ax-Y (checked against the graph) | 5/10 (24–76%) | 10/10 (72–100%) |
+| Answers naming a set.mm label that does not exist (scored questions, manual reading of the automatic flags) | 5/30 | 0/30 |
+| Control: "what does X state?" (not auto-scored) | no invented label; declined 1 of 5 theorems | no invented label; answered all 5 |
+
+Caveats, plainly: the tool arm is advantaged by construction (the tools serve the same
+oracle-checked data the answer key comes from), so 30/30 shows correct tool use, not better
+reasoning. What is informative is the no-tool error rate (axiom counts were never exact) and
+invented-label rate, and that the control answers did not get worse. Type 1 is weak: 4 of
+the 5 generated questions have the answer "no", so always saying "no" also scores 8/10.
+Other limits: model from the same vendor as the coding assistant used to build the project;
+task types designed by the author; small n (20 questions); the 20 control answers have not
+yet been spot-checked by a human. To reproduce, you need your own Anthropic access: a
+logged-in Claude Code (`claude login`) or `ANTHROPIC_API_KEY` in the environment
+(provider Anthropic, model ID `claude-sonnet-5-5`). Claude Code recorded $0.56 (no tools) +
+$0.45 (tools) at list prices for the 80 runs. `python eval/llm-study/score.py` re-scores the
+committed transcripts without a key.
+
 ## 3. How it uses Relate
 
 **Mode: directory store** (`data/axiomtrace/`, Parquet). Why: it is committed to git
@@ -298,7 +326,7 @@ separate process, so it includes the store open of ~3.6 s):
 | `axiomtrace search ...` first time (model download, 3 s of it) | 12.5 s |
 | `axiomtrace search ...` again (offline) | 6.2 s |
 | `axiomtrace constraint-demo` | 7.0 s |
-| `python -m unittest discover -s tests -t .` | 76 tests OK (1 slow test skipped unless `AXIOMTRACE_SLOW=1`), 41 s (re-run 2026-12-06 in the dev checkout; the in-graph tests build small stores, the oracle and Mermaid CLI tests open the real store, ~5 s per open) |
+| `python -m unittest discover -s tests -t .` | 86 tests OK (1 slow test skipped unless `AXIOMTRACE_SLOW=1`), 41 s (re-run 2026-12-06 in the dev checkout, after adding 10 fast LLM-study tests; the in-graph tests build small stores, the oracle and Mermaid CLI tests open the real store, ~5 s per open) |
 
 Real output (trimmed):
 
@@ -633,7 +661,7 @@ load (store + indexes, count check, compaction with `relate clone`) → verify. 
 relate CLI for compaction. Measured: `build_all.sh` 213 s with the embedding cache
 present (fetch 1, parse 15, closure 10, embed 4, load 155, verify 28); a cold
 embedding run takes 163 s more (48,589 descriptions, `docs/phaseB-notes.md`).
-Tests: `python -m unittest discover -s tests -t .` (76 tests; the full in-graph verification
+Tests: `python -m unittest discover -s tests -t .` (86 tests; the full in-graph verification
 test runs only with `AXIOMTRACE_SLOW=1`, about 80 s).
 The oracle file is regenerated on Linux/macOS with `scripts/oracle_metamath.sh`
 (needs a C compiler); Windows users use the committed `.gz`.

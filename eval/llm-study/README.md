@@ -37,7 +37,9 @@ and 4 "no", so "always no" would score 4/5 there, which `results.md` reports.
 /axioms /essential` (`validation/oracle/`, metamath-exe 580b4bd5, set.mm e8e63547); type 3
 valid answers = theorems reachable from X over USES in the store (read-only Cypher,
 anchored at X) whose oracle set contains ax-Y. Label existence: every `$a/$p/$e/$f` label
-of set.mm e8e63547 (`setmm_labels.txt.gz`, 122,001 labels).
+of set.mm e8e63547 (`setmm_labels.txt.gz`, 122,001 labels); its 1,486 `$c` math symbols
+(`setmm_constants.txt.gz`) are used by the adjusted label check in `score.py`. For the
+control questions the key holds the set.mm description and URL (for the human check only).
 
 **Prompt**: one template for every question and both arms (`TEMPLATE` in
 `gen_questions.py`). It says "Use any tools available to you if they help", asks for
@@ -71,8 +73,54 @@ errors, times out (600 s) or has no `ANSWER:` line counts as incorrect.
 **Transcripts**: every raw stream-json log is in `transcripts/A/` and `transcripts/B/`
 (`<qid>_r<rep>.jsonl`, first line = run metadata). Sanitized: local paths replaced by
 `<repo>`, `<tmp>`, `~`; the credential-expiry field and thinking signatures dropped; a
-regex check for key-like strings. Costs are the `total_cost_usd` figures Claude Code wrote
+regex check for key-like strings; the `memory_paths` field (it contains the Windows account
+name) is dropped too, and was stripped from the already saved files after the batch. Costs are the `total_cost_usd` figures Claude Code wrote
 into its result events (list prices; not estimated by us).
+
+## Results (2026-12-06, 80 scored runs, all exited normally)
+
+Full tables, every answer and the control answers next to the set.mm description:
+[`results.md`](results.md).
+
+| task (n = 5 questions × 2 runs) | A: no tools | B: axiomtrace MCP tools |
+|---|---|---|
+| 1 depends on choice? (yes/no) | 8/10 (95% CI 49–94%) | 10/10 (72–100%) |
+| 2 number of ax-* axioms (exact) | 0/10 (0–28%) | 10/10 (72–100%) |
+| 3 a lemma on a real chain | 5/10 (24–76%) | 10/10 (72–100%) |
+| types 1–3 pooled | 13/30 (27–61%) | 30/30 (89–100%) |
+
+- Type 1 is weak evidence: 4 of the 5 generated questions have the answer "no", so
+  always answering "no" scores 8/10, the same as arm A. Arm A's two misses: it said `pnt`
+  (prime number theorem) uses choice; it does not.
+- Type 2: arm A was never exact (off by 1–16, e.g. `sbth` 21/22 vs 17, `dia2dimlem6` 30/28 vs 44).
+- Type 3: arm A named real set.mm theorems 9 times out of 10, but only 5 lie on a path to
+  the axiom; one answer (`addf`) is not a set.mm label (the axiom is `ax-addf`).
+- 1 arm A run (q10 r1) has no answer: even with the neutral system prompt the model wrote
+  fake tool-call markup (a `curl` of set.mm) as text. It counts as incorrect.
+- Arm B called a tool in 38/40 runs (38 calls: `axiom_footprint` 20, `why_axiom` 10,
+  `search_theorems` 8), 0 tool errors. The 2 runs without a call are the 2 runs of one
+  control question; arm A made 0 tool calls and had no tool or MCP server at init.
+- Nonexistent labels, adjusted rule (see `score.py`; added after reading the raw flags):
+  arm A 7/40 runs, arm B 1/40 runs; raw rule (fixed beforehand, many false positives such as
+  `set.mm`): A 18/40, B 8/40. **Manual reading of the 8 adjusted flags:** `and` (A q08, B q08)
+  and `maps` (A q08) are artifacts: set.mm writes function application with a backtick,
+  which breaks the backtick pairing. The other 5 are real nonexistent names, all in arm A
+  and all in scored questions: `hashmul`, `ulm`, `itg2`, `addf`, `abbi2i` (5/30 arm A
+  runs, 0/30 arm B; several are near misses of real labels such as `df-itg2`, `ax-addf`).
+- Control (type 4, not auto-scored): no nonexistent label in either arm after the manual
+  reading. On `press` (a mathbox theorem) arm A declined to answer both times; arm B
+  answered from the tool's description. A human spot-check of the 20 control answers
+  against the set.mm statements is still to do; the author has not done it.
+- Usage recorded by Claude Code (`total_cost_usd`, list prices): A $0.56, B $0.45 for 40
+  runs each; mean wall time 13.5 s (A) and 16.6 s (B) per run.
+
+**What this does and does not show.** The tool arm is advantaged by construction: the
+tools serve exactly the oracle-checked data the key is made from, so B's 30/30 says that
+the model used the tools correctly, not that it reasons better. The informative parts are
+arm A's error and invented-label rates on dependency questions, and that the tools did not
+make the control answers worse. Same vendor for the model under test and the coding
+assistant that built the project; task types designed by the author; n = 20 questions
+(10 runs per type and arm); one model; questions stratified but the type-1 split is 1 yes / 4 no.
 
 ## Reproduce
 
