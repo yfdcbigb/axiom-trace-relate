@@ -138,7 +138,9 @@ def content_bottom(raw, t, raw_h):
     r = subprocess.run(["ffmpeg", "-hide_banner", "-ss", f"{max(0.0, t):.3f}", "-i", str(raw), "-frames:v", "1",
                         "-vf", "cropdetect=limit=48:round=2:reset=1:skip=0", "-f", "null", "-"],
                        capture_output=True, text=True, encoding="utf-8", errors="replace")
-    m = re.findall(r"crop=(\d+):(\d+):(\d+):(\d+)", r.stderr)
+    # thin text on a dark console can leave no column above the limit: cropdetect then
+    # reports a negative width (crop=-1678:190:1680:8), but its rows (y, h) are still right
+    m = re.findall(r"crop=(-?\d+):(\d+):(\d+):(\d+)", r.stderr)
     if not m:
         return raw_h
     _, h, _, y = map(int, m[-1])
