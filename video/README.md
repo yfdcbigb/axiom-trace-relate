@@ -12,13 +12,15 @@ Everything generated goes to `D:\makefun\relate2026\video\` (outside the reposit
 | `record_all.ps1` | the one command: preflight, styled console window, ffmpeg capture, cleanup, optional assembly |
 | `segments.json` | the whole plan in order: terminal shots (commands typed exactly as on screen, capture holds), cards, one subtitle per segment |
 | `timing.py` | **the timing rule** (constants + functions; `python video/timing.py` prints the per-segment estimate) |
-| `term_runner.py` | scripted terminal inside the capture window: types, runs live, logs timing |
+| `term_runner.py` | scripted terminal inside the capture window: font fit, sync markers, types, runs live, logs timing |
+| `sync.py` | maps `timing.json` onto the real timestamps of `raw.mkv` (sync markers; fallback: first visible change) |
 | `mcp_viewer.py` | MCP shot: temporary `.mcp.json`, real `claude -p ... --output-format stream-json`, live rendering |
 | `make_srt.py` | subtitle cues (≤ 2 lines × 40 chars), ASS style, `.srt` |
 | `assemble.py` | cuts the footage to the timing rule, cards, auto-zoom, burned subtitles → mp4 (no audio) |
 | `make_synthetic.py` | TEST ONLY: synthetic capture + fake timing for testing `assemble.py` |
 | `web_check.py` | live check of the Metamath page vs the store (not in the current cut; kept) |
-| `tests/test_video.py` | unit tests: timing rule, cue shape, fit/zoom, every on-screen number traced to its source |
+| `tests/test_video.py` | unit tests: timing rule, cue shape, fit/zoom, every on-screen number traced to its source, capture stop order, font fit |
+| `tests/test_sync.py` | unit tests: video timeline mapping, marker/change detection, strict end trim |
 | `requirements.txt` | nothing to install: standard library only (ffmpeg/ffprobe on PATH) |
 
 ## Timing rule (`timing.py`)
@@ -67,7 +69,8 @@ subtitle never covers the command being typed (top of the terminal) or any outpu
 same cues are written as `axiom-trace-demo.srt` next to the mp4 (upload it as a caption
 track too).
 
-**Auto-zoom:** the console is 120 × 44 cells (Consolas 28 px) so that the longest shot
+**Auto-zoom:** the console is 120 × 44 cells (Consolas, size fitted to the screen, see
+"Console size" below) so that the longest shot
 (`axiomtrace axioms zorn`, ~43 rows) keeps its first lines (`in-graph: 22 axioms ... (match)`)
 on screen. For each segment `assemble.py` measures the used height of the terminal on the
 segment's last frame (ffmpeg `cropdetect`) and scales the footage so that height fills the
@@ -110,14 +113,16 @@ shot a temporary `.mcp.json` exists in the `-Repo` checkout (removed in a `final
 block and checked again by the script).
 
 Optional 10-second check of window style and capture rectangle first (a window pops up
-topmost for ~25 s; no Claude session, no assembly):
+topmost for ~25 s, starting with a short magenta flash and ending on a cyan screen (the
+sync markers); no Claude session, no assembly):
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File video\record_all.ps1 -DryRun10s
 #   -> D:\makefun\relate2026\video\dryrun_<stamp>\dryrun_frame.png
 ```
 
-Options: `-Repo <checkout>`, `-FontPx 28 -Cols 120 -Rows 44 -PosX 40 -PosY 40`;
+Options: `-Repo <checkout>`, `-FontPx 0 -MinFontPx 16 -Cols 120 -Rows 44 -PosX 40 -PosY 40`
+(`-FontPx 0` = auto, see "Console size");
 `-CaptureMode title` or `-RectScale 0.8` if the dry-run PNG is shifted or cropped (see
 DPI below).
 
@@ -167,9 +172,57 @@ D:\makefun\relate2026\video\.venv\Scripts\python.exe video\assemble.py --capture
 ## Timing log
 
 `term_runner.py` logs, relative to the capture start, each segment's start/end and per
-command the typing, execution and hold intervals (`timing.json`). The capture start is the
-epoch of ffmpeg's first frame, computed by `record_all.ps1` from ffmpeg's `-progress`
-output before the go signal. For the MCP shot the viewer logs the intervals in which it was
+command the typing, execution and hold intervals (`timing.json`). The capture start is
+estimated by `record_all.ps1` from ffmpeg's `-progress` output before the go signal; the
+2026-12-06 dry run showed that this estimate lags: every event appeared **~2.45 s later in
+`raw.mkv`** than `timing.json` said. Therefore `assemble.py` does not cut on the logged times
+directly:
+
+- **Sync markers.** Right after the go signal the runner fills the whole console with
+  magenta for 0.6 s; after the last shot it fills it with cyan and keeps it so until
+  ffmpeg has been stopped. Both log times are in `timing.json["sync"]`.
+- **Corrected timeline.** `sync.py` decodes `raw.mkv` at 64×36 (every frame, real pts),
+  finds the first magenta frame and the start of the final cyan run, and maps
+  `video_t = offset + scale × log_t` (offset only if the two markers imply a drift above
+  2 %). Captures without markers (the old dry runs) fall back to the first visible change
+  of the blank console (the prompt) vs the first `type_start` (with a warning).
+  `python video/sync.py --capture <dir>` prints the mapping offline.
+- **Strict end.** Cuts end at the last scripted hold on the corrected timeline;
+  `assemble.py` aborts if any cut would use a frame after the start of the end marker
+  (or the mapped end, without markers) and reads the raw input only up to that point.
+  `axiom-trace-demo.report.json` records `timeline`, `content_end` and `last_source_t`.
+
+Offline check on the 2026-12-06 dry run (no markers yet): fallback offset 2.46 s; the
+mapped `exec_start`, output and window-close times match the visible changes in `raw.mkv`
+within 0.06 s. The marker path is tested with the synthetic capture (simulated 2.45 s lag:
+offset found 2.467 s, no marker frame in the output) and a small h264 round-trip test.
+**Neither has been verified by a new screen recording yet.**
+
+## End of the capture (no desktop in the footage)
+
+In the 2026-12-06 dry run the console closed ~1.3 s before ffmpeg stopped, so the end of
+`raw.mkv` showed the private desktop behind it. Now: the runner writes `runner.done` and
+keeps its window open (cyan end marker); `record_all.ps1` waits ~1 s, stops ffmpeg with `q`,
+waits for it to exit and only then writes `ffmpeg.stopped`, which lets the runner (and the
+launcher, which waits for the same file even if the runner crashed) close the window.
+Assembly additionally never uses a frame after the end marker (above).
+
+## Console size
+
+`-FontPx 0` (default) computes the font from the usable screen height: work area (screen
+minus taskbar) minus caption and frame, physical pixels; `term_runner.py auto_font_px`
+picks the largest size whose `-Rows` fit, assuming a row of round(px × DPI/96) physical px.
+Inside the window the runner then steps the size down 1 px at a time (to `-MinFontPx`)
+until conhost's `GetLargestConsoleWindowSize` confirms 120 × 44; `font.json` lists the
+steps and `record_all.ps1` checks the font against the final size. Consolas stays a
+TrueType font at every integer size (ClearType, crisp).
+
+This PC, computed (no window opened): 2560×1440, DPI 120, work area height 1390 px,
+caption + frame 47 px → 1343 px usable. The dry run measured 36 physical px per row at
+28 px (only 37 rows fit). Start size **24 px** (rows of 30 px → 44 × 30 = 1320 px, about
+1680 × 1320 px for 120 × 44); if conhost makes the rows 31 px (as the +1 px at 28 px
+suggests), 44 × 31 = 1364 px does not fit and the runner uses **23 px** (rows 30 px,
+about 1560 × 1320 px). 120 columns fit either way. To be confirmed by the next dry run. For the MCP shot the viewer logs the intervals in which it was
 waiting for Claude Code (≥ 0.8 s gaps in the stream); only those count as waits.
 
 ## Risks / notes
@@ -179,7 +232,9 @@ waiting for Claude Code (≥ 0.8 s gaps in the stream); only those count as wait
   `term_runner.py --dry --no-exec` run and the synthetic assembly.
 - **DPI:** this PC runs 2560×1440 physical at 125 % (DPI 120). `record_all.ps1` is
   DPI-aware and passes physical client-area coordinates to gdigrab; it aborts if the window
-  (120 × 44 cells of 28 px ≈ 1680 × 1232 px) is not fully on screen (then lower `-FontPx`).
+  client area (120 × 44 cells, ~1560–1680 × 1320 px here) is not fully on screen.
+- The three fixes from the 2026-12-06 dry run (timeline, end of capture, console size)
+  are tested offline only; the next `-DryRun10s` must confirm them on screen.
 - gdigrab grabs the screen area, so the window is made topmost for the capture.
 - The Claude Code answer differs between runs; the subtitle only names what the prompt asks
   for (the same chain, with evidence).
