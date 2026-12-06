@@ -7,8 +7,15 @@ output streaming straight into this console, and holds for the reading time. Not
 mocked: the output on screen is the live output of the command.
 
 Timing: all events are logged as seconds relative to the capture start (the epoch that
-record_all.ps1 writes into the --go-file once ffmpeg is producing frames) so that
-video/assemble.py can cut the raw capture precisely.
+record_all.ps1 writes into the --go-file once ffmpeg is producing frames). That epoch is
+only an estimate (it lagged ~2.45 s in the 2026-12-06 dry run), so the runner also draws
+two full-screen sync markers whose log times go to timing.json["sync"]: a magenta flash
+right after the go signal and a cyan screen after the last shot. video/sync.py finds them
+in raw.mkv and assemble.py cuts on the corrected video timeline.
+
+End of capture: after the cyan end marker the runner writes runner.done and keeps the
+window open (cyan) until record_all.ps1 has stopped ffmpeg and written --stop-file, so the
+console never closes while ffmpeg is still grabbing the screen.
 
   python video/term_runner.py --out DIR --go-file FILE            # capture mode
   python video/term_runner.py --dry [--no-exec] [--mcp-replay LOG]  # test: stdout, no delays
@@ -40,6 +47,8 @@ GREEN, DIM, RESET, BOLD = "\x1b[38;5;114m", "\x1b[38;5;245m", "\x1b[0m", "\x1b[1
 CLEAR = "\x1b[2J\x1b[3J\x1b[H"
 HIDE_CURSOR, SHOW_CURSOR = "\x1b[?25l", "\x1b[?25h"
 ANSI = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]")
+MARKER_START = (255, 0, 255)   # = video/sync.py
+MARKER_END = (0, 255, 255)
 
 
 def enable_vt():
@@ -79,6 +88,28 @@ class CONSOLE_FONT_INFOEX(ctypes.Structure):
 ACCEPTED_FACES = ("Consolas", "Lucida Console")
 FONT_TOLERANCE_PX = 2
 FF_MODERN_TRUETYPE = 54  # FF_MODERN (0x30) | TMPF_TRUETYPE (0x04) | TMPF_VECTOR (0x02)
+MIN_FONT_PX = 16
+
+
+def auto_font_px(usable_h, rows, dpi, max_px=28, min_px=MIN_FONT_PX, extra=0):
+    """Largest console font height (logical px, as SetCurrentConsoleFontEx takes it) whose
+    rows fit into usable_h physical px, assuming a cell height of round(px * dpi/96) + extra.
+    This is the starting size only: the 2026-12-06 dry run measured 36 physical px per row
+    for 28 px at DPI 120 (round(35) + 1), so the real cell may be 1 px taller than the
+    estimate; setup_console() then steps down 1 px at a time until conhost's read-back
+    (GetLargestConsoleWindowSize) confirms that the rows fit."""
+    scale = dpi / 96.0
+    for px in range(max_px, min_px - 1, -1):
+        if rows * (round(px * scale) + extra) <= usable_h:
+            return px
+    return min_px
+
+
+def cell_estimate(px, dpi, ratio=16 / 36):
+    """(cell width, cell height) in physical px; ratio from the dry run (Consolas 28 px at
+    DPI 120: client 1920x1332 for 120x37 cells = 16x36)."""
+    h = round(px * dpi / 96.0) + 1
+    return int(round(h * ratio)), h
 
 
 def _k32():
@@ -148,7 +179,25 @@ def _set_size(k32, h, cols, rows):
     return notes
 
 
-def setup_console(font_px, cols, rows, faces=ACCEPTED_FACES, attempts=3):
+def setup_console(font_px, cols, rows, faces=ACCEPTED_FACES, attempts=3, min_px=None):
+    """setup_console_once at font_px; if the requested rows do not fit on this screen at that
+    size (size_error), retry 1 px smaller down to min_px. The px finally used is
+    info["requested"]["font_px"] (font_ok compares against it) and info["font_px_steps"]."""
+    min_px = font_px if min_px is None else min_px
+    steps = []
+    px = font_px
+    while True:
+        info = setup_console_once(px, cols, rows, faces, attempts)
+        steps.append({"font_px": px, "cols": info["cols"], "rows": info["rows"],
+                      "largest_window": info.get("largest_window"), "ok": info["ok"]})
+        if info.get("size_ok") or "size_error" not in info or px <= min_px or not info["ok"]:
+            break
+        px -= 1
+    info["font_px_steps"] = steps
+    return info
+
+
+def setup_console_once(font_px, cols, rows, faces=ACCEPTED_FACES, attempts=3):
     """Configure this console from the inside, independent of HKCU:\\Console:
     code page 65001 FIRST (on a CJK system a code-page change can make conhost swap the font),
     then SetCurrentConsoleFontEx (retried), then buffer/window = cols x rows, then read back.
@@ -386,6 +435,35 @@ class Runner:
         if self.dry:
             self.w(f"\n{DIM}[segment {seg['id']} done]{RESET}\n")
 
+    def marker(self, rgb):
+        """Fill the whole console with one colour (24-bit SGR background + erase + spaces);
+        returns the log time right after the flush (conhost paints within a frame)."""
+        if self.dry:
+            self.w(f"[sync marker {rgb}]\n")
+            return self.now()
+        try:
+            size = os.get_terminal_size()
+            cols, rows = size.columns, size.lines
+        except OSError:
+            cols, rows = self.cols, self.a.rows
+        bg = "\x1b[48;2;%d;%d;%dm" % rgb
+        # cols - 1 per row: never write the last cell, so the buffer cannot scroll
+        body = "".join(f"\x1b[{r};1H" + " " * (cols - 1) for r in range(1, rows + 1))
+        self.w(HIDE_CURSOR + bg + "\x1b[2J" + body + "\x1b[H")
+        return self.now()
+
+    def unmarker(self):
+        self.w(RESET + CLEAR)
+
+    def wait_stop(self):
+        """Keep the window (end marker) open until record_all.ps1 says ffmpeg has exited."""
+        if self.dry or not self.a.stop_file:
+            return
+        stop = Path(self.a.stop_file)
+        deadline = time.time() + self.a.stop_timeout
+        while not stop.exists() and time.time() < deadline:
+            time.sleep(0.1)
+
     def wait_go(self):
         if self.dry or not self.a.go_file:
             self.t0 = time.time()
@@ -415,7 +493,7 @@ class Runner:
             (Path(self.a.out) / "runner.pid").write_text(str(os.getpid()), encoding="ascii")
         if not self.dry:
             # before anything is printed: code page, font, buffer/window size (no registry needed)
-            font = setup_console(self.a.font_px, self.a.cols, self.a.rows)
+            font = setup_console(self.a.font_px, self.a.cols, self.a.rows, min_px=self.a.min_font_px)
             enable_vt()
             set_title(self.a.title)
             self.cols = console_columns(self.a.cols)
@@ -432,18 +510,28 @@ class Runner:
         if self.a.out:
             (Path(self.a.out) / "runner.ready").write_text("ready", encoding="ascii")
         self.wait_go()
+        sync = {"start_rgb": list(MARKER_START), "end_rgb": list(MARKER_END)}
+        if not self.a.no_sync:
+            sync["start"] = self.marker(MARKER_START)
+            self.sleep(self.a.marker_hold)
+            self.unmarker()
         self.sleep(self.a.lead)
         for seg in plan["segments"]:
             if seg.get("kind") != "card":      # cards are drawn by assemble.py
                 self.run_segment(seg)
         self.log["end"] = self.now()
-        self.w(SHOW_CURSOR)
+        if not self.a.no_sync:
+            # stays on screen until ffmpeg is stopped: nothing private follows the last shot
+            sync["end"] = self.marker(MARKER_END)
+        self.log["sync"] = sync
         text = json.dumps(self.log, indent=1)
         if self.a.out:
             (Path(self.a.out) / "timing.json").write_text(text, encoding="utf-8")
             (Path(self.a.out) / "runner.done").write_text("done", encoding="ascii")
         if self.dry:
             print("\n--- timing log ---\n" + text)
+        self.wait_stop()
+        self.w(RESET + SHOW_CURSOR)
 
 
 def parse(argv=None):
@@ -452,10 +540,19 @@ def parse(argv=None):
     ap.add_argument("--out", help="capture directory (timing.json, runner.done, mcp logs)")
     ap.add_argument("--go-file", help="wait for this file (JSON with capture_start_epoch)")
     ap.add_argument("--go-timeout", type=float, default=180)
+    ap.add_argument("--stop-file", help="after runner.done keep the window open until this file exists "
+                                        "(record_all.ps1 writes it once ffmpeg has exited)")
+    ap.add_argument("--stop-timeout", type=float, default=90)
+    ap.add_argument("--marker-hold", type=float, default=0.6, help="seconds the start sync marker is shown")
+    ap.add_argument("--no-sync", action="store_true", help="no sync markers (tests only)")
     ap.add_argument("--title", default="AxiomTrace Demo")
     ap.add_argument("--cols", type=int, default=120)
-    ap.add_argument("--rows", type=int, default=33)
-    ap.add_argument("--font-px", type=int, default=28, help="console font height in px (Consolas, fallback Lucida Console)")
+    ap.add_argument("--rows", type=int, default=44)
+    ap.add_argument("--font-px", type=int, default=24, help="console font height in px (Consolas, fallback Lucida Console)")
+    ap.add_argument("--min-font-px", type=int, default=MIN_FONT_PX,
+                    help="step the font down to this size if --rows do not fit on the screen")
+    ap.add_argument("--print-auto-font-px", nargs=3, type=int, metavar=("USABLE_H", "ROWS", "DPI"),
+                    help="print auto_font_px(USABLE_H, ROWS, DPI) and exit (used by record_all.ps1)")
     ap.add_argument("--cps", type=float, default=45.0, help="typing speed, chars/s (jittered)")
     ap.add_argument("--pause-before-exec", type=float, default=0.6)
     ap.add_argument("--hold", type=float, default=4.0, help="default hold after output")
@@ -468,6 +565,9 @@ def parse(argv=None):
     ap.add_argument("--no-exec", action="store_true", help="with --dry: do not execute commands")
     ap.add_argument("--mcp-replay", help="with --dry: replay this stream-json log in the MCP segment")
     a = ap.parse_args(argv)
+    if a.print_auto_font_px:
+        print(auto_font_px(*a.print_auto_font_px))
+        raise SystemExit(0)
     if a.no_exec and not a.dry:
         ap.error("--no-exec is only allowed with --dry (the capture path must run the real commands)")
     if a.mcp_replay and not a.dry:

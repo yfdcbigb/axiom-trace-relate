@@ -14,13 +14,21 @@
   3. Only then moves the window (topmost, size untouched), recomputes the capture rect from
      the actual window (GetWindowRect, DWM extended frame bounds, client rect; physical px),
      starts ffmpeg gdigrab on the client rectangle (30 fps, libx264 crf 18, yuv420p, no mouse cursor),
-     computes the capture start epoch from ffmpeg's progress output and writes the go file.
-  4. term_runner.py types and runs every segment of video\segments.json live, including
-     the real Claude Code MCP session (video\mcp_viewer.py --live) and the live Metamath
-     web check, and writes timing.json.
+     computes the capture start epoch from ffmpeg's progress output and writes the go file
+     (an estimate only; the runner's sync markers give the real video timeline, video\sync.py).
+  4. term_runner.py draws the start sync marker, types and runs every segment of
+     video\segments.json live, including the real Claude Code MCP session
+     (video\mcp_viewer.py --live), draws the end marker, writes timing.json and runner.done,
+     and keeps its window open until this script has stopped ffmpeg.
   5. Cleanup (always, in finally): ffmpeg stopped with 'q' on stdin (its exact PID is
-     killed only as a last resort), runner PID stopped only if it hangs, both console
-     registry keys restored exactly (created keys removed), .mcp.json removed if this run created it.
+     killed only as a last resort) BEFORE the console window may close: only after ffmpeg
+     has exited is ffmpeg.stopped written, which releases the runner and the launcher;
+     runner PID stopped only if it hangs, both console registry keys restored exactly
+     (created keys removed), .mcp.json removed if this run created it.
+
+  Font size: -FontPx 0 (default) = auto: the largest size whose -Rows fit into the work
+  area height (term_runner.py auto_font_px); the runner steps down 1 px at a time (to
+  -MinFontPx) until conhost confirms that Cols x Rows fit.
   6. -Assemble: assemble.py (subtitles only, no audio; timing rule in video\timing.py).
 
   -Repo: the checkout whose .venv, data\axiomtrace and build\ the commands use (default: this
@@ -46,7 +54,9 @@ param(
     # 44 rows: the longest shot (axiomtrace axioms zorn, ~43 rows) keeps its first lines on screen;
     # assemble.py zooms shorter outputs back up (auto-zoom)
     [int]$Rows = 44,
-    [int]$FontPx = 28,
+    # 0 = auto (fit -Rows into the usable screen height); the runner may still step down to -MinFontPx
+    [int]$FontPx = 0,
+    [int]$MinFontPx = 16,
     [int]$PosX = 40,
     [int]$PosY = 40,
     [int]$MaxCaptureSeconds = 360,
@@ -102,6 +112,7 @@ public static class AxtWin {
     [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
     [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int cmd);
     [DllImport("user32.dll")] public static extern int GetSystemMetrics(int i);
+    [DllImport("user32.dll")] public static extern bool SystemParametersInfo(uint action, uint param, ref RECT r, uint ini);
     [DllImport("kernel32.dll")] public static extern uint WTSGetActiveConsoleSessionId();
 }
 "@
@@ -137,6 +148,15 @@ $mySession = (Get-Process -Id $PID).SessionId
 $consoleSession = [AxtWin]::WTSGetActiveConsoleSessionId()
 if ($mySession -eq 0) { Stop-Abort "running in session 0 (service); needs the interactive desktop" }
 if ($mySession -ne $consoleSession) { Stop-Abort "this session ($mySession) is not the active console session ($consoleSession): disconnected or remote" }
+# usable client height: work area (screen minus taskbar) minus caption and frame (physical px, DPI-aware)
+$wa = New-Object AxtWin+RECT
+if (-not [AxtWin]::SystemParametersInfo(0x30, 0, [ref]$wa, 0)) { $wa.Top = 0; $wa.Bottom = $screenH }   # SPI_GETWORKAREA
+$chrome = [AxtWin]::GetSystemMetrics(4) + 2 * ([AxtWin]::GetSystemMetrics(33) + [AxtWin]::GetSystemMetrics(92))
+$usableH = ($wa.Bottom - $wa.Top) - $chrome
+$autoPx = [int](& $VPy (Join-Path $VideoDir "term_runner.py") --print-auto-font-px $usableH $Rows $dpi)
+if ($FontPx -le 0) { $FontPx = $autoPx }
+Write-Step ("work area height {0} px, caption+frame {1} px -> usable {2} px; font {3} px for {4} rows (auto estimate {5} px; the runner steps down if they do not fit)" -f `
+    ($wa.Bottom - $wa.Top), $chrome, $usableH, $FontPx, $Rows, $autoPx)
 $mcpBefore = Test-Path (Join-Path $Repo ".mcp.json")
 if (Test-Path (Join-Path $Repo ".mcp.json.video-backup")) { Stop-Abort ".mcp.json.video-backup exists from an earlier run; restore it first" }
 
@@ -186,13 +206,16 @@ try {
     }
 
     # ------------------------------------------------------------------ window
-    $runnerArgs = "--out '$Cap' --go-file '$Cap\go.json' --title '$Title' --cols $Cols --rows $Rows --font-px $FontPx"
+    $runnerArgs = "--out '$Cap' --go-file '$Cap\go.json' --stop-file '$Cap\ffmpeg.stopped' --title '$Title' --cols $Cols --rows $Rows --font-px $FontPx --min-font-px $MinFontPx"
     if ($DryRun10s) { $runnerArgs += " --single 'axiomtrace stats' --hold 3 --skip-warmup" }
     $launcher = Join-Path $Cap "launch.ps1"
-    # no chcp here: the runner sets code page 65001 itself, immediately before it sets the font
+    # no chcp here: the runner sets code page 65001 itself, immediately before it sets the font.
+    # After the runner the launcher waits for ffmpeg.stopped too (max 120 s), so even a crashed
+    # runner cannot close the window while ffmpeg still grabs the screen.
     Write-Utf8NoBom $launcher ("Set-Location '$Repo'`r`n" +
         "`$env:PYTHONIOENCODING = 'utf-8'; `$env:PYTHONUTF8 = '1'; `$env:AXT_REPO = '$Repo'`r`n" +
-        "& '$VPy' '$VideoDir\term_runner.py' $runnerArgs`r`n")
+        "& '$VPy' '$VideoDir\term_runner.py' $runnerArgs`r`n" +
+        "`$d = (Get-Date).AddSeconds(120); while (-not (Test-Path '$Cap\ffmpeg.stopped') -and (Get-Date) -lt `$d) { Start-Sleep -Milliseconds 100 }`r`n")
     Write-Step "opening the styled console window"
     Start-Process -FilePath "cmd.exe" -WindowStyle Hidden -ArgumentList @(
         "/c", "start", "`"$Title`"", "powershell.exe", "-NoLogo", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "`"$launcher`"")
@@ -213,6 +236,11 @@ try {
         Start-Sleep -Milliseconds 100
     }
     $font = Get-Content "$Cap\font.json" -Raw | ConvertFrom-Json
+    # the runner may have stepped the font down so that the rows fit: its final request counts
+    if ($font.requested -and $font.requested.font_px) { $FontPx = [int]$font.requested.font_px }
+    if ($font.font_px_steps) {
+        Write-Step ("font size steps: " + (($font.font_px_steps | ForEach-Object { "{0}px->{1}x{2}" -f $_.font_px, $_.cols, $_.rows }) -join ", "))
+    }
     Write-Step ("console font reported: '{0}' {1}x{2} px (requested {3}), weight {4}, family 0x{5:X2}, code page {6}, window {7}x{8}, ok={9}" -f `
         $font.face_name, $font.width, $font.height, $FontPx, $font.weight, [int]$font.family, $font.output_cp, $font.cols, $font.rows, $font.ok)
     if ($font.ok -ne $true) {
@@ -328,8 +356,9 @@ try {
         if ((Get-Date) -gt $deadline) { throw "capture exceeded $MaxCaptureSeconds s" }
         Start-Sleep -Milliseconds 250
     }
-    Start-Sleep -Milliseconds 1200
-    Write-Step "runner done; stopping ffmpeg"
+    # the runner now shows the cyan end marker and waits; let ffmpeg grab it for ~1 s
+    Start-Sleep -Milliseconds 1000
+    Write-Step "runner done; stopping ffmpeg (the console stays open until ffmpeg has exited)"
 }
 catch {
     Write-Host "ERROR: $($_.Exception.Message)" -ForegroundColor Red
@@ -341,10 +370,19 @@ finally {
         if (-not $ffProc.WaitForExit(20000)) {
             Write-Host "ffmpeg did not stop on 'q'; killing its exact PID $($ffProc.Id)"
             $ffProc.Kill()
+            [void]$ffProc.WaitForExit(5000)
         }
     }
+    # only now (ffmpeg gone, nothing is grabbed any more) may the console window close
+    if (Test-Path $Cap) {
+        $stopInfo = "{""ffmpeg_exited_epoch"": " + (Get-Epoch).ToString([Globalization.CultureInfo]::InvariantCulture) + "}"
+        Write-Utf8NoBom "$Cap\ffmpeg.stopped" $stopInfo
+    }
     if ($runnerPid -and (Get-Process -Id $runnerPid -ErrorAction SilentlyContinue)) {
-        if (-not (Test-Path "$Cap\runner.done")) {
+        if (Test-Path "$Cap\runner.done") {
+            $rp = Get-Process -Id $runnerPid -ErrorAction SilentlyContinue
+            if ($rp -and -not $rp.WaitForExit(10000)) { Write-Host "stopping runner PID $runnerPid"; Stop-Process -Id $runnerPid -Force }
+        } else {
             Write-Host "stopping runner PID $runnerPid"
             Stop-Process -Id $runnerPid -Force
         }

@@ -2,6 +2,8 @@
 
   D:\\makefun\\relate2026\\video\\.venv\\Scripts\\python.exe -m unittest discover -s video\\tests
 """
+import json
+import subprocess
 import sys
 import unittest
 from pathlib import Path
@@ -12,6 +14,7 @@ sys.path.insert(0, str(VIDEO))
 
 import assemble  # noqa: E402
 import make_srt  # noqa: E402
+import sync  # noqa: E402
 import term_runner  # noqa: E402
 import timing  # noqa: E402
 
@@ -216,6 +219,63 @@ class Runner(unittest.TestCase):
     def test_cards_are_not_run(self):
         src = (VIDEO / "term_runner.py").read_text(encoding="utf-8")
         self.assertIn('seg.get("kind") != "card"', src)
+
+
+class CaptureEnd(unittest.TestCase):
+    """Fix 2, capture side: ffmpeg stops before the console window may close."""
+    def test_capture_stops_ffmpeg_before_the_window_may_close(self):
+        ps = (VIDEO / "record_all.ps1").read_text(encoding="utf-8")
+        i_q = ps.index('$ffProc.StandardInput.Write("q")')
+        i_wait = ps.index("$ffProc.WaitForExit(20000)")
+        i_stop = ps.index('Write-Utf8NoBom "$Cap\\ffmpeg.stopped"')
+        self.assertLess(i_q, i_wait)
+        self.assertLess(i_wait, i_stop)
+        self.assertIn("--stop-file '$Cap\\ffmpeg.stopped'", ps)
+        self.assertIn("while (-not (Test-Path '$Cap\\ffmpeg.stopped')", ps)   # launcher waits too
+        src = (VIDEO / "term_runner.py").read_text(encoding="utf-8")
+        main = src[src.index("    def main(self):"):]
+        self.assertLess(main.index('"runner.done"'), main.index("self.wait_stop()"))
+        self.assertLess(main.index("sync[\"end\"] = self.marker(MARKER_END)"), main.index('"runner.done"'))
+
+    def test_runner_logs_both_markers(self):
+        r = subprocess.run([sys.executable, str(VIDEO / "term_runner.py"), "--dry", "--no-exec",
+                            "--single", "axiomtrace stats", "--hold", "0"],
+                           capture_output=True, text=True, encoding="utf-8")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        log = json.loads(r.stdout.split("--- timing log ---", 1)[1])
+        self.assertIn("start", log["sync"])
+        self.assertGreaterEqual(log["sync"]["end"], log["end"])
+        self.assertEqual(tuple(log["sync"]["start_rgb"]), sync.MARKER_START)
+        self.assertEqual(tuple(log["sync"]["end_rgb"]), sync.MARKER_END)
+        self.assertEqual((term_runner.MARKER_START, term_runner.MARKER_END), (sync.MARKER_START, sync.MARKER_END))
+
+
+class FontFit(unittest.TestCase):
+    """Fix 3: 120 x 44 cells on 2560x1440 at 125 % (DPI 120)."""
+    USABLE = 1390 - 47      # work area height - caption - 2 * (frame + padded border), queried on this PC
+
+    def test_dryrun_reproduced(self):
+        # 28 px at DPI 120 -> 36 px rows (measured) -> 37 rows fit (GetLargestConsoleWindowSize said 37)
+        self.assertEqual(term_runner.cell_estimate(28, 120), (16, 36))
+        self.assertEqual(self.USABLE // 36, 37)
+
+    def test_auto_font_px_for_this_screen(self):
+        self.assertEqual(term_runner.auto_font_px(self.USABLE, 44, 120), 24)
+        self.assertEqual(term_runner.auto_font_px(self.USABLE, 44, 120, extra=1), 23)   # if rows are 1 px taller
+        self.assertLessEqual(44 * 30, self.USABLE)                                     # 24 px with 30 px rows fits
+        self.assertGreater(44 * term_runner.cell_estimate(24, 120)[1], self.USABLE)    # ... 31 px rows would not
+        self.assertLessEqual(44 * term_runner.cell_estimate(23, 120)[1], self.USABLE)  # 23 px fits either way
+        for px in (24, 23):
+            self.assertLessEqual(120 * term_runner.cell_estimate(px, 120)[0], 2560, "120 columns must fit")
+        self.assertEqual(term_runner.auto_font_px(1400, 44, 96), 28)                   # 100 %: unchanged
+
+    def test_runner_steps_down_and_ps_uses_its_final_px(self):
+        src = (VIDEO / "term_runner.py").read_text(encoding="utf-8")
+        self.assertIn("px -= 1", src)
+        ps = (VIDEO / "record_all.ps1").read_text(encoding="utf-8")
+        self.assertIn("--print-auto-font-px $usableH $Rows $dpi", ps)
+        self.assertIn("$FontPx = [int]$font.requested.font_px", ps)
+        self.assertIn("[int]$FontPx = 0,", ps)
 
 
 if __name__ == "__main__":
