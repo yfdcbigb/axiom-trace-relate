@@ -45,7 +45,7 @@ def render(meta):
                 f"- Theorems with an empty description comment: {p['emptyDescriptionTheorems']}",
                 f"- Parse time: {p['parseSeconds']} s", ""]
     if c:
-        out += ["## Closure (client-side bitset DP)", "",
+        out += ["## Closure (client-side bitset DP; cross-checked in the graph below)", "",
                 f"- Time: {c['closureSeconds']} s (DP alone {c['closureDpSeconds']} s)",
                 f"- Deepest USES chain (`depth` max): {c['maxDepth']} (default traversal limit 500)",
                 f"- Choice axioms present: {c['choiceAxiomsPresent']}; strong axioms: {c['strongAxiomsPresent']}",
@@ -151,6 +151,47 @@ def _render_extra(meta):
             eng = (f"{r['engineMs']} ms" if "engineMs" in r
                    else f"query {r['querySeconds']} s" if "querySeconds" in r else "")
             out.append(f"| {r['what']} | {_secs(r['wallSeconds'])} | {eng} |")
+        out.append("")
+    iv, ivc, ic = meta.get("inGraphVerify"), meta.get("inGraphVerifyRelateCli"), meta.get("inGraphClosure")
+    if iv or ivc or ic:
+        out += ["## In-graph closure (Relate computes the axiom sets)", "",
+                "The stored `t.axioms` are a materialized cache (the in-index vector `WHERE` filter "
+                "can only use node properties). Relate recomputes them from the `USES` edges; the "
+                "client-side bitset DP (`axiomtrace/closure.py`) is an independent second "
+                "implementation, and both equal metamath-exe (above).", ""]
+    if iv:
+        out += [f"**All theorems, one statement** (`axiomtrace verify --in-graph`, {iv['via']}, "
+                f"{iv['measuredAt']}): **{iv['identical']}/{iv['axioms']} axioms identical**; "
+                f"theorem–axiom pairs in graph {iv['pairs_in_graph']:,}, stored {iv['pairs_stored']:,}, "
+                f"in both {iv['pairs_agree']:,}; mismatched axioms: {iv['mismatched'] or 'none'}; "
+                f"{iv['seconds']} s.", ""]
+    if ivc:
+        out += [f"Same statement with the {ivc['via'].split(' (')[0]}: {ivc['identical']}/{ivc['axioms']} "
+                f"identical, {ivc['pairs_in_graph']:,} = {ivc['pairs_stored']:,} pairs; "
+                f"{ivc['engineSeconds']} s in the engine, {ivc['wallSeconds']} s wall ({ivc['measuredAt']}).", ""]
+    if ic:
+        out += [f"**One theorem** (`{ic['cypher']}`), {ic['measuredAt']}:", "",
+                "| Theorem | in graph | stored | same set | Python warm (ms) | relate CLI, new process (ms) |",
+                "|---|---|---|---|---|---|"]
+        cli = ic.get("relateCli", {})
+        for lab, r in ic.get("pythonWarm", {}).items():
+            if lab == "note":
+                continue
+            out.append(f"| `{lab}` | {r['inGraph']} | {r['stored']} | {r['same']} | "
+                       f"{', '.join(str(x) for x in r['ms'])} | {cli.get(lab, '')} |")
+        out += ["", f"- Python: {ic['pythonWarm']['note']}.", f"- relate CLI: {cli.get('note')}."]
+        ac = ic.get("axiomtraceAxiomsCli")
+        if ac:
+            out.append(f"- {ac['note']}: " + "; ".join(
+                f"`{k}` {', '.join(str(x) for x in v)} ms" for k, v in ac.items() if k != "note") + ".")
+        wa = ic.get("wrongAnchor")
+        if wa:
+            out.append(f"- Anchor matters: `{wa['cypher']}` → {wa['result']}; anchored at the axiom: "
+                       f"{wa['anchoredForm']}.")
+        nm = ic.get("nativeMcpReadCypher")
+        if nm:
+            out.append(f"- Native MCP `read_cypher`: zorn closure template {nm['closureZornRoundTripSeconds']} s "
+                       f"round trip; {nm['allPathsBetweenBoundNodes']} (use `SHORTEST 1` instead).")
         out.append("")
     return out
 

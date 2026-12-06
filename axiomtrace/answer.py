@@ -78,8 +78,22 @@ def hop_list(labels):
     return [{"label": lab, "url": url(lab)} for lab in labels]
 
 
-def footprint(conn, label):
-    """Axiom footprint of a theorem + (if it uses choice) one chain to a choice axiom."""
+def in_graph(conn, label, stored):
+    """The axiom set computed live in Relate (forward USES reachability), compared with
+    the stored (materialized) set."""
+    from .query import CLOSURE_CYPHER, closure_in_graph
+    live, secs = closure_in_graph(conn, label)
+    stored = sorted(stored or [])
+    return {"axioms": live, "axiom_count": len(live), "seconds": round(secs, 4),
+            "stored_count": len(stored), "matches_stored": live == stored,
+            "only_in_graph": sorted(set(live) - set(stored)),
+            "only_stored": sorted(set(stored) - set(live)),
+            "cypher": CLOSURE_CYPHER.replace("$l", repr(label))}
+
+
+def footprint(conn, label, live=True):
+    """Axiom footprint of a theorem + (if it uses choice) one chain to a choice axiom.
+    live: also compute the axiom set in the graph and compare (key `in_graph`)."""
     t = theorem(conn, label)
     meta = _meta()
     if t is None:
@@ -90,6 +104,8 @@ def footprint(conn, label):
            "theorem": {"label": label, "url": url(label), "text": t["text"]},
            "axioms": t["axioms"], "axiom_count": t["axiomCount"], "definition_count": t["defCount"],
            "choice_axioms": choice, "uses_ax_groth": t["usesGroth"], "chain": []}
+    if live:          # first, so its timing is not warmed by the chain query below
+        out["in_graph"] = in_graph(conn, label, t["axioms"])
     hops_ok = None
     if choice:
         chains, hops_ok = chain(conn, label, choice[0])
@@ -97,6 +113,8 @@ def footprint(conn, label):
             out["chain"] = hop_list(chains[0])
     out["evidence"] = {"chain_each_hop_in_proof": hops_ok, **oracle_status(conn, label, meta),
                        "setmm_sha": meta.get("setmmSha")}
+    if live:
+        out["evidence"]["in_graph_matches_stored"] = out["in_graph"]["matches_stored"]
     out["how_to_verify"] = HOW_TO_VERIFY
     return out
 

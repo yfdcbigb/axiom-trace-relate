@@ -349,8 +349,9 @@ def build_server():
 
     @server.tool(annotations=ro, structured_output=False,
                  description="Axiom footprint of a theorem (by set.mm label, e.g. zorn): all ax-* "
-                             "axioms it depends on, whether it uses the axiom of choice, one proof "
-                             "chain to a choice axiom, URLs and oracle status." + UNTRUSTED)
+                             "axioms it depends on (computed live in the graph and compared with "
+                             "the stored set: field in_graph), whether it uses the axiom of choice, "
+                             "one proof chain to a choice axiom, URLs and oracle status." + UNTRUSTED)
     async def axiom_footprint(label: str) -> str:
         return await _run(tool_footprint, label)
 

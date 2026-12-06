@@ -200,6 +200,127 @@
     "reachablePairs": 50,
     "unreachablePairs": 50
   },
+  "inGraphClosure": {
+    "axiomtraceAxiomsCli": {
+      "2p2e4": [
+        2
+      ],
+      "hlathil": [
+        36,
+        25
+      ],
+      "note": "the `in-graph:` line of `axiomtrace axioms <label>` (separate processes)",
+      "zorn": [
+        9,
+        7,
+        14
+      ]
+    },
+    "cypher": "MATCH (t:Theorem {label: $l})-[:USES]->+(a:Axiom) RETURN collect(DISTINCT a.label) AS axioms",
+    "measuredAt": "2026-12-06 (UTC+8)",
+    "nativeMcpReadCypher": {
+      "allPathsBetweenBoundNodes": "MATCH (t {label:'zorn'})-[:USES]->+(a {label:'ax-ac2'}) RETURN count(*) > 0: timed out after 30 s (server default)",
+      "closureZornRoundTripSeconds": 0.511
+    },
+    "pythonWarm": {
+      "2p2e4": {
+        "inGraph": 15,
+        "ms": [
+          2.0,
+          1.4,
+          1.0
+        ],
+        "same": true,
+        "stored": 15
+      },
+      "canth": {
+        "inGraph": 18,
+        "ms": [
+          6.1,
+          8.0,
+          6.9
+        ],
+        "same": true,
+        "stored": 18
+      },
+      "fta": {
+        "inGraph": 46,
+        "ms": [
+          45.9,
+          46.1,
+          33.5
+        ],
+        "same": true,
+        "stored": 46
+      },
+      "hlathil": {
+        "depth": 464,
+        "inGraph": 44,
+        "ms": [
+          29.8,
+          39.2,
+          55.5
+        ],
+        "same": true,
+        "stored": 44
+      },
+      "lbsex": {
+        "inGraph": 44,
+        "ms": [
+          14.3,
+          17.7,
+          15.2
+        ],
+        "same": true,
+        "stored": 44
+      },
+      "note": "relate-db embedded, read-only, one process, after one warm-up query; 3 runs each, ms",
+      "zorn": {
+        "inGraph": 22,
+        "ms": [
+          16.4,
+          10.8,
+          14.2
+        ],
+        "same": true,
+        "stored": 22
+      }
+    },
+    "relateCli": {
+      "2p2e4": 50.0,
+      "hlathil": 148.6,
+      "note": "relate --read-only --timings, first (only) query of a new process, engine elapsed_ms; the statement also compares with t.axioms",
+      "zorn": 37.4
+    },
+    "wrongAnchor": {
+      "anchoredForm": "MATCH (x:Assertion {label:'ax-groth'})<-[:USES]-+(t:Theorem) WITH DISTINCT t RETURN count(t): 22 (native MCP read_cypher, 0.009 s round trip)",
+      "cypher": "MATCH (t:Theorem)-[:USES]->+(a {label:'ax-groth'}) RETURN count(DISTINCT t) AS n",
+      "result": "relate CLI: query timed out after 60s (--timeout 60), 2026-12-06"
+    }
+  },
+  "inGraphVerify": {
+    "allIdentical": true,
+    "axioms": 126,
+    "identical": 126,
+    "measuredAt": "2026-12-06T13:08:45+08:00",
+    "mismatched": [],
+    "pairs_agree": 1362649,
+    "pairs_in_graph": 1362649,
+    "pairs_stored": 1362649,
+    "platform": "Windows-10-10.0.19045-SP0",
+    "seconds": 60.4,
+    "via": "relate-db (Python, embedded, read-only)"
+  },
+  "inGraphVerifyRelateCli": {
+    "axioms": 126,
+    "engineSeconds": 45.7,
+    "identical": 126,
+    "measuredAt": "2026-12-06 (UTC+8)",
+    "pairs_in_graph": 1362649,
+    "pairs_stored": 1362649,
+    "via": "relate CLI 1.5.0 --read-only --timeout 300 (same statement as axiomtrace verify --in-graph)",
+    "wallSeconds": 49.9
+  },
   "load": {
     "countsEqual": true,
     "expected": {
@@ -315,6 +436,14 @@
       {
         "wallSeconds": 7.45,
         "what": "axiomtrace search \"every vector space has a basis\" --k 5 (model cached)"
+      },
+      {
+        "wallSeconds": [
+          6.38,
+          7.73,
+          7.73
+        ],
+        "what": "axiomtrace axioms zorn (in-graph closure + stored check; in-graph line 10-13 ms)"
       }
     ],
     "relateCli": [

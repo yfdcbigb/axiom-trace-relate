@@ -24,7 +24,7 @@ Reference: metamath (official C program, metamath-exe), commit `580b4bd5ae6f2a0d
 - Theorems with an empty description comment: 0
 - Parse time: 14.2 s
 
-## Closure (client-side bitset DP)
+## Closure (client-side bitset DP; cross-checked in the graph below)
 
 - Time: 7.74 s (DP alone 0.34 s)
 - Deepest USES chain (`depth` max): 464 (default traversal limit 500)
@@ -127,3 +127,29 @@ Measured 2026-12-06 (UTC+8) on Windows 10 Pro 19045, Xeon E5-2686 v4, relate CLI
 | axiomtrace why zorn ax-ac2 | 5.09 s | query 0.17 s |
 | axiomtrace axioms 2p2e4 | 5.04 s |  |
 | axiomtrace search "every vector space has a basis" --k 5 (model cached) | 7.45 s |  |
+| axiomtrace axioms zorn (in-graph closure + stored check; in-graph line 10-13 ms) | 6.38 s / 7.73 s / 7.73 s |  |
+
+## In-graph closure (Relate computes the axiom sets)
+
+The stored `t.axioms` are a materialized cache (the in-index vector `WHERE` filter can only use node properties). Relate recomputes them from the `USES` edges; the client-side bitset DP (`axiomtrace/closure.py`) is an independent second implementation, and both equal metamath-exe (above).
+
+**All theorems, one statement** (`axiomtrace verify --in-graph`, relate-db (Python, embedded, read-only), 2026-12-06T13:08:45+08:00): **126/126 axioms identical**; theorem–axiom pairs in graph 1,362,649, stored 1,362,649, in both 1,362,649; mismatched axioms: none; 60.4 s.
+
+Same statement with the relate CLI 1.5.0 --read-only --timeout 300: 126/126 identical, 1,362,649 = 1,362,649 pairs; 45.7 s in the engine, 49.9 s wall (2026-12-06 (UTC+8)).
+
+**One theorem** (`MATCH (t:Theorem {label: $l})-[:USES]->+(a:Axiom) RETURN collect(DISTINCT a.label) AS axioms`), 2026-12-06 (UTC+8):
+
+| Theorem | in graph | stored | same set | Python warm (ms) | relate CLI, new process (ms) |
+|---|---|---|---|---|---|
+| `2p2e4` | 15 | 15 | True | 2.0, 1.4, 1.0 | 50.0 |
+| `canth` | 18 | 18 | True | 6.1, 8.0, 6.9 |  |
+| `fta` | 46 | 46 | True | 45.9, 46.1, 33.5 |  |
+| `hlathil` | 44 | 44 | True | 29.8, 39.2, 55.5 | 148.6 |
+| `lbsex` | 44 | 44 | True | 14.3, 17.7, 15.2 |  |
+| `zorn` | 22 | 22 | True | 16.4, 10.8, 14.2 | 37.4 |
+
+- Python: relate-db embedded, read-only, one process, after one warm-up query; 3 runs each, ms.
+- relate CLI: relate --read-only --timings, first (only) query of a new process, engine elapsed_ms; the statement also compares with t.axioms.
+- the `in-graph:` line of `axiomtrace axioms <label>` (separate processes): `2p2e4` 2 ms; `hlathil` 36, 25 ms; `zorn` 9, 7, 14 ms.
+- Anchor matters: `MATCH (t:Theorem)-[:USES]->+(a {label:'ax-groth'}) RETURN count(DISTINCT t) AS n` → relate CLI: query timed out after 60s (--timeout 60), 2026-12-06; anchored at the axiom: MATCH (x:Assertion {label:'ax-groth'})<-[:USES]-+(t:Theorem) WITH DISTINCT t RETURN count(t): 22 (native MCP read_cypher, 0.009 s round trip).
+- Native MCP `read_cypher`: zorn closure template 0.511 s round trip; MATCH (t {label:'zorn'})-[:USES]->+(a {label:'ax-ac2'}) RETURN count(*) > 0: timed out after 30 s (server default) (use `SHORTEST 1` instead).

@@ -12,7 +12,7 @@ shortest proof chain to that axiom), and which similar theorems avoid it — fro
 |---|---|
 | Mode | **Directory store** `data/axiomtrace/` (65.3 MB Parquet, committed). Why: the finished graph comes with the clone (no `set.mm` download, no build, no API key); every file is < 50 MB, so it fits in git; several read-only processes (relate CLI, Python, two MCP servers) can open it at once (tested). |
 | Graph | 48,591 `:Theorem`, 126 `:Axiom`, 1,480 `:Definition` nodes; 922,775 `USES` edges (the proof of A uses B); 1,966 `:Section` nodes; provenance (`:Build`, `:Check`). |
-| What Relate does | Axiom closure with a quantified path pattern (`-[:USES]->+`, Zorn's lemma: 22 axioms in 37 ms in the engine); proof chains with `SHORTEST`; full-text and INT8 vector `SEARCH` with an in-index graph filter; read-only MCP (`relate serve`); embedded `relate-db` from Python. |
+| What Relate does | Axiom closure with a quantified path pattern (`-[:USES]->+`, Zorn's lemma: 22 axioms in 37 ms in the engine; all 48,591 theorems in one statement, 45.7 s, every pair identical to the stored sets); proof chains with `SHORTEST`; full-text and INT8 vector `SEARCH` with an in-index graph filter; read-only MCP (`relate serve`); embedded `relate-db` from Python. |
 | Why a graph | "Which axioms" is a transitive closure over 922,775 proof edges, and "why" is a path. Similarity search can find look-alike theorems but cannot say which of them avoid an axiom. |
 
 Checked against Metamath's own program: the axiom set of every one of the 48,591
@@ -51,7 +51,7 @@ opening the store): 5.2–5.7 s, 4.4 s, 4.3 s (33 ms in the engine), 4.2–4.3 s
 python -m venv .venv && .venv\Scriptsctivate     # Linux/macOS: source .venv/bin/activate
 pip install .
 axiomtrace why zorn ax-ac2                         # 5.1 s (query 0.17 s)
-axiomtrace axioms 2p2e4                            # 5.0 s
+axiomtrace axioms zorn       # 6.4-7.7 s; prints: in-graph: 22 axioms (10 ms) = stored: 22 (match)
 axiomtrace search "every vector space has a basis" --k 5   # 7.5 s; first run downloads a 65 MB model
 ```
 
@@ -124,18 +124,33 @@ axiomCount, usesChoice, choiceAxioms, depth, mathbox, embedding, url ...})`,
 `(:Section)`, `(:Build)` (provenance), `(:Check)` (oracle results);
 `USES` 922,775, `IN_SECTION` 50,197, `CHILD_OF` 1,944, `CHECKS` 200.
 
-**What is computed where (honest note).** The axiom sets are computed **client-side**
-by a bitset dynamic program over the proof DAG in file order (7.7 s,
-`axiomtrace/closure.py`) and written back as properties. They are then cross-checked
-**in the graph** (Cypher `SHORTEST` over `USES` agrees with the stored sets on 100/100
-pairs, and on all 126 axioms for `zorn`, below) and **against the official metamath
-program** for all 48,591 theorems. Relate does the storage, traversal, search and
-serving.
+**What is computed where.** Relate computes the axiom closure **in the graph**, with a
+quantified path pattern over `USES`:
+
+- one theorem: `MATCH (t:Theorem {label: 'zorn'})-[:USES]->+(a:Axiom)` — 22 axioms in
+  37 ms in the engine (relate CLI, new process), 7–16 ms warm from Python; the deepest
+  theorem `hlathil` (depth 464, 44 axioms) in 30–150 ms. `axiomtrace axioms <label>`
+  runs this live and prints `in-graph: 22 axioms (9 ms) = stored: 22 (match)`.
+- every theorem: **one Cypher statement** (`axiomtrace verify --in-graph`) walks back
+  from each of the 126 axioms and compares with the stored sets: **126/126 axioms, all
+  1,362,649 theorem–axiom pairs identical**, 45.7 s in the engine (relate CLI) or 60.4 s
+  through Python (`validation/report.md`).
+
+The axiom sets are **also written back as node properties** (`axioms`, `usesChoice`,
+`depth`): a materialized cache, kept because the in-index vector `WHERE` filter
+(`SEARCH ... WHERE t.usesChoice = false`) can only filter on node properties, and
+because a property read is cheaper than a traversal. They are produced by a
+client-side bitset dynamic program over the proof DAG in file order (7.7 s,
+`axiomtrace/closure.py`), which we keep as an **independent second implementation**:
+the in-graph closure and the client DP agree on every pair, and both agree with the
+official metamath program for all 48,591 theorems. What is *not* done in the graph:
+the build-time parsing of `set.mm`, and that DP.
 
 | Relate feature | Command | Output (measured) |
 |---|---|---|
 | Directory store, read-only open | `relate info --database data/axiomtrace` | native directory, parquet, 65,298,298 bytes, 52,364 nodes, 975,116 relationships, 5 indexes |
 | `USES` graph + `COUNT {}` | `relate --read-only --database data/axiomtrace "RETURN COUNT { (:Theorem) } AS theorems, ..."` | 48,591 theorems, 922,775 USES edges |
+| Quantified path pattern `-[:USES]->+` (closure in the graph) | `axiomtrace axioms zorn`; `axiomtrace verify --in-graph` | `in-graph: 22 axioms (9 ms) = stored: 22 (match)`; all theorems: 126/126 axioms, 1,362,649 pairs identical, 45.7 s (engine) |
 | `SHORTEST` path | `axiomtrace why zorn ax-ac2` | `zorn → numth3 → cardeqv → axac3 → ax-ac2`, 4 hops, each hop re-checked as a `USES` edge |
 | Full-text `SEARCH` (BM25, english analyzer) | `axiomtrace search "..." --mode fulltext` | recall@10 40% on 30 questions; ~1.1 s/query |
 | Vector `SEARCH`, INT8, cosine, with in-index `WHERE t.usesChoice = false` | `axiomtrace search "every vector space has a basis"` | `lbsex` (choice: yes) first; recall@10 57%; 0.034 s/query |
@@ -213,7 +228,9 @@ vector search "every vector space has a basis" (8.07 s incl. query embedding)   
 │ 5 │ islbs2  │ 0.9062 │ no     │ An equivalent formulation of the basis predicate in a vector space: ...
 ```
 
-More commands: `axiomtrace axioms 2p2e4` (15 axioms), `compare canth fta`,
+More commands: `axiomtrace axioms 2p2e4` (15 axioms; computed live in the graph and compared
+with the stored set, `--stored` skips the live query), `verify --in-graph` (all theorems,
+about a minute), `compare canth fta`,
 `alt zorn` (choice-free look-alikes: `zorng`, `zorn2g`), `constraint-demo`;
 every query command takes `--json` (labels, URLs, chain, oracle status).
 
@@ -272,6 +289,7 @@ All numbers from `validation/report.md` / `data/meta.json`.
 | Oracle, random 200 (seed 20261207) | ax-* **200/200**, df-* **200/200** |
 | Oracle, stratified 500 (200 random + 100 choice + 100 mathbox + 100 deepest) | ax-* **500/500**, df-* **500/500** |
 | Oracle, every theorem | ax-* **48,591/48,591**, df-* **48,591/48,591** |
+| In-graph closure of every theorem vs stored sets (`axiomtrace verify --in-graph`, one Cypher statement) | **126/126** axioms, **1,362,649/1,362,649** theorem–axiom pairs identical; 45.7 s engine (relate CLI), 60.4 s via Python |
 | FR-21 in-graph cross-check (50 reachable + 50 unreachable pairs, Cypher `SHORTEST 1`) | **100/100** agree; mean 0.002 s, max 0.153 s |
 | `why` chains for 20 theorems using `ax-ac2` (Go/No-Go 4) | 20/20 found, all < 5 s (max 0.14 s); longest chain 10 hops; every hop a parser `USES` edge |
 | `2p2e4` smoke test | 15 axioms, equal to oracle |
@@ -296,7 +314,23 @@ relate --read-only --database data/axiomtrace "MATCH (t:Theorem {label: 'zorn'})
 ```
 
 (3.9 s on the fresh clone.) The same check on 100 random (theorem, axiom) pairs runs in
-`axiomtrace verify` (FR-21 row above).
+`axiomtrace verify` (FR-21 row above). **For all theorems at once** (needs only the
+store, read-only, about a minute):
+
+```sh
+axiomtrace verify --in-graph
+```
+
+```text
+126/126 axioms identical; theorem-axiom pairs: in graph 1,362,649, stored 1,362,649, in both 1,362,649; 60.4 s
+```
+
+The statement (also usable with plain `relate ... --timeout 300`; it is printed by
+`axiomtrace verify --in-graph --json` and defined in `axiomtrace/query.py`) walks
+*backwards* from each axiom — `MATCH (a)<-[:USES]-+(t:Theorem)` inside
+`CALL (a) { ... }` — and compares with the stored sets. Anchor such queries at the
+named axiom or theorem: the same reachability written from the unbound theorem side
+(`MATCH (t:Theorem)-[:USES]->+(a {label: ...})`) timed out at 60 s in our tests.
 
 ## 7. Search evaluation
 
@@ -379,6 +413,24 @@ Two read-only MCP servers over the same store (they can run at the same time).
 |---|---|---|
 | Native | `relate serve --database data/axiomtrace --mcp stdio --read-only` | `get_schema`, `read_cypher` (writes and DDL refused) |
 | Wrapper | `axiomtrace-mcp --store data/axiomtrace` (after `pip install .`) | `search_theorems`, `axiom_footprint`, `why_axiom`, `compare_footprints`, `alternatives_without`, `validation_status` — verifiable-answer JSON, k ≤ 50, 10 s timeout per call, theorem text marked as untrusted data |
+
+**Cypher templates for the native `read_cypher` tool** (an AI host can compute
+closures in the graph itself; replace the labels). Run through `relate serve --mcp
+stdio --read-only` from the Python `mcp` client on 2026-12-06:
+
+```cypher
+// which axioms does a theorem use, computed live, and does it match the stored set? (0.51 s round trip)
+MATCH (t:Theorem {label: 'zorn'})-[:USES]->+(a:Axiom)
+WITH t, collect(DISTINCT a.label) AS live
+RETURN size(live) AS in_graph, t.axiomCount AS stored, all(x IN live WHERE x IN t.axioms) AS same_set, live AS axioms
+// why: one shortest proof chain to an axiom
+MATCH p = SHORTEST 1 (t:Theorem {label: 'zorn'})-[:USES]->+(a:Axiom {label: 'ax-ac2'})
+RETURN [n IN nodes(p) | n.label] AS chain
+```
+
+Anchor every path at a named node, and to ask "does X reach Y" use `SHORTEST 1`: a plain
+`MATCH (x {label: 'zorn'})-[:USES]->+(y {label: 'ax-ac2'}) RETURN count(*)` enumerates
+all paths and hit the server's 30 s timeout in our test.
 
 **Verified path (no API key, no LLM):** `python scripts/mcp_demo.py --all` runs the
 official Python `mcp` client against both servers over stdio and answers the example

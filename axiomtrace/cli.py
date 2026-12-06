@@ -173,7 +173,7 @@ def cmd_axioms(args):
     from .query import open_store
     conn = open_store()
     try:
-        out = answer.footprint(conn, args.label)
+        out = answer.footprint(conn, args.label, live=not args.stored)
     finally:
         conn.close()
     if "error" in out:
@@ -183,6 +183,15 @@ def cmd_axioms(args):
         return
     print(f"{args.label}: {out['axiom_count']} axioms, {out['definition_count']} definitions, "
           f"uses choice: {out['answer']}  {out['theorem']['url']}")
+    g = out.get("in_graph")
+    if g:
+        ms = g["seconds"] * 1000
+        if g["matches_stored"]:
+            print(f"in-graph: {g['axiom_count']} axioms ({ms:.0f} ms) = stored: {g['stored_count']} (match)")
+        else:
+            print(f"in-graph: {g['axiom_count']} axioms ({ms:.0f} ms) != stored: {g['stored_count']} "
+                  f"(MISMATCH; only in graph: {' '.join(g['only_in_graph']) or '-'}; "
+                  f"only stored: {' '.join(g['only_stored']) or '-'})")
     print(f"oracle: {out['evidence']['oracle_match']} ({out['evidence']['oracle']})")
     _table(f"ax-* used by {args.label}", ["axiom", "url"], [(ax, URL.format(ax)) for ax in out["axioms"]])
     if out["chain"]:
@@ -339,9 +348,44 @@ def cmd_constraint_demo(args):
     _say(f"{C.summary_line(res)}   ({mode}, live from data/axiomtrace, {res['seconds']} s)")
 
 
+def cmd_verify_in_graph(args):
+    """Recompute every theorem's axiom set inside Relate (one Cypher statement) and
+    compare it pair by pair with the stored t.axioms. Read-only; ~50 s."""
+    from .query import VERIFY_IN_GRAPH_CYPHER, open_store, verify_in_graph
+    print("running one Cypher statement over all axioms (reverse USES reachability from each "
+          "Axiom, compared with the stored t.axioms); takes about a minute ...", flush=True)
+    conn = open_store()
+    try:
+        r = verify_in_graph(conn)
+    finally:
+        conn.close()
+    ok = r["identical"] == r["axioms"] and r["pairs_in_graph"] == r["pairs_stored"] == r["pairs_agree"]
+    r.update(allIdentical=ok, cypher=VERIFY_IN_GRAPH_CYPHER)
+    if args.json:
+        _print_json(r)
+    else:
+        print(f"{r['identical']}/{r['axioms']} axioms identical; theorem-axiom pairs: "
+              f"in graph {r['pairs_in_graph']:,}, stored {r['pairs_stored']:,}, "
+              f"in both {r['pairs_agree']:,}; {r['seconds']} s"
+              + ("" if ok else f"; MISMATCHED axioms: {' '.join(r['mismatched'])}"))
+    if not args.no_record:
+        import datetime
+        import platform
+        rec = {k: r[k] for k in ("axioms", "identical", "pairs_in_graph", "pairs_stored",
+                                 "pairs_agree", "mismatched", "seconds", "allIdentical")}
+        rec.update(measuredAt=datetime.datetime.now().astimezone().isoformat(timespec="seconds"),
+                   platform=platform.platform(), via="relate-db (Python, embedded, read-only)")
+        update_meta(inGraphVerify=rec)
+        report.write()
+    if not ok:
+        sys.exit(1)
+
+
 def cmd_verify(args):
     from . import verify
     from .query import open_store
+    if args.in_graph:
+        return cmd_verify_in_graph(args)
     records = closure_mod.read_records(PARSED_PATH)
     closure = closure_mod.read_rows(CLOSURE_PATH)
     theorems = [r for r in records if r["cls"] == "Theorem"]
@@ -430,8 +474,11 @@ def main(argv=None):
     p = sub.add_parser("stats", help="node/edge counts of the store")
     p.add_argument("--json", action="store_true")
     p.set_defaults(fn=cmd_stats)
-    p = sub.add_parser("axioms", help="axioms a theorem depends on (verifiable answer)")
+    p = sub.add_parser("axioms", help="axioms a theorem depends on: computed live in the graph "
+                                      "and compared with the stored set")
     p.add_argument("label")
+    p.add_argument("--stored", action="store_true",
+                   help="only read the stored (materialized) set; skip the live graph query")
     p.add_argument("--json", action="store_true")
     p.set_defaults(fn=cmd_axioms)
     p = sub.add_parser("why", help="shortest USES chain(s) from a theorem to an axiom")
@@ -478,6 +525,12 @@ def main(argv=None):
     p.add_argument("--all", action="store_true", help="every $p label in the oracle file")
     p.add_argument("--no-checks", action="store_true", help="do not write (:Check) nodes")
     p.add_argument("--skip-graph", action="store_true", help="skip FR-21 in-graph cross-check")
+    p.add_argument("--in-graph", action="store_true",
+                   help="recompute ALL axiom sets in Relate (one Cypher statement, ~1 min) and "
+                        "compare with the stored sets; needs only the store")
+    p.add_argument("--no-record", action="store_true",
+                   help="with --in-graph: do not write the result to data/meta.json")
+    p.add_argument("--json", action="store_true", help="with --in-graph: JSON output")
     p.set_defaults(fn=cmd_verify)
     args = ap.parse_args(argv)
     args.fn(args)

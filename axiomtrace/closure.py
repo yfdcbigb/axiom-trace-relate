@@ -4,8 +4,12 @@ Metamath requires every referenced statement to appear earlier in the file, so
 file order is a topological order of the USES graph.  One pass in file order
 with Python ints as bitsets gives, for each `|-` assertion, the set of
 `|-` $a statements (ax-*, df-*, other) it ultimately rests on.  This is the
-client-side computation; the graph store is then used to explain and spot-check
-it (SHORTEST paths over USES, see verify.py).
+client-side implementation; its result is written back as node properties (a
+materialized cache: the in-index vector WHERE filter can only use node
+properties).  Relate computes the same closure in the graph with a quantified
+path pattern (query.CLOSURE_CYPHER, query.VERIFY_IN_GRAPH_CYPHER; `axiomtrace
+axioms`, `axiomtrace verify --in-graph`); the two implementations agree on every
+theorem-axiom pair, and both agree with metamath-exe.
 """
 import json
 import time
