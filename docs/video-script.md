@@ -20,11 +20,11 @@ recognisable.)
 | 0:55–1:15 | **Claude Code (recorded by the user)** → browser | see "MCP segment" below | tool call `axiom_footprint` / `why_axiom`; JSON `"answer": "yes"`, chain of 4 hops, `"oracle_match": "match"`; browser: zorn page, "This proof depends on axioms:" list contains `ax-ac2` (22 axioms, same as our 22) | A verifiable answer for an AI assistant — checked against Metamath's own page. |
 | 1:15–1:25 | Terminal | `axiomtrace alt zorn` then `axiomtrace constraint-demo` (show only its last line, or overlay it) | `zorng` 0.9906, `zorn2g` 0.9203 (both choice: no); bottom line: **"search only: 29/100 use a choice axiom · search + graph filter: 0/100"** | What does it NOT need? Similarity alone can't tell; the graph can. |
 | 1:25–1:37 | Terminal | `axiomtrace verify --stratified --no-checks --skip-graph` | `axMatch 500`, `dfMatch 500` of 500; caption: all 48,591 theorems: 48,591/48,591 equal (`validation/report.md`) | Ground truth comes from Metamath's own program, not from us. |
-| 1:37–1:45 | End card | — | Vector search recall@10 60% · hybrid 47% (30 questions, trend only; `eval/results.md`) · `github.com/yfdcbigb/axiom-trace-relate` · "No API key needed" | Clone, install, run three commands. |
+| 1:37–1:45 | End card | — | Vector search recall@10 57% · hybrid 47% (30 questions, trend only; `eval/results.md`) · `github.com/yfdcbigb/axiom-trace-relate` · "No API key needed" | Clone, install, run three commands. |
 
 Notes on the numbers:
 - Spec 11 asked for the *hybrid* recall@10 on the end card. The measured best mode is vector
-  (60%); hybrid is 47%. Show both, as above, rather than only the better one.
+  (57%); hybrid is 47%. Show both, as above, rather than only the better one.
 - Spec 11 wrote `verify --sample 500`; the implemented equivalent is `--stratified`
   (200 random + 100 choice + 100 mathbox + 100 deepest, seed 20261207). It needs `build/`
   from `scripts/build_all` (present on the development PC). If recording from a fresh clone,
