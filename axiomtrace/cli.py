@@ -1,5 +1,5 @@
 """Command line: axiomtrace fetch|parse|closure|embed|load|stats|axioms|why|paths|impact|compare|search|
-alt|constraint-demo|verify."""
+alt|constraint-demo|verify|explore."""
 import argparse
 import json
 import sys
@@ -523,6 +523,37 @@ def cmd_verify_store(args):
         sys.exit(1)
 
 
+def cmd_explore(args):
+    """Pre-render the curated subgraphs into one self-contained HTML page."""
+    import time
+    from pathlib import Path
+    from . import REPO_ROOT, explore
+    from .query import open_store
+    out = Path(args.html) if args.html else REPO_ROOT / "docs" / "explorer" / "index.html"
+    t0 = time.perf_counter()
+    conn = open_store()
+    try:
+        page, summary = explore.generate(conn, repo_root=REPO_ROOT,
+                                         log=lambda m: print(m, file=sys.stderr))
+    finally:
+        conn.close()
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(page, encoding="utf-8", newline="\n")
+    summary.update(html=str(out), seconds=round(time.perf_counter() - t0, 1))
+    if args.json:
+        _print_json(summary)
+        return
+    for v in summary["views"]:
+        nums = "; ".join(f"{k} {_num_text(x)}" for k, x in list(v["numbers"].items())[:4])
+        _say(f"  {v['id']:<16} {v['nodes']:>4} nodes {v['edges']:>4} edges  {nums}")
+    print(f"wrote {out} ({summary['bytes']:,} bytes, {len(summary['views'])} views, "
+          f"{summary['seconds']} s); open it in a browser, no server needed")
+
+
+def _num_text(v):
+    return f"{v:,}" if isinstance(v, int) and not isinstance(v, bool) else str(v)
+
+
 def cmd_verify(args):
     from . import verify
     from .query import open_store
@@ -702,6 +733,11 @@ def main(argv=None):
                    help="with --in-graph: do not write the result to data/meta.json")
     p.add_argument("--json", action="store_true", help="with --in-graph or --store: JSON output")
     p.set_defaults(fn=cmd_verify)
+    p = sub.add_parser("explore", help="write a self-contained HTML graph explorer (inline SVG, "
+                                       "no server) with subgraphs computed by Cypher in the store")
+    p.add_argument("--html", help="output file (default: docs/explorer/index.html)")
+    p.add_argument("--json", action="store_true", help="print a JSON summary of the views")
+    p.set_defaults(fn=cmd_explore)
     args = ap.parse_args(argv)
     args.fn(args)
 

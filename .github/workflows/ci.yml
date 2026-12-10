@@ -62,7 +62,7 @@ jobs:
           path: .cache/fastembed
           key: fastembed-bge-small-en-v1.5-fastembed0.9.1-${{ runner.os }}
 
-      - name: README (ii) - axiomtrace why / axioms / impact / search / verify --store
+      - name: README (ii) - axiomtrace why / axioms / impact / search / verify --store / explore
         run: bash scripts/ci_quickstart.sh python
 
       - name: Unit tests (the slow all-theorem test stays skipped)

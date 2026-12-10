@@ -71,8 +71,35 @@ def verify_store(text):
         {k: d[k] for k in ("theorems", "axMatch", "dfCountMatch", "axMismatchCount", "seconds")}
 
 
+def explore(text):
+    """`axiomtrace explore --html F --json`: the views' numbers, and F is self-contained."""
+    import re
+    d = json.loads(text)
+    v = {x["id"]: x["stats"] for x in d["views"]}
+    page = open(d["html"], encoding="utf-8").read()
+    urls = re.findall(r"https?://[^\s\"'<>)]+", page)
+    foreign = [u for u in urls if not re.match(r"https://(us\.metamath\.org/mpeuni/|github\.com/)", u)]
+    ok = (len(v) == 9
+          and v["zorn"]["chain"] == ZORN_CHAIN and v["zorn"]["hops"] == 4
+          and (v["zorn"]["nodes"], v["zorn"]["edges"]) == (5, 4)
+          and v["impact-ax-ac2"]["dependents"] == 339 and v["impact-ax-ac2"]["direct"] == 3
+          and v["impact-ax-ac2"]["stored"] == 339 and v["impact-ax-ac2"]["nodes"] == 340
+          and v["zorn-axioms"]["axioms"] == 22 and v["zorn-axioms"]["same"] is True
+          and v["2p2e4"]["axioms"] == 15 and v["2p2e4"]["choice"] == []
+          and (v["dimval"]["nodes"], v["dimval"]["edges"]) == (21, 26)
+          and (v["zorn-vs-zorng"]["a"], v["zorn-vs-zorng"]["b"]) == (22, 21)
+          and v["zorn-vs-zorng"]["only_a"] == ["ax-ac2"]
+          and v["hlathil"]["depth"] == 464 and v["hlathil"]["checked"] == 464
+          and v["impact-ax-groth"]["dependents"] == 22
+          and d["bytes"] < 1_500_000 and urls and not foreign)
+    return ok, {"views": len(v), "zorn_hops": v.get("zorn", {}).get("hops"),
+                "ax-ac2_dependents": v.get("impact-ax-ac2", {}).get("dependents"),
+                "bytes": d["bytes"], "foreign_urls": foreign[:3], "seconds": d.get("seconds")}
+
+
 CHECKS = {f.__name__: f for f in (relate_counts, relate_2p2e4, relate_zorn_chain,
-                                  relate_zorn_closure, why, axioms, impact, search, verify_store)}
+                                  relate_zorn_closure, why, axioms, impact, search, verify_store,
+                                  explore)}
 
 
 def main():

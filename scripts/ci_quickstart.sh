@@ -43,6 +43,12 @@ python)
   # fresh-clone oracle check: every theorem's stored ax-* set vs the committed .gz oracle
   run verify --store
   "$AXIOMTRACE" verify --store --json | check verify_store
+  # the HTML graph explorer (docs/explorer/index.html), regenerated into a temp file
+  start=$SECONDS
+  explorer="${TMPDIR:-/tmp}/axiomtrace-explorer.html"
+  echo "\$ axiomtrace explore --html $explorer --json" >&2
+  "$AXIOMTRACE" explore --html "$explorer" --json | check explore
+  echo "($((SECONDS - start)) s)" >&2
   ;;
 *)
   echo "usage: $0 relate|python" >&2

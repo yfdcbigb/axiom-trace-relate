@@ -27,6 +27,16 @@ modest (best: vector, 57% recall@10 on 30 AI-written questions) and full-text se
 missed its own Go/No-Go threshold (5/10 < 7/10); see [Results](#7-search-evaluation)
 and [Disclosures](#10-disclosures).
 
+### See the graph (no install)
+
+**Graph explorer:** https://yfdcbigb.github.io/axiom-trace-relate/explorer/ (GitHub Pages; the link
+works once Pages is enabled for `/docs` on `main`), or offline: open
+[`docs/explorer/index.html`](docs/explorer/index.html) in any browser. One self-contained page
+(inline SVG, no CDN) with 9 subgraphs that `axiomtrace explore` computed by Cypher in the committed
+store — e.g. the 339 theorems that depend on `ax-ac2`, zorn vs zorng — each with its Cypher and numbers.
+
+![Graph explorer: zorn vs zorng](docs/img/explorer-zorn-vs-zorng.png)
+
 ### Try it in 5 minutes
 
 **(i) relate CLI only, no Python.** Install the relate CLI (the official installer has
@@ -71,6 +81,7 @@ axiomtrace axioms zorn       # 6.4-7.7 s; prints: in-graph: 22 axioms (10 ms) = 
 axiomtrace impact ax-ac2     # 7.3 s; 339 theorems depend on ax-ac2 (8 ms in the graph)
 axiomtrace search "every vector space has a basis" --k 5   # 7.5 s; first run downloads a 65 MB model
 axiomtrace verify --store    # 9.4 s; every theorem's stored ax-* set vs the committed metamath-exe output: 48,591/48,591
+axiomtrace explore           # 5.7 s; regenerates the graph explorer docs/explorer/index.html (--html <file> for elsewhere)
 ```
 
 Times are wall-clock per command on Windows 10 (Xeon E5-2686 v4), store open included.
@@ -713,7 +724,9 @@ The oracle file is regenerated on Linux/macOS with `scripts/oracle_metamath.sh`
 ## 10. Disclosures
 
 - **AI use:** code, documentation, the evaluation questions and this README were
-  written with an AI coding assistant (Claude Code) under the author's direction. The
+  written with an AI coding assistant (Claude Code) under the author's direction; so was the
+  graph explorer (`axiomtrace explore`, `docs/explorer/index.html`), whose page is generated
+  from the store, not drawn by hand. The
   30 + 10 evaluation questions are AI-written. The 30 search questions were audited by a
   separate AI pass (`eval/question-audit.md`: 17 ok, 9 minor, 4 problem). The expected
   labels of the 4 problem questions were then fixed and re-scored with no tuning (old
