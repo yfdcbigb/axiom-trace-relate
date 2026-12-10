@@ -63,8 +63,16 @@ def search(text):
     return (len(top) == 5 and top[0] == "lbsex"), top
 
 
+def verify_store(text):
+    d = json.loads(text)
+    return (d["allMatch"] is True and d["theorems"] == 48591 and d["axMatch"] == 48591
+            and d["dfCountMatch"] == 48591 and d["mismatches"] == []
+            and d["missingInOracleCount"] == 0), \
+        {k: d[k] for k in ("theorems", "axMatch", "dfCountMatch", "axMismatchCount", "seconds")}
+
+
 CHECKS = {f.__name__: f for f in (relate_counts, relate_2p2e4, relate_zorn_chain,
-                                  relate_zorn_closure, why, axioms, impact, search)}
+                                  relate_zorn_closure, why, axioms, impact, search, verify_store)}
 
 
 def main():

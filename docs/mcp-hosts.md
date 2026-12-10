@@ -7,7 +7,7 @@ Go/No-Go step 5(d)).
 
 | Server | Command | Tools | Needs |
 |---|---|---|---|
-| Native (layer 1) | `relate serve --database <ABS_PATH>/data/axiomtrace --mcp stdio --read-only` | `get_schema`, `read_cypher` (write and DDL statements are refused; no `write_cypher` in read-only mode) | relate CLI 1.5.0 |
+| Native (layer 1) | `relate serve --database <ABS_PATH>/data/axiomtrace --mcp stdio --read-only` | `get_schema`, `read_cypher` (write and DDL statements are refused; no `write_cypher` in read-only mode) | relate CLI (tested with 1.5.0; the official installer has no version pin and installs the latest release) |
 | Wrapper (layer 2) | `axiomtrace-mcp --store <ABS_PATH>/data/axiomtrace` (or `python -m axiomtrace.mcp_server --store ...`) | `search_theorems`, `axiom_footprint`, `why_axiom`, `compare_footprints`, `alternatives_without`, `validation_status` | `pip install .` (Python 3.11); the first vector search downloads the embedding model (~65 MB) into `.cache/fastembed/` |
 
 Replace `<ABS_PATH>` with the absolute path of your clone. On Windows the relate

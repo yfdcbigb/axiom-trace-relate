@@ -32,12 +32,15 @@ jobs:
           cache: pip
           cache-dependency-path: pyproject.toml
 
-      - name: Install the relate CLI (official installer, latest release)
+      # The official installer has no version pin: it always installs the newest stable
+      # release. Built with relate 1.5.0; quickstart also verified with 1.6.0. The version
+      # actually installed is printed in the next step (no hard version assertion).
+      - name: Install the relate CLI (official installer, installs the latest release)
         run: |
           curl -fsSL https://relatedb.ai/install.sh | sh
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
-      - name: Versions
+      - name: Versions (prints the installed relate CLI version)
         run: |
           uname -a
           python --version
@@ -59,7 +62,7 @@ jobs:
           path: .cache/fastembed
           key: fastembed-bge-small-en-v1.5-fastembed0.9.1-${{ runner.os }}
 
-      - name: README (ii) - axiomtrace why / axioms / impact / search
+      - name: README (ii) - axiomtrace why / axioms / impact / search / verify --store
         run: bash scripts/ci_quickstart.sh python
 
       - name: Unit tests (the slow all-theorem test stays skipped)

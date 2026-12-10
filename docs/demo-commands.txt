@@ -35,9 +35,13 @@ python video/mcp_viewer.py --live
 # filter: the FR-36 line, "without choice": search only 29/100 -> with the graph filter 0/100 (7.7 s)
 axiomtrace constraint-demo
 
-# verify: ground truth from metamath-exe, stratified 500 (3.8 s). Needs build/ from
-# scripts/build_all (present on the development PC); writes no tracked file with --no-checks.
-axiomtrace verify --stratified --no-checks --skip-graph
+# verify: ground truth from metamath-exe on a fresh clone: every theorem's stored ax-* set vs the
+# committed oracle file validation/oracle/metamath_trace_back_raw.txt.gz (needs no build/ and no
+# set.mm; read-only, writes nothing; df-* compared by count only; 9.4 s, 48,591/48,591)
+axiomtrace verify --store
+# The recorded video (2026-12-06) used the build/-dependent stratified 500 instead (3.8 s; needs
+# build/ from scripts/build_all; writes no tracked file with --no-checks):
+# axiomtrace verify --stratified --no-checks --skip-graph
 
 # --- not in the video (kept for reference) ---
 # what does it NOT need? choice-free look-alikes zorng / zorn2g (5.3 s)

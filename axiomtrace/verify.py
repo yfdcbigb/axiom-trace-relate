@@ -17,6 +17,7 @@ import time
 from . import VALIDATION_DIR
 
 ORACLE_RAW = VALIDATION_DIR / "oracle" / "metamath_trace_back_raw.txt"
+ORACLE_GZ = ORACLE_RAW.with_name(ORACLE_RAW.name + ".gz")     # the committed copy
 SAMPLE_LABELS = VALIDATION_DIR / "oracle" / "sample_labels.txt"
 SEED = 20261207
 HEADER_RE = re.compile(r'Statement "([^"]+)" assumes the following axioms')
@@ -180,6 +181,54 @@ def graph_crosscheck(conn, theorems, closure, axiom_labels, n=50, seed=SEED):
         "maxSecondsUnreachable": max(r["seconds"] for r in results if not r["expected"]),
     }
     return summary, results
+
+
+# ---- store-only check (fresh clone: committed store + committed .gz oracle) ----------
+STORE_AXIOMS_CYPHER = ("MATCH (t:Theorem) "
+                       "RETURN t.label AS label, t.axioms AS axioms, t.defCount AS defCount")
+
+
+def read_oracle_gz(path=None):
+    """The committed oracle file (gzip; default ORACLE_GZ). Raises FileNotFoundError if absent."""
+    with gzip.open(path or ORACLE_GZ, "rt", encoding="utf-8", errors="replace") as f:
+        return f.read()
+
+
+def read_store_axioms(conn):
+    """{label: (stored ax-* labels, stored definition count)} for every :Theorem."""
+    return {r["label"]: (list(r["axioms"] or []), r["defCount"])
+            for r in conn.execute(STORE_AXIOMS_CYPHER).fetchall()}
+
+
+def compare_store(stored, oracle, show=20):
+    """Compare every stored theorem with the oracle. The store keeps the ax-* labels
+    (t.axioms) but only the number of definitions (t.defCount), so df-* is compared by
+    count, not as a set."""
+    ax_bad, df_bad, missing = [], [], []
+    for lab in sorted(stored):
+        axioms, def_count = stored[lab]
+        if lab not in oracle:
+            missing.append(lab)
+            continue
+        off_ax, off_df = split_sets(oracle[lab])
+        ours = set(axioms)
+        if ours != off_ax:
+            ax_bad.append({"label": lab, "axOnlyStore": sorted(ours - off_ax),
+                           "axOnlyOracle": sorted(off_ax - ours)})
+        if def_count != len(off_df):
+            df_bad.append({"label": lab, "storeDefCount": def_count,
+                           "oracleDfCount": len(off_df)})
+    checked = len(stored) - len(missing)
+    return {
+        "theorems": len(stored), "checked": checked,
+        "missingInOracle": missing[:show], "missingInOracleCount": len(missing),
+        "axMatch": checked - len(ax_bad), "axMismatchCount": len(ax_bad),
+        "dfCountMatch": checked - len(df_bad), "dfCountMismatchCount": len(df_bad),
+        "oracleBlocks": len(oracle),
+        "oracleOnly": sorted(lab for lab in oracle if lab not in stored),
+        "mismatches": ax_bad[:show], "dfCountMismatches": df_bad[:show],
+        "allMatch": not (ax_bad or df_bad or missing) and checked > 0,
+    }
 
 
 def oracle_provenance():

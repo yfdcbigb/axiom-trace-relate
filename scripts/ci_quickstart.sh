@@ -40,6 +40,9 @@ python)
   "$AXIOMTRACE" impact ax-ac2 --json | check impact
   run search "every vector space has a basis" --k 5
   "$AXIOMTRACE" search "every vector space has a basis" --k 5 --json | check search
+  # fresh-clone oracle check: every theorem's stored ax-* set vs the committed .gz oracle
+  run verify --store
+  "$AXIOMTRACE" verify --store --json | check verify_store
   ;;
 *)
   echo "usage: $0 relate|python" >&2

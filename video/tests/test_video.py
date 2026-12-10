@@ -34,7 +34,7 @@ VERIFIED = {
     "500": [("README.md", "stratified 500"), ("validation/report.md", "ax-* equal: **500/500**")],
     "57%": [("eval/results.md", "| vector | 20% | 40% | 57% |"), ("README.md", "57% recall@10")],
     "47%": [("eval/results.md", "| hybrid (native COMBINE) | 20% | 40% | 47% |")],
-    "30": [("eval/results.md", "30 hand-written questions")],
+    "30": [("eval/results.md", "30 AI-written questions")],
 }
 
 

@@ -465,9 +465,69 @@ def cmd_verify_in_graph(args):
         sys.exit(1)
 
 
+def cmd_verify_store(args):
+    """Fresh-clone check: the committed store against the committed oracle file
+    (validation/oracle/metamath_trace_back_raw.txt.gz). Needs no build/ and no set.mm;
+    opens the store read-only and writes nothing."""
+    import time
+    from . import verify
+    from .query import open_store
+    try:
+        oracle_rel = verify.ORACLE_GZ.relative_to(VALIDATION_DIR.parent).as_posix()
+    except ValueError:                       # a file outside the repository (tests)
+        oracle_rel = str(verify.ORACLE_GZ)
+    t0 = time.perf_counter()
+    try:
+        text = verify.read_oracle_gz()
+    except FileNotFoundError:
+        sys.exit(f"oracle file {oracle_rel} not found")
+    oracle = verify.parse_oracle(text)
+    del text
+    t1 = time.perf_counter()
+    conn = open_store()
+    try:
+        stored = verify.read_store_axioms(conn)
+    finally:
+        conn.close()
+    t2 = time.perf_counter()
+    r = verify.compare_store(stored, oracle)
+    prov = verify.oracle_provenance()
+    r.update(store="data/axiomtrace (read-only)", oracleFile=oracle_rel,
+             oracle=prov["oracle"], oracleVersion=prov["oracleVersion"],
+             definitions="compared by count only: the store keeps t.defCount, not the df-* "
+                         "labels; the df-* set comparison needs build/ (axiomtrace verify --all)",
+             seconds={"oracleParse": round(t1 - t0, 1), "storeRead": round(t2 - t1, 1),
+                      "total": round(time.perf_counter() - t0, 1)})
+    if args.json:
+        _print_json(r)
+    else:
+        s = r["seconds"]
+        print(f"store-only check: {r['store']} vs {oracle_rel} ({r['oracle']}, {r['oracleVersion']})")
+        print(f"ax-* sets: {r['axMatch']:,}/{r['theorems']:,} theorems identical; "
+              f"{r['axMismatchCount']} mismatches, {r['missingInOracleCount']} missing in the oracle"
+              + (f" (e.g. {' '.join(r['missingInOracle'][:5])})" if r["missingInOracle"] else "")
+              + f"; {len(r['oracleOnly'])} oracle blocks not theorems in the store "
+                f"(non-|- $p syntax statements)")
+        for m in r["mismatches"][:10]:
+            print(f"  MISMATCH {m['label']}: only stored {' '.join(m['axOnlyStore']) or '-'}; "
+                  f"only oracle {' '.join(m['axOnlyOracle']) or '-'}")
+        print(f"df-*: count only (the store keeps t.defCount, not the df-* labels): equal for "
+              f"{r['dfCountMatch']:,}/{r['checked']:,}; the df-* set comparison needs build/ "
+              f"(axiomtrace verify --all)")
+        for m in r["dfCountMismatches"][:10]:
+            print(f"  DF COUNT MISMATCH {m['label']}: stored {m['storeDefCount']}, "
+                  f"oracle {m['oracleDfCount']}")
+        print(f"{'ALL MATCH' if r['allMatch'] else 'MISMATCH'}; {s['total']} s "
+              f"(oracle parse {s['oracleParse']} s, store read {s['storeRead']} s); nothing written")
+    if not r["allMatch"]:
+        sys.exit(1)
+
+
 def cmd_verify(args):
     from . import verify
     from .query import open_store
+    if args.store:
+        return cmd_verify_store(args)
     if args.in_graph:
         return cmd_verify_in_graph(args)
     records = closure_mod.read_records(PARSED_PATH)
@@ -635,9 +695,12 @@ def main(argv=None):
     p.add_argument("--in-graph", action="store_true",
                    help="recompute ALL axiom sets in Relate (one Cypher statement, ~1 min) and "
                         "compare with the stored sets; needs only the store")
+    p.add_argument("--store", action="store_true",
+                   help="fresh-clone check: compare the stored ax-* set of EVERY theorem with "
+                        "the committed oracle file (.gz); needs only the store, writes nothing")
     p.add_argument("--no-record", action="store_true",
                    help="with --in-graph: do not write the result to data/meta.json")
-    p.add_argument("--json", action="store_true", help="with --in-graph: JSON output")
+    p.add_argument("--json", action="store_true", help="with --in-graph or --store: JSON output")
     p.set_defaults(fn=cmd_verify)
     args = ap.parse_args(argv)
     args.fn(args)

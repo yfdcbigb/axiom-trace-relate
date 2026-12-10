@@ -29,7 +29,9 @@ and [Disclosures](#10-disclosures).
 
 ### Try it in 5 minutes
 
-**(i) relate CLI only, no Python.** Install the relate CLI 1.5.0 (Windows:
+**(i) relate CLI only, no Python.** Install the relate CLI (the official installer has
+no version pin and always takes the newest release; the project was built with 1.5.0,
+and these 4 commands give the same results with relate CLI 1.5.0 and 1.6.0. Windows:
 `irm https://relatedb.ai/install.ps1 | iex`; Linux/macOS:
 `curl -fsSL https://relatedb.ai/install.sh | sh`, installs to `~/.local/bin`), clone, run:
 
@@ -59,7 +61,7 @@ opening the store): 5.2–5.7 s, 4.4 s, 4.3 s (33 ms in the engine), 4.2–4.3 s
 zorn → ax-ac2 query 2.8 s. (`relate --load` refuses a GitHub *releases* URL in 1.5.0, so
 download first.)
 
-**(ii) Python** (3.11; `pip install .` pulls relate-db, fastembed, mcp, rich):
+**(ii) Python** (3.11; `pip install .` pulls relate-db (pinned to 1.5.0), fastembed, mcp, rich):
 
 ```sh
 python -m venv .venv && .venv\Scripts\activate     # Linux/macOS: source .venv/bin/activate
@@ -68,6 +70,7 @@ axiomtrace why zorn ax-ac2                         # 5.1 s (query 0.17 s)
 axiomtrace axioms zorn       # 6.4-7.7 s; prints: in-graph: 22 axioms (10 ms) = stored: 22 (match)
 axiomtrace impact ax-ac2     # 7.3 s; 339 theorems depend on ax-ac2 (8 ms in the graph)
 axiomtrace search "every vector space has a basis" --k 5   # 7.5 s; first run downloads a 65 MB model
+axiomtrace verify --store    # 9.4 s; every theorem's stored ax-* set vs the committed metamath-exe output: 48,591/48,591
 ```
 
 Times are wall-clock per command on Windows 10 (Xeon E5-2686 v4), store open included.
@@ -296,18 +299,23 @@ the same store: [`docs/img/zorn-ax-ac2-chain.png`](docs/img/zorn-ax-ac2-chain.pn
 
 Prerequisites: Python 3.11 (`pyproject.toml` allows 3.10+, but only 3.11.9 on
 Windows 10 was tested), git.
-The relate CLI 1.5.0 is only needed for the plain-Cypher commands and the native MCP
+The relate CLI is only needed for the plain-Cypher commands and the native MCP
 server (`irm https://relatedb.ai/install.ps1 | iex` on Windows;
-`curl -fsSL https://relatedb.ai/install.sh | sh` on Linux/macOS).
+`curl -fsSL https://relatedb.ai/install.sh | sh` on Linux/macOS). The installer has no
+version pin and installs the latest release; the project was built with relate CLI 1.5.0,
+and the 4 quickstart commands were re-run with 1.6.0 (released 2026-12-08) on Linux against
+an unchanged copy of the store with identical results. The Python side pins
+`relate-db==1.5.0` (`pyproject.toml`).
 
 **Linux, by hand:** a fresh clone on Debian 13 (glibc 2.41, Python 3.11) ran the 4 relate commands (2.3–2.7 s each), `pip install .`, `why / axioms / impact / search`, both MCP servers (`scripts/mcp_demo.py --all`) and the unit tests (66 at that commit, OK), plus a full rebuild from set.mm in 229 s with identical counts: [`docs/linux-check.md`](docs/linux-check.md) (script: `scripts/linux_check.sh`).
 
 CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs the quickstart on
 Ubuntu and macOS on a fresh checkout: it installs the relate CLI with the official
-installer (it takes the latest release, v1.5.0 on 2026-12-06; the version is printed), runs the 4 relate commands above and `axiomtrace why / axioms / impact /
-search` after `pip install .`, asserts their key outputs (`scripts/ci_quickstart.sh`,
+installer (no version pin: it takes the latest release, v1.5.0 on 2026-12-06 and v1.6.0 from 2026-12-08; the version is printed, not asserted), runs the 4 relate commands above and `axiomtrace why / axioms / impact /
+search / verify --store` after `pip install .`, asserts their key outputs (`scripts/ci_quickstart.sh`,
 `scripts/ci_assert.py`: the counts, 2p2e4's 15 axioms, the zorn → ax-ac2 chain, zorn's
-22 axioms in the graph = stored, 339 dependents of ax-ac2, `lbsex` first), then the unit
+22 axioms in the graph = stored, 339 dependents of ax-ac2, `lbsex` first, 48,591/48,591
+stored ax-* sets equal to the oracle), then the unit
 tests. Both script modes passed locally on Windows (Git Bash), and the first GitHub-hosted run
 (run 47614688005, commit 51784f1, 2026-12-06) passed on both ubuntu-latest and macos-latest.
 
@@ -477,9 +485,27 @@ All numbers from `validation/report.md` / `data/meta.json`.
 
 Oracle: metamath-exe commit `580b4bd5ae6f2a0d746398b0033cddccba1b418b`
 ("Metamath - Version 0.200.pre 17-Aug-2026"), `show trace_back <label> /axioms /essential`,
-same set.mm commit (`scripts/oracle_metamath.sh`). Re-run the comparison yourself
-(needs `build/` from a rebuild): `axiomtrace verify --stratified --no-checks --skip-graph`
-→ 500/500 (3.8 s, run 2026-12-05).
+same set.mm commit (`scripts/oracle_metamath.sh`).
+
+**Re-run the oracle comparison on a fresh clone** (needs only the committed store and the
+committed oracle file `validation/oracle/metamath_trace_back_raw.txt.gz`; no `build/`,
+no set.mm; opens the store read-only and writes nothing; exits non-zero on a mismatch;
+asserted in CI):
+
+```sh
+axiomtrace verify --store
+```
+
+```text
+ax-* sets: 48,591/48,591 theorems identical; 0 mismatches, 0 missing in the oracle; 4 oracle blocks not theorems in the store (non-|- $p syntax statements)
+df-*: count only (the store keeps t.defCount, not the df-* labels): equal for 48,591/48,591; the df-* set comparison needs build/ (axiomtrace verify --all)
+ALL MATCH; 8.9 s (oracle parse 0.8 s, store read 6.0 s); nothing written
+```
+
+It compares the full ax-* set of every theorem. Definitions can be compared only by count
+from the store alone (the df-* labels are not stored); the df-* *set* rows above come from
+the full pipeline: `axiomtrace verify --stratified --no-checks --skip-graph` (needs
+`build/` from a rebuild) → 500/500 (3.8 s, run 2026-12-05).
 
 **In-graph reachability check (G2).** The stored axiom set of a theorem can be checked
 against the graph itself: for every one of the 126 axioms, is it reachable over `USES`
