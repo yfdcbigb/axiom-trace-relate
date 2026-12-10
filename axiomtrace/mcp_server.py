@@ -1,11 +1,11 @@
-"""FR-52/53, spec 10.2: `axiomtrace-mcp`, a thin read-only MCP server (stdio).
+"""`axiomtrace-mcp`, a thin read-only MCP server (stdio) over the Axiom Trace store.
 
-Tools (spec 10.2): search_theorems, axiom_footprint, why_axiom, impact,
+Tools: search_theorems, axiom_footprint, why_axiom, impact,
 compare_footprints, alternatives_without, validation_status. Every answer is
-a JSON object in the "verifiable answer" format of spec 10.3 (labels + Metamath
-Proof Explorer URLs + evidence: hop re-check and oracle status).
+a JSON object in the "verifiable answer" format built by axiomtrace/answer.py
+(labels + Metamath Proof Explorer URLs + evidence: hop re-check and oracle status).
 
-Safety (FR-53, spec 10.7): the store is opened read-only (no write tools, no
+Safety: the store is opened read-only (no write tools, no
 Cypher pass-through); result sizes are capped (k <= MAX_K, chains <= 5); every
 call runs with a TIMEOUT_S timeout; theorem descriptions are returned as data
 in `text` fields and the tool descriptions say so.

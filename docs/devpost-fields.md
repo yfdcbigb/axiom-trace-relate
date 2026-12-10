@@ -1,8 +1,22 @@
 # Devpost fields (draft for the owner to paste)
 
-Draft written 2026-12-06. Every number is from `README.md` / `validation/report.md` /
-`eval/results.md`. Items marked **[CHECK]** need the owner's confirmation before
-submitting.
+Draft written 2026-12-06, updated 2026-12-11 (graph explorer, `verify --store`,
+`audit-claims`, vector index wording, relate 1.6.0). Every number is from `README.md` /
+`validation/report.md` / `eval/results.md` / `eval/claims-audit.md`. Items marked
+**[CHECK]** need the owner's confirmation before submitting.
+
+### 60-second try (paste at the top of the description)
+
+```sh
+curl -fsSL https://relatedb.ai/install.sh | sh    # relate CLI; Windows: irm https://relatedb.ai/install.ps1 | iex
+git clone https://github.com/yfdcbigb/axiom-trace-relate.git && cd axiom-trace-relate
+relate --read-only --database data/axiomtrace --timeout 60 "MATCH p = SHORTEST 1 (t:Theorem {label: 'zorn'})-[:USES]->+(a:Axiom {label: 'ax-ac2'}) RETURN [n IN nodes(p) | n.label] AS chain, length(p) AS hops"
+```
+
+Expected: `["zorn", "numth3", "cardeqv", "axac3", "ax-ac2"]`, 4 hops (about 4 s, mostly
+opening the store; 33 ms in the engine). Built with relate CLI 1.5.0; the installer has no
+version pin, and 1.6.0 gives the same results. No install at all: the graph explorer,
+https://yfdcbigb.github.io/axiom-trace-relate/explorer/
 
 ---
 
@@ -48,6 +62,19 @@ lemma brings each one in, and there is no query interface.
 - **For AI assistants:** two read-only MCP servers over the same store (Relate's native
   `relate serve --mcp --read-only`, and a wrapper with seven task tools whose answers carry
   labels, URLs and evidence). Verified in a headless Claude Code session.
+- **See it without installing:** `axiomtrace explore` writes a self-contained HTML graph
+  explorer (inline SVG, no CDN) with 9 subgraphs computed by Cypher in the committed store,
+  e.g. the 339 theorems that depend on `ax-ac2`, and zorn vs zorng. Online:
+  https://yfdcbigb.github.io/axiom-trace-relate/explorer/ ; offline:
+  `docs/explorer/index.html`.
+- **Audit set.mm's own comments:** set.mm comments make axiom claims in English ("This
+  theorem does not depend on the Axiom of Choice.", "Avoid ax-13."). `axiomtrace
+  audit-claims` extracts them with rules and checks them against the graph: 1,886 claims
+  extracted, 1,740 audited, 1,716 consistent with the graph, 24 inconsistent; for every
+  contradicted "does not require" claim it shows the SHORTEST `USES` chain to the axiom. The 24 were classified by an AI assistant
+  (10 wording or scope cases, 14 where the comment and the current proof disagree) and have
+  not been reviewed by a human (`eval/claims-audit.md`). We do not claim that set.mm has
+  errors.
 
 ### What connects to what
 
@@ -59,14 +86,17 @@ answer to "which axioms"; a path in it is the answer to "why".
 ### Is it correct?
 
 The axiom set of every one of the 48,591 theorems equals the output of the official
-`metamath-exe show trace_back /axioms /essential` (48,591/48,591). Inside Relate, one
+`metamath-exe show trace_back /axioms /essential` (48,591/48,591). Anyone can re-run this
+on a fresh clone with `axiomtrace verify --store` (store and committed oracle output only,
+read-only, ~9 s; asserted in CI on Ubuntu and macOS). Inside Relate, one
 Cypher statement recomputes the closure of every theorem from the 126 axioms and finds
 all 1,362,649 theorem–axiom pairs identical to the stored sets (126/126 axioms).
 
 ### Honest limits
 
 Search recall is modest: vector search finds an acceptable theorem in the top 10 for
-57% of 30 AI-written questions; full-text search missed its own threshold (5/10 < 7/10).
+57% of 30 AI-written questions; full-text search missed the threshold we set before
+measuring (5/10 < 7/10).
 The audience is narrow: Metamath contributors and readers, set-theory teachers, and AI
 tools that work with formal libraries.
 
@@ -74,7 +104,7 @@ tools that work with formal libraries.
 
 ## Built with
 
-Relate (relate CLI 1.5.0, `relate-db` 1.5.0 Python package), Python 3.11, Cypher,
+Relate (relate CLI 1.5.0, quickstart re-checked with 1.6.0; `relate-db` 1.5.0 Python package), Python 3.11, Cypher,
 fastembed + BAAI/bge-small-en-v1.5, MCP (official Python SDK), rich, numpy, Metamath
 `set.mm`, metamath-exe (validation only).
 
@@ -85,9 +115,9 @@ fastembed + BAAI/bge-small-en-v1.5, MCP (official Python SDK), rich, numpy, Meta
 | **Directory store** (persistent, committed to the repo: `data/axiomtrace/`, 65.3 MB Parquet), opened read-only by several processes at once | everything |
 | **Embedded Python API** (`relate-db` 1.5.0, `relate.connect(..., read_only=True)`) | the `axiomtrace` CLI and MCP wrapper |
 | **relate CLI** (`relate --read-only --database ... "<Cypher>"`, `relate info`, `relate clone` for compaction during the build) | README commands, build |
-| **Cypher**: `MATCH`, `COUNT {}`, `CALL (x) { ... }` subqueries, **quantified path patterns** (`-[:USES]->+`) for forward and reverse reachability, **`SHORTEST 1`** paths | closure, `why`, in-graph verification |
+| **Cypher**: `MATCH`, `COUNT {}`, `CALL (x) { ... }` subqueries, **quantified path patterns** (`-[:USES]->+`) for forward and reverse reachability, **`SHORTEST 1`** paths | closure, `why`, `impact`, in-graph verification, `explore`, `audit-claims` |
 | **Full-text index** (BM25, english analyzer) and `SEARCH` | `search --mode fulltext` |
-| **Vector index** (INT8, cosine) with an in-index `WHERE` filter on graph-derived node properties | default search, `alt`, `constraint-demo` |
+| **Vector index** `theorem_vec` (HNSW, cosine, BINARY quantization: Relate's default, see `data/axiomtrace/manifest.json`) over a 384-d INT8 `embedding` property, with an in-index `WHERE` filter on graph-derived node properties | default search, `alt`, `constraint-demo` |
 | **Hybrid search** `COMBINE ... USING WRRF` (preview feature `hybrid-search`) | `search --mode hybrid` |
 | **MCP server** `relate serve --mcp stdio --read-only` (tools `get_schema`, `read_cypher`; writes refused) | AI assistant access |
 
@@ -102,7 +132,7 @@ Licenses as declared in package metadata / repository license files, checked
 |---|---|---|
 | Metamath `set.mm`, commit `e8e63547` | the dataset | CC0 1.0 (stated in the `set.mm` header; GitHub reports "NOASSERTION" for the repo) |
 | metamath-exe, commit `580b4bd5` | validation oracle only, built from source on Linux | GPL-2.0 (GitHub license API) |
-| relate CLI 1.5.0 / `relate-db` 1.5.0 | database | Apache-2.0 (CLI `--version`; package classifier) |
+| relate CLI 1.5.0 (quickstart also checked with 1.6.0) / `relate-db` 1.5.0 | database | Apache-2.0 (CLI `--version`; package classifier) |
 | fastembed 0.9.1 | embeddings | Apache-2.0 |
 | BAAI/bge-small-en-v1.5 (ONNX `Qdrant/bge-small-en-v1.5-onnx-Q`) | embedding model | MIT (Hugging Face model card metadata, both repos) |
 | onnxruntime 1.32.0 | model runtime (fastembed dependency) | MIT |
@@ -118,7 +148,11 @@ optional LLM study in `eval/llm-study/` needs Anthropic access).
 ## AI tools used (required)
 
 Code, documentation, the evaluation questions and the audit of the 30 search questions
-were written with Claude Code (Anthropic) under the author's direction. The 30 + 10
+were written with Claude Code (Anthropic) under the author's direction. So were the graph
+explorer (`axiomtrace explore`; the page is generated from the store, not drawn by hand)
+and the claim audit (`axiomtrace audit-claims`); the classification of the audit's 24
+inconsistencies (`eval/claims-audit.md`) is an AI judgment that has not been reviewed by a
+human. The 30 + 10
 evaluation questions are AI-written and were not reviewed by a human; the question
 audit was a separate AI pass (`eval/question-audit.md`). The demo video's subtitles
 were written with AI help. Every frame of the demo video is real output of the project
@@ -152,8 +186,10 @@ output of the project; no AI voice.
 - Repository: https://github.com/yfdcbigb/axiom-trace-relate (public; topics `relate` and
   `relate-neo4j-hackathon` confirmed with `gh repo view` on 2026-12-06)
 - Single-file store (no clone): https://github.com/yfdcbigb/axiom-trace-relate/releases/tag/store-v1
-- CI (Ubuntu + macOS quickstart): https://github.com/yfdcbigb/axiom-trace-relate/actions
-- Video: https://youtu.be/KrArdp0DT78
+- Graph explorer (GitHub Pages, no install): https://yfdcbigb.github.io/axiom-trace-relate/explorer/
+  **[CHECK]** that Pages is enabled for `/docs` on `main` and the link opens.
+- CI (Ubuntu + macOS quickstart, including `verify --store`): https://github.com/yfdcbigb/axiom-trace-relate/actions
+- Video (under 2 minutes, 1:55): https://youtu.be/KrArdp0DT78
 - Screenshots (frames of the demo video, 1920×1080, in `docs/screenshots/`):
   `1-why-zorn-ax-ac2.png`, `2-axioms-zorn-in-graph.png`, `3-claude-code-mcp.png`,
   `4-constraint-demo-without-choice.png`, `5-verify-metamath-exe.png` (screenshot 5 shows a

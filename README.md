@@ -1,49 +1,82 @@
 # Axiom Trace
 
+**Which axioms does this theorem really need, and why?** Axiom Trace turns the 48,591 machine-checked
+theorems of Metamath's `set.mm` into a [Relate](https://relatedb.ai) graph and answers with Cypher,
+checked against Metamath's own program for every theorem.
+
 [![CI](https://github.com/yfdcbigb/axiom-trace-relate/actions/workflows/ci.yml/badge.svg)](https://github.com/yfdcbigb/axiom-trace-relate/actions/workflows/ci.yml)
+· **Demo video, under 2 minutes (1:55):** https://youtu.be/KrArdp0DT78
 
-**Demo video (1:54):** https://youtu.be/KrArdp0DT78
+### In one minute
 
-**Which axioms does this theorem really need?** Axiom Trace turns the 48,591
-machine-checked theorems of Metamath's `set.mm` into a [Relate](https://relatedb.ai)
-graph of who-uses-whom, so you can ask which axioms a theorem rests on, *why* (the
-shortest proof chain to that axiom), what depends on an axiom or lemma, and which
-similar theorems avoid it — from plain
-`relate` Cypher, a Python CLI, or an AI assistant over MCP.
-
-**How we use Relate, and why**
-
-| | |
-|---|---|
-| Mode | **Directory store** `data/axiomtrace/` (65.3 MB Parquet, committed). Why: the finished graph comes with the clone (no `set.mm` download, no build, no API key); every file is < 50 MB, so it fits in git; several read-only processes (relate CLI, Python, two MCP servers) can open it at once (tested). |
-| Graph | 48,591 `:Theorem`, 126 `:Axiom`, 1,480 `:Definition` nodes; 922,775 `USES` edges (the proof of A uses B); 1,966 `:Section` nodes; provenance (`:Build`, `:Check`). |
-| What Relate does | Axiom closure with a quantified path pattern (`-[:USES]->+`, Zorn's lemma: 22 axioms in 37 ms in the engine; all 48,591 theorems in one statement, 45.7 s, every pair identical to the stored sets); proof chains with `SHORTEST`; impact analysis by reverse reachability (what depends on `ax-ac2`: 339 theorems in 8 ms); full-text and INT8 vector `SEARCH` with an in-index graph filter; read-only MCP (`relate serve`); embedded `relate-db` from Python. |
-| Why a graph | "Which axioms" is a transitive closure over 922,775 proof edges, and "why" is a path. Similarity search can find look-alike theorems but cannot say which of them avoid an axiom. |
-
-Checked against Metamath's own program: the axiom set of every one of the 48,591
-theorems equals `metamath-exe show trace_back /axioms /essential`
-([`validation/report.md`](validation/report.md)). Honest limits: search recall is
-modest (best: vector, 57% recall@10 on 30 AI-written questions) and full-text search
-missed its own Go/No-Go threshold (5/10 < 7/10); see [Results](#7-search-evaluation)
-and [Disclosures](#10-disclosures).
+- **The question.** For any theorem: which axioms its proof rests on, *why* (the shortest proof chain
+  to that axiom), what depends on an axiom or lemma, and which look-alike theorems avoid it.
+  Zorn's lemma gets choice via `zorn → numth3 → cardeqv → axac3 → ax-ac2` (4 hops).
+- **What Relate does.** It holds the whole proof graph (48,591 `:Theorem`, 126 `:Axiom`, 1,480
+  `:Definition` nodes, 922,775 `USES` edges) and does the work: closures with `-[:USES]->+`, chains
+  with `SHORTEST`, "what depends on X" by reverse reachability, vector `SEARCH` filtered by the graph.
+- **Proof it's right.** Every theorem's axiom set equals `metamath-exe show trace_back` (48,591/48,591;
+  `axiomtrace verify --store` re-checks it on a fresh clone, in CI), and one Cypher statement
+  recomputes all 1,362,649 theorem–axiom pairs in the graph: all identical.
 
 ### See the graph (no install)
 
-**Graph explorer:** https://yfdcbigb.github.io/axiom-trace-relate/explorer/ (GitHub Pages; the link
-works once Pages is enabled for `/docs` on `main`), or offline: open
-[`docs/explorer/index.html`](docs/explorer/index.html) in any browser. One self-contained page
-(inline SVG, no CDN) with 9 subgraphs that `axiomtrace explore` computed by Cypher in the committed
-store — e.g. the 339 theorems that depend on `ax-ac2`, zorn vs zorng — each with its Cypher and numbers.
+**[Graph explorer](https://yfdcbigb.github.io/axiom-trace-relate/explorer/)** (GitHub Pages, once enabled
+for `/docs` on `main`; offline: open [`docs/explorer/index.html`](docs/explorer/index.html)): one self-contained page (inline
+SVG, no CDN) with 9 subgraphs that `axiomtrace explore` computed by Cypher in the committed store —
+e.g. the 339 theorems that depend on `ax-ac2`, zorn vs zorng — each with its Cypher and numbers.
 
 ![Graph explorer: zorn vs zorng](docs/img/explorer-zorn-vs-zorng.png)
 
+### 60-second try
+
+```sh
+curl -fsSL https://relatedb.ai/install.sh | sh    # relate CLI; Windows: irm https://relatedb.ai/install.ps1 | iex
+git clone https://github.com/yfdcbigb/axiom-trace-relate.git && cd axiom-trace-relate
+relate --read-only --database data/axiomtrace --timeout 60 "MATCH p = SHORTEST 1 (t:Theorem {label: 'zorn'})-[:USES]->+(a:Axiom {label: 'ax-ac2'}) RETURN [n IN nodes(p) | n.label] AS chain, length(p) AS hops"
+```
+
+```text
+| chain                                            | hops |
+| ["zorn", "numth3", "cardeqv", "axac3", "ax-ac2"] | 4    |
+```
+
+About 4 s, mostly opening the store (33 ms in the engine). Built with relate CLI 1.5.0; the installer
+has no version pin, and 1.6.0 gives the same results. On Linux/macOS it installs to `~/.local/bin`.
+
+## Use case
+
+**Who benefits.** *Metamath readers and maintainers*: "does this use choice or `ax-groth`, and through
+which lemma?", "what needs a new proof if I retire this lemma?" — the Metamath site lists a theorem's
+axioms, but not which lemma brings each one in, and has no query interface. *AI assistants for formal
+math*: real lemma names and checkable answers over MCP instead of guesses
+([study](#2-use-case-details-and-evidence)).
+
+**Evidence from set.mm itself.** Its comments make axiom claims in English ("This theorem does not
+depend on the Axiom of Choice.", "Avoid ax-13."). `axiomtrace audit-claims` checked **1,886 such
+claims** against the graph: 1,716 of the 1,740 it could audit agree, **24 disagree** with the current
+proofs; for a wrong "does not require" it prints the `USES` chain that brings the axiom in
+([`eval/claims-audit.md`](eval/claims-audit.md); AI-classified, not reviewed by a human).
+
+## How it uses Relate
+
+- **Mode: directory store**, `data/axiomtrace/` (65.3 MB Parquet, committed to git).
+- **Why this mode:** the finished graph comes with the clone (no set.mm download, no build, no API
+  key); every file is < 50 MB, so it fits in plain git; several read-only processes (relate CLI,
+  Python, two MCP servers) open it at once (tested).
+- **What the graph models:** "the proof of A uses B" as a `USES` edge between theorems, axioms and
+  definitions, plus sections and provenance. "Which axioms" is the closure of `USES` down to `:Axiom`
+  nodes, "why" is a path in it; similarity search alone cannot say which look-alikes avoid an axiom.
+
+More: [section 3](#3-how-it-uses-relate-details) (capability → command → measured output),
+[`docs/graph-model.md`](docs/graph-model.md) (schema, diagrams). Honest limits: search recall is
+modest (best: vector, 57% recall@10 on 30 AI-written questions); full-text search missed the
+threshold we set before measuring (5/10 < 7/10) — [section 7](#7-search-evaluation).
+
 ### Try it in 5 minutes
 
-**(i) relate CLI only, no Python.** Install the relate CLI (the official installer has
-no version pin and always takes the newest release; the project was built with 1.5.0,
-and these 4 commands give the same results with relate CLI 1.5.0 and 1.6.0. Windows:
-`irm https://relatedb.ai/install.ps1 | iex`; Linux/macOS:
-`curl -fsSL https://relatedb.ai/install.sh | sh`, installs to `~/.local/bin`), clone, run:
+**(i) relate CLI only, no Python.** With the relate CLI installed as above (the project was
+built with 1.5.0; these 4 commands give the same results with 1.5.0 and 1.6.0), clone and run:
 
 ```sh
 git clone https://github.com/yfdcbigb/axiom-trace-relate.git && cd axiom-trace-relate
@@ -87,8 +120,8 @@ axiomtrace explore           # 5.7 s; regenerates the graph explorer docs/explor
 Times are wall-clock per command on Windows 10 (Xeon E5-2686 v4), store open included.
 Details and real output: [4 Setup and run](#4-setup-and-run).
 
-Contents: [1 Pitch](#1-axiom-trace-in-one-paragraph) · [2 Use case](#2-use-case) ·
-[3 How it uses Relate](#3-how-it-uses-relate) · [4 Setup and run](#4-setup-and-run) ·
+Contents: [1 Pitch](#1-axiom-trace-in-one-paragraph) · [2 Use case: details and evidence](#2-use-case-details-and-evidence) ·
+[3 How it uses Relate: details](#3-how-it-uses-relate-details) · [4 Setup and run](#4-setup-and-run) ·
 [5 Where the data lives](#5-where-the-data-lives) · [6 Validation](#6-validation) ·
 [7 Search evaluation](#7-search-evaluation) · [8 MCP](#8-mcp-usage) ·
 [9 Rebuild](#9-rebuild-from-scratch) · [10 Disclosures](#10-disclosures) ·
@@ -107,7 +140,7 @@ graph: `axiomtrace why zorn ax-ac2` prints the 4-hop chain
 hop. Similarity search finds theorems that *look* alike; only the graph can say which
 of them avoid an axiom.
 
-## 2. Use case
+## 2. Use case: details and evidence
 
 **The problem.** Theorems that read almost the same can rest on different axioms:
 `zorn` uses the axiom of choice (`ax-ac2`), while `zorng` ("This version of zorn
@@ -187,18 +220,19 @@ funiunfv, ndmfv)", but none of them uses `ax-pow` today); 10 of these 14 are in 
 legacy section. The parser rules were developed on this same data. The 24 were classified
 by an AI assistant and have **not** been reviewed by a human.
 
-## 3. How it uses Relate
+## 3. How it uses Relate: details
 
 **Mode: directory store** (`data/axiomtrace/`, Parquet). Why: it is committed to git
 as-is (every file < 50 MB), and several read-only processes can open it at the same
 time — tested: `relate serve --mcp --read-only`, the Python MCP wrapper, two Python
-readers and a `relate --read-only` CLI query all at once (`scripts/concurrency_check.py`,
-Go/No-Go 5(d) in `validation/report.md`).
+readers and a `relate --read-only` CLI query all at once (`scripts/concurrency_check.py`;
+result in the concurrent-open section of `validation/report.md`).
 
 **Graph model.** `(:Assertion:Theorem|Axiom|Definition {label, text, axioms,
 axiomCount, usesChoice, choiceAxioms, depth, mathbox, embedding, url ...})`,
 `(:Section)`, `(:Build)` (provenance), `(:Check)` (oracle results);
 `USES` 922,775, `IN_SECTION` 50,197, `CHILD_OF` 1,944, `CHECKS` 200.
+Schema diagram and more: [`docs/graph-model.md`](docs/graph-model.md).
 
 **What is computed where.** Relate computes the axiom closure **in the graph**, with a
 quantified path pattern over `USES`:
@@ -229,98 +263,22 @@ the build-time parsing of `set.mm`, and that DP.
 | Quantified path pattern `-[:USES]->+` (closure in the graph) | `axiomtrace axioms zorn`; `axiomtrace verify --in-graph` | `in-graph: 22 axioms (9 ms) = stored: 22 (match)`; all theorems: 126/126 axioms, 1,362,649 pairs identical, 45.7 s (engine) |
 | `SHORTEST` path | `axiomtrace why zorn ax-ac2` | `zorn → numth3 → cardeqv → axac3 → ax-ac2`, 4 hops, each hop re-checked as a `USES` edge |
 | Full-text `SEARCH` (BM25, english analyzer) | `axiomtrace search "..." --mode fulltext` | recall@10 40% on 30 questions; ~1.1 s/query |
-| Vector `SEARCH`, INT8, cosine, with in-index `WHERE t.usesChoice = false` | `axiomtrace search "every vector space has a basis"` | `lbsex` (choice: yes) first; recall@10 57%; 0.034 s/query |
+| Vector `SEARCH` (index `theorem_vec`: HNSW, cosine, BINARY quantization, over 384-d INT8 embeddings), with in-index `WHERE t.usesChoice = false` | `axiomtrace search "every vector space has a basis"` | `lbsex` (choice: yes) first; recall@10 57%; 0.034 s/query |
 | `COMBINE ... USING WRRF` (preview `hybrid-search`) + client RRF fallback | `axiomtrace search "..." --mode hybrid [--hybrid client]` | recall@10 47% (both); identical rankings |
-| Graph filter inside search (FR-36) | `axiomtrace constraint-demo` | search only 29/100 results use choice → with filter 0/100 |
+| Graph filter inside search ("without choice" questions) | `axiomtrace constraint-demo` | search only 29/100 results use choice → with filter 0/100 |
 | Read-only MCP server | `relate serve --database data/axiomtrace --mcp stdio --read-only` | tools `get_schema`, `read_cypher`; writes refused (`docs/mcp-session.md`) |
 
-**Diagrams from the live store.** Where does Zorn's lemma get the axiom of choice?
-`axiomtrace why zorn ax-ac2 --mermaid --describe` (Cypher `SHORTEST 1`) printed:
+**Diagrams from the live store.** `axiomtrace why zorn ax-ac2 --mermaid --describe` and
+`axiomtrace paths <theorem> <axiom> --mermaid` print Mermaid diagrams computed by Cypher in the
+store. `axiomtrace paths zorn ax-ac2` finds the subgraph of *all* `USES` paths from `zorn` to
+`ax-ac2` (5 nodes, 4 edges, 0.36 s): the same chain, so every proof route from Zorn's lemma to
+choice goes through `numth3 → cardeqv → axac3`; `dimval` (vector space dimension) has 21 nodes
+and 26 edges. The Mermaid output for both is in [`docs/graph-model.md`](docs/graph-model.md);
+the interactive version is the [graph explorer](#see-the-graph-no-install). A static PNG of the
+zorn chain, drawn by our own code from the same store
+(`python scripts/render_chain_png.py zorn ax-ac2`, Pillow):
 
-```mermaid
-flowchart TD
-  n0["zorn<br/>Zorn's Lemma"]
-  n1["numth3<br/>All sets are well-orderable under choice"]
-  n2["cardeqv<br/>All sets are well-orderable under choice"]
-  n3["axac3<br/>This theorem asserts that the constant…"]
-  n4["ax-ac2<br/>In order to avoid uses of ax-reg for de…"]
-  n0 --> n1
-  n1 --> n2
-  n2 --> n3
-  n3 --> n4
-  classDef start fill:#dbe8fb,stroke:#2f5d9e
-  class n0 start
-  classDef axiom fill:#fbe0dc,stroke:#b03a2e
-  class n4 axiom
-```
-
-`axiomtrace paths zorn ax-ac2` computes the subgraph of *all* `USES` paths from `zorn`
-to `ax-ac2` (Relate: reverse reachability anchored at the axiom, and the `USES` edges
-among those nodes, one statement; the client keeps what `zorn` reaches): 5 nodes and
-4 edges, 0.36 s — the same chain, so every proof route from Zorn's lemma to choice
-goes through `numth3 → cardeqv → axac3`. A theorem with several routes,
-`axiomtrace paths dimval ax-ac2 --mermaid` (vector space dimension; 21 nodes,
-26 edges, 0.31 s; larger subgraphs are cut to a shortest path plus the alternatives
-for each first hop, `--max-edges 30`):
-
-```mermaid
-flowchart TD
-  n0["dimval"]
-  n1["lvecdim"]
-  n2["acsexdimd"]
-  n3["acsinfdimd"]
-  n4["acsdomd"]
-  n5["acsinfd"]
-  n6["acsmap2d"]
-  n7["unirnfdomd"]
-  n8["acsmapd"]
-  n9["fnrndomg"]
-  n10["infinf"]
-  n11["infxpidm"]
-  n12["unidom"]
-  n13["ac6"]
-  n14["numth3"]
-  n15["infinfg"]
-  n16["iundom"]
-  n17["cardeqv"]
-  n18["domtri"]
-  n19["axac3"]
-  n20["ax-ac2"]
-  n13 --> n14
-  n4 --> n5
-  n4 --> n6
-  n4 --> n7
-  n2 --> n3
-  n5 --> n6
-  n3 --> n4
-  n3 --> n5
-  n6 --> n8
-  n8 --> n13
-  n19 --> n20
-  n17 --> n19
-  n0 --> n1
-  n18 --> n14
-  n9 --> n14
-  n10 --> n15
-  n15 --> n18
-  n11 --> n14
-  n16 --> n14
-  n1 --> n2
-  n14 --> n17
-  n12 --> n16
-  n7 --> n9
-  n7 --> n10
-  n7 --> n11
-  n7 --> n12
-  classDef start fill:#dbe8fb,stroke:#2f5d9e
-  class n0 start
-  classDef axiom fill:#fbe0dc,stroke:#b03a2e
-  class n20 axiom
-```
-
-A static PNG of the zorn chain (for slides and the video), drawn by our own code from
-the same store: [`docs/img/zorn-ax-ac2-chain.png`](docs/img/zorn-ax-ac2-chain.png)
-(`python scripts/render_chain_png.py zorn ax-ac2`, Pillow).
+![zorn → ax-ac2 chain](docs/img/zorn-ax-ac2-chain.png)
 
 ## 4. Setup and run
 
@@ -448,7 +406,7 @@ about a minute), `compare canth fta`,
 `alt zorn` (choice-free look-alikes: `zorng`, `zorn2g`), `constraint-demo`;
 every query command takes `--json` (labels, URLs, chain, oracle status).
 
-### Four commands without Python (FR-43)
+### Four commands without Python
 
 Only the relate CLI and the cloned store; the commands are in
 [Try it in 5 minutes](#try-it-in-5-minutes). (In a terminal the output is a table; when
@@ -498,16 +456,16 @@ All numbers from `validation/report.md` / `data/meta.json`.
 
 | Check | Result |
 |---|---|
-| Parser vs metamath-exe statement counts (Go/No-Go 1) | `$a` 3,094 / 3,094, `$p` 48,595 / 48,595: **diff 0**; 0 decode errors, 0 unresolved references |
-| Store counts vs parser (Go/No-Go 2) | all equal (48,591 Theorem, 126 Axiom, 1,480 Definition, 922,775 USES, ...) |
+| Parser vs metamath-exe statement counts | `$a` 3,094 / 3,094, `$p` 48,595 / 48,595: **diff 0**; 0 decode errors, 0 unresolved references |
+| Store counts vs parser | all equal (48,591 Theorem, 126 Axiom, 1,480 Definition, 922,775 USES, ...) |
 | Oracle, random 200 (seed 20261207) | ax-* **200/200**, df-* **200/200** |
 | Oracle, stratified 500 (200 random + 100 choice + 100 mathbox + 100 deepest) | ax-* **500/500**, df-* **500/500** |
 | Oracle, every theorem | ax-* **48,591/48,591**, df-* **48,591/48,591** |
 | Impact (reverse reachability in the graph) vs client closure / reverse BFS (`scripts/validate_impact.py`) | axioms **126/126**, sampled theorems **20/20**, definitions **3/3** identical sets |
 | Impact vs metamath-exe `show usage <label> /recursive` (`scripts/validate_impact.py --oracle`) | **163/163** labels identical (126 axioms, 37 theorems; 1,566,514 dependent pairs), full sets |
 | In-graph closure of every theorem vs stored sets (`axiomtrace verify --in-graph`, one Cypher statement) | **126/126** axioms, **1,362,649/1,362,649** theorem–axiom pairs identical; 45.7 s engine (relate CLI), 60.4 s via Python |
-| FR-21 in-graph cross-check (50 reachable + 50 unreachable pairs, Cypher `SHORTEST 1`) | **100/100** agree; mean 0.002 s, max 0.153 s |
-| `why` chains for 20 theorems using `ax-ac2` (Go/No-Go 4) | 20/20 found, all < 5 s (max 0.14 s); longest chain 10 hops; every hop a parser `USES` edge |
+| In-graph cross-check of 100 sampled (theorem, axiom) pairs (50 reachable + 50 unreachable, Cypher `SHORTEST 1`) | **100/100** agree; mean 0.002 s, max 0.153 s |
+| `why` chains for 20 theorems using `ax-ac2` (target: each < 5 s) | 20/20 found, all < 5 s (max 0.14 s); longest chain 10 hops; every hop a parser `USES` edge |
 | `2p2e4` smoke test | 15 axioms, equal to oracle |
 
 Oracle: metamath-exe commit `580b4bd5ae6f2a0d746398b0033cddccba1b418b`
@@ -534,7 +492,7 @@ from the store alone (the df-* labels are not stored); the df-* *set* rows above
 the full pipeline: `axiomtrace verify --stratified --no-checks --skip-graph` (needs
 `build/` from a rebuild) → 500/500 (3.8 s, run 2026-12-05).
 
-**In-graph reachability check (G2).** The stored axiom set of a theorem can be checked
+**In-graph reachability check for one theorem.** The stored axiom set of a theorem can be checked
 against the graph itself: for every one of the 126 axioms, is it reachable over `USES`
 exactly when it is in `t.axioms`?
 
@@ -548,7 +506,7 @@ relate --read-only --database data/axiomtrace "MATCH (t:Theorem {label: 'zorn'})
 ```
 
 (3.9 s on the fresh clone.) The same check on 100 random (theorem, axiom) pairs runs in
-`axiomtrace verify` (FR-21 row above). **For all theorems at once** (needs only the
+`axiomtrace verify` (the 100-pair row in the table above). **For all theorems at once** (needs only the
 store, read-only, about a minute):
 
 ```sh
@@ -593,12 +551,12 @@ human-reviewed.**
 | Mode | recall@1 | recall@5 | recall@10 | mean s/query |
 |---|---|---|---|---|
 | full-text (BM25) | 17% | 27% | 40% | 1.079 |
-| **vector (INT8, default)** | 20% | 40% | **57%** | 0.034 |
+| **vector (default)** | 20% | 40% | **57%** | 0.034 |
 | hybrid, native `COMBINE` | 20% | 40% | 47% | 1.103 |
 | hybrid, client RRF | 20% | 40% | 47% | 1.068 |
 | hybrid + graph filter (no mathbox) | 27% | 43% | 53% | 1.091 |
 
-- **Go/No-Go 5(a) failed:** full-text search found an acceptable label in the top 10
+- **Full-text search missed the threshold we set before measuring:** it found an acceptable label in the top 10
   for **5 of the first 10 questions — below the 7/10 threshold.** Questions that
   paraphrase a statement rarely share words with the cleaned descriptions (math
   symbols removed). This is why **vector search is the default** in the CLI and the
@@ -610,7 +568,7 @@ human-reviewed.**
   `prmunb2`, `ftc2nc`, `ftc2re`) are mathbox theorems and cannot be returned by this
   mode.
 
-### "Without choice": what the graph adds (FR-36)
+### "Without choice": what the graph adds
 
 10 questions that ask for a result *without* the axiom of choice
 (`eval/constraint_questions.jsonl`). Count the top-10 results that nevertheless use a
@@ -763,10 +721,12 @@ The oracle file is regenerated on Linux/macOS with `scripts/oracle_metamath.sh`
   a client-side RRF fallback gives the same rankings.
 - **Model:** `BAAI/bge-small-en-v1.5` through fastembed 0.9.1 (ONNX
   `Qdrant/bge-small-en-v1.5-onnx-Q`, revision `aa8f8b060edb00e03bfdd08813a2949946c8ba55`),
-  384-d, stored as INT8; first use downloads ~65 MB.
+  384-d, stored as an INT8 `embedding` property; the vector index `theorem_vec` over it is HNSW,
+  cosine, with BINARY quantization (Relate's default, `data/axiomtrace/manifest.json`); first
+  use downloads ~65 MB.
 - **Known gaps:** `SHORTEST k` with k > 1 returned a single path in Relate 1.5.0, so
   `why --k` shows one chain; full-text/hybrid ~1.1 s per query vs a 1 s target;
-  Go/No-Go 5(a) below threshold (above); MCP host configuration for Claude Desktop
+  full-text search below its own threshold, 5/10 < 7/10 (section 7); MCP host configuration for Claude Desktop
   untested (Claude Code and the Cursor CLI verified headless on Windows, see section 8).
 - **Telemetry:** the relate CLI prints a notice that it collects anonymous usage
   metrics. This project does not change that setting; you can check or change it with
