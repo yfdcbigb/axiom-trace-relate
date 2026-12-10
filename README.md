@@ -171,6 +171,22 @@ logged-in Claude Code (`claude login`) or `ANTHROPIC_API_KEY` in the environment
 $0.45 (tools) at list prices for the 80 runs. `python eval/llm-study/score.py` re-scores the
 committed transcripts without a key.
 
+**Auditing set.mm's own comments** ([`eval/claims-audit.md`](eval/claims-audit.md), experiment).
+set.mm comments make axiom claims in English: "Avoid ax-13.", "Usage of this theorem is
+discouraged because it depends on ax-13.", "This theorem does not depend on the Axiom of
+Choice." `axiomtrace audit-claims` (~7 s, read-only, store only) extracts these claims with
+rules, works out which theorem each claim is about, and checks it against the graph. Result:
+**1,886 claims extracted, 1,740 audited, 1,716 consistent with the graph, 24 inconsistent.**
+The other 146 were not audited: ambiguous subject, hedged wording, or not in the store.
+For every contradicted "does not require" claim, the command also shows the SHORTEST
+`USES` chain and the lemmas that every path to the axiom passes through. Of the 24, 10 are
+wording or scope cases (for example "not used by the rederivation" when the axiom comes in
+only through the theorem the rederivation starts from). In the other 14, the comment and
+the current proof disagree (for example `elunirnALT`: "requires ax-pow (through eluniima,
+funiunfv, ndmfv)", but none of them uses `ax-pow` today); 10 of these 14 are in set.mm's
+legacy section. The parser rules were developed on this same data. The 24 were classified
+by an AI assistant and have **not** been reviewed by a human.
+
 ## 3. How it uses Relate
 
 **Mode: directory store** (`data/axiomtrace/`, Parquet). Why: it is committed to git
@@ -726,7 +742,9 @@ The oracle file is regenerated on Linux/macOS with `scripts/oracle_metamath.sh`
 - **AI use:** code, documentation, the evaluation questions and this README were
   written with an AI coding assistant (Claude Code) under the author's direction; so was the
   graph explorer (`axiomtrace explore`, `docs/explorer/index.html`), whose page is generated
-  from the store, not drawn by hand. The
+  from the store, not drawn by hand. The claim audit (`axiomtrace audit-claims`) was also
+  written with Claude Code, and the classification of its 24 inconsistencies
+  (`eval/claims-audit.md`) is an AI judgment that has not been reviewed by a human. The
   30 + 10 evaluation questions are AI-written. The 30 search questions were audited by a
   separate AI pass (`eval/question-audit.md`: 17 ok, 9 minor, 4 problem). The expected
   labels of the 4 problem questions were then fixed and re-scored with no tuning (old

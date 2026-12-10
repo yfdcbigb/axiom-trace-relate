@@ -144,6 +144,51 @@ def paths_subgraph(conn, source, target):
     return sub, time.perf_counter() - t0
 
 
+# ---- forward subgraph: every USES edge below a theorem -------------------------------
+# Anchored at the theorem: Relate walks forward to every theorem its proof rests on and
+# returns their outgoing USES edges (bj-spcimdvv: ~0.8 s). Used by audit-claims to find
+# the assertions that lie on EVERY path to an axiom.
+FORWARD_EDGES_CYPHER = (
+    "MATCH (s:Theorem {label: $l})-[:USES]->+(n:Theorem) WITH s, collect(DISTINCT n) AS ns "
+    "UNWIND ([s] + ns) AS a MATCH (a)-[:USES]->(b:Assertion) RETURN a.label AS a, b.label AS b"
+)
+
+
+def on_every_path(conn, source, target):
+    """Assertions (other than the ends) that every USES path source ->+ target passes
+    through, nearest first; None if there is no path."""
+    import collections
+    edges = [(r["a"], r["b"]) for r in conn.execute(FORWARD_EDGES_CYPHER, {"l": source}).fetchall()]
+    adj, radj = collections.defaultdict(set), collections.defaultdict(set)
+    for a, b in edges:
+        adj[a].add(b)
+        radj[b].add(a)
+    good, todo = {target}, [target]          # nodes that reach the target
+    while todo:
+        for a in radj[todo.pop()]:
+            if a not in good:
+                good.add(a)
+                todo.append(a)
+    if source not in good:
+        return None
+
+    def depth_without(block):
+        """BFS distance from source to target avoiding `block` (None if cut)."""
+        dist, todo = {source: 0}, collections.deque([source])
+        while todo:
+            x = todo.popleft()
+            for b in adj[x]:
+                if b == block or b in dist or b not in good:
+                    continue
+                dist[b] = dist[x] + 1
+                todo.append(b)
+        return dist
+
+    base = depth_without(None)
+    cut = [n for n in good if n not in (source, target) and target not in depth_without(n)]
+    return sorted(cut, key=lambda n: (base.get(n, 0), n))
+
+
 def texts(conn, labels):
     """label -> description text for the given assertions."""
     rows = conn.execute("MATCH (n:Assertion) WHERE n.label IN $ls RETURN n.label AS l, n.text AS t",

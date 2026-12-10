@@ -49,6 +49,9 @@ python)
   echo "\$ axiomtrace explore --html $explorer --json" >&2
   "$AXIOMTRACE" explore --html "$explorer" --json | check explore
   echo "($((SECONDS - start)) s)" >&2
+  # set.mm's own axiom claims ("Avoid ax-13", "does not depend on AC") vs the graph
+  run audit-claims --limit 5
+  "$AXIOMTRACE" audit-claims --json | check audit_claims
   ;;
 *)
   echo "usage: $0 relate|python" >&2

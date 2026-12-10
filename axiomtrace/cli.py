@@ -1,5 +1,5 @@
 """Command line: axiomtrace fetch|parse|closure|embed|load|stats|axioms|why|paths|impact|compare|search|
-alt|constraint-demo|verify|explore."""
+alt|constraint-demo|verify|explore|audit-claims."""
 import argparse
 import json
 import sys
@@ -550,6 +550,50 @@ def cmd_explore(args):
           f"{summary['seconds']} s); open it in a browser, no server needed")
 
 
+def cmd_audit_claims(args):
+    """Check the axiom claims in set.mm's own comments (t.text) against the graph."""
+    from pathlib import Path
+    from . import claims
+    from .query import open_store
+    conn = open_store()
+    try:
+        r = claims.audit(conn, live_sample=args.sample)
+    finally:
+        conn.close()
+    if args.out:
+        Path(args.out).write_text(json.dumps(r, indent=1, ensure_ascii=False) + "\n",
+                                  encoding="utf-8", newline="\n")
+    if not args.all_claims:
+        r = {k: v for k, v in r.items() if k != "claims"}
+    if args.json:
+        _print_json(r)
+        return
+    c, lv = r["counts"], r["liveCheck"]
+    print(f"{c['theorems']:,} theorem descriptions; {c['sentencesMentioningAxioms']:,} sentences name "
+          f"an axiom; {c['claimSentences']:,} sentences carry an axiom claim")
+    print(f"claims extracted (one per axiom): {c['claims']:,}")
+    print(f"  audited: {c['audited']:,} = consistent with the graph {c['consistent']:,} + "
+          f"inconsistent {c['inconsistent']:,}")
+    print(f"  not audited: ambiguous subject {c['ambiguous']:,}, hedged/hypothetical wording "
+          f"{c['hypothetical']:,}, documentation entries {c['doc']:,}, subject or axiom not in "
+          f"the store {c['excluded']:,}; df-only lists skipped: {c['dfOnlyLists']:,}")
+    print(f"live re-check in the graph (quantified path pattern): {lv['agree']}/{lv['subjects']} "
+          f"subjects identical to the stored closure ({lv['inconsistentSubjects']} with an "
+          f"inconsistency + {lv['sampledConsistentSubjects']} sampled; {lv['seconds']} s)"
+          + (f"; DIFFERENT: {' '.join(lv['disagree'])}" if lv["disagree"] else ""))
+    rows = r["inconsistent"][:args.limit] if args.limit else r["inconsistent"]
+    _table(f"inconsistencies ({len(r['inconsistent'])}; claim vs. stored closure; chain = SHORTEST 1 "
+           f"USES path that brings the axiom in)",
+           ["theorem", "subject", "claim", "graph", "chain", "on every path", "sentence"],
+           [(x["theorem"], x["subject"],
+             f"{'requires' if x['polarity'] == 'requires' else 'does not require'} {x['axiom']}",
+             x["fact"], " > ".join(x["chain"]) if x["chain"] else "-",
+             " ".join(x["onEveryPath"]) if x["onEveryPath"] else "-",
+             x["sentence"][:160] + ("..." if len(x["sentence"]) > 160 else "")) for x in rows])
+    print(f"{r['seconds']['total']} s; read-only" + (f"; wrote {args.out}" if args.out else
+                                                   "; nothing written"))
+
+
 def _num_text(v):
     return f"{v:,}" if isinstance(v, int) and not isinstance(v, bool) else str(v)
 
@@ -738,6 +782,18 @@ def main(argv=None):
     p.add_argument("--html", help="output file (default: docs/explorer/index.html)")
     p.add_argument("--json", action="store_true", help="print a JSON summary of the views")
     p.set_defaults(fn=cmd_explore)
+    p = sub.add_parser("audit-claims", help="check the axiom claims in set.mm's own comments "
+                                            "('avoid ax-13', 'does not depend on AC', ...) "
+                                            "against the graph; read-only")
+    p.add_argument("--limit", type=int, default=0,
+                   help="print at most N inconsistency rows (default: all)")
+    p.add_argument("--sample", type=int, default=25,
+                   help="consistent subjects re-checked live in the graph (default 25)")
+    p.add_argument("--out", help="also write the full result (every claim) as JSON to this file")
+    p.add_argument("--all-claims", action="store_true",
+                   help="with --json: include every extracted claim, not only the inconsistencies")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(fn=cmd_audit_claims)
     args = ap.parse_args(argv)
     args.fn(args)
 

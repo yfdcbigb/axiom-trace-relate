@@ -97,9 +97,23 @@ def explore(text):
                 "bytes": d["bytes"], "foreign_urls": foreign[:3], "seconds": d.get("seconds")}
 
 
+def audit_claims(text):
+    """`axiomtrace audit-claims --json`: claim counts (eval/claims-audit.md) and the live
+    re-check. Chains are not asserted (SHORTEST 1 may pick either of two equal paths)."""
+    d = json.loads(text)
+    c, lv = d["counts"], d["liveCheck"]
+    want = {"claims": 1886, "audited": 1740, "consistent": 1716, "inconsistent": 24,
+            "ambiguous": 66, "hypothetical": 74}
+    got = {k: c[k] for k in want}
+    ok = (got == want and len(d["inconsistent"]) == 24 and lv["disagree"] == []
+          and lv["agree"] == lv["subjects"] > 0)
+    return ok, {**got, "live": f"{lv['agree']}/{lv['subjects']}",
+                "seconds": d["seconds"]["total"]}
+
+
 CHECKS = {f.__name__: f for f in (relate_counts, relate_2p2e4, relate_zorn_chain,
                                   relate_zorn_closure, why, axioms, impact, search, verify_store,
-                                  explore)}
+                                  explore, audit_claims)}
 
 
 def main():
