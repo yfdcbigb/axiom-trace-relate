@@ -37,10 +37,21 @@ VERIFIED = {
     "30": [("eval/results.md", "30 AI-written questions")],
 }
 
+# V2 (video/segments-v2.json): the same rule, plus the numbers of the new shots.
+PLAN_V2 = timing.load_plan("v2")
+VERIFIED_V2 = dict(VERIFIED, **{
+    "48,591": VERIFIED["48,591"] + [("README.md", "48,591/48,591;\n  `axiomtrace verify --store` re-checks it"),
+                                    ("README.md", "ax-* sets: 48,591/48,591 theorems identical")],
+    "1,886": [("README.md", "checked **1,886 such"), ("eval/claims-audit.md", "| **claims extracted** (one per axiom) | **1,886** |")],
+    "1,740": [("README.md", "1,716 of the 1,740 it could audit agree"), ("eval/claims-audit.md", "| **audited** | **1,740** |")],
+    "1,716": [("README.md", "1,716 of the 1,740 it could audit agree"), ("eval/claims-audit.md", "**1,716** (98.6%)")],
+    "24": [("README.md", "**24 disagree**"), ("eval/claims-audit.md", "inconsistent | **24**")],
+})
+EXPLORER_URL = "yfdcbigb.github.io/axiom-trace-relate/explorer/"
 
 
-def shown_texts():
-    for s in PLAN["segments"]:
+def shown_texts(plan=None):
+    for s in (plan or PLAN)["segments"]:
         yield s["id"], s["subtitle"]
         for text, _role in s.get("lines", []):
             yield s["id"], text
@@ -219,6 +230,138 @@ class Runner(unittest.TestCase):
     def test_cards_are_not_run(self):
         src = (VIDEO / "term_runner.py").read_text(encoding="utf-8")
         self.assertIn('seg.get("kind") != "card"', src)
+
+
+class PlanV2(unittest.TestCase):
+    """video/segments-v2.json (docs/video-script-v2.md): same rules as V1, new shots, V1 untouched."""
+    TYPED = [c["type"] for s in PLAN_V2["segments"] for c in s.get("commands", [])]
+
+    def test_plan_names_and_defaults(self):
+        self.assertEqual(timing.plan_path(None), VIDEO / "segments.json")
+        self.assertEqual(timing.plan_path("v1"), VIDEO / "segments.json")
+        self.assertEqual(timing.plan_path("v2"), VIDEO / "segments-v2.json")
+        for name in ("v1", "v2"):
+            self.assertEqual(term_runner.plan_file(name), timing.plan_path(name))
+        self.assertEqual(term_runner.parse([]).plan, str(VIDEO / "segments.json"))       # runner default = V1
+        self.assertEqual(timing.OUTPUT_NAMES["v1"], "axiom-trace-demo.mp4")             # V1 output name unchanged
+        ps = (VIDEO / "record_all.ps1").read_text(encoding="utf-8")
+        self.assertIn('[ValidateSet("v1", "v2")] [string]$Plan = "v1"', ps)
+        self.assertIn('"v1" = "segments.json"; "v2" = "segments-v2.json"', ps)
+        self.assertIn('"v1" = "axiom-trace-demo.mp4"; "v2" = "axiom-trace-demo-v2.mp4"', ps)
+        self.assertIn("--plan '$PlanFile'", ps)
+        self.assertIn("--plan $Plan --output (Join-Path $Out $OutName)", ps)
+        src = (VIDEO / "assemble.py").read_text(encoding="utf-8")
+        self.assertIn('ap.add_argument("--plan", default="v1"', src)
+
+    def test_total_within_limits(self):
+        _, total = timing.estimate(PLAN_V2)
+        self.assertLessEqual(total, 116.0)                  # aim: <= 1:56 planned
+        self.assertLessEqual(total, timing.TARGET_MAX)      # assemble.py speeds waits up above this
+        self.assertGreaterEqual(total, timing.TARGET_MIN)
+
+    def test_segments_and_estimates(self):
+        ids = [s["id"] for s in PLAN_V2["segments"]]
+        self.assertEqual(len(ids), len(set(ids)))
+        self.assertEqual((ids[0], ids[-1]), ("title", "end"))
+        for s in PLAN_V2["segments"]:
+            self.assertTrue(s.get("subtitle"), s["id"])
+            if s.get("kind") == "card":
+                self.assertTrue(s.get("lines") or s.get("image"), s["id"])
+                for _text, role in s.get("lines", []):
+                    self.assertIn(role, assemble.CARD_STYLE, s["id"])
+            else:
+                self.assertIn(s["id"], timing.EST_EXEC)
+                self.assertEqual(len(timing.EST_EXEC[s["id"]]), len(s["commands"]))
+                for c, tgt in zip(s["commands"], timing.hold_targets(s)):
+                    self.assertGreaterEqual(c["hold"], tgt + 0.5, f"{s['id']}: capture hold < reading hold + margin")
+
+    def test_shots(self):
+        for keep in ("axiomtrace axioms zorn", "axiomtrace why zorn ax-ac2", "axiomtrace constraint-demo",
+                     "python video/mcp_viewer.py --live", "axiomtrace verify --store", "axiomtrace audit-claims --limit 2"):
+            self.assertIn(keep, self.TYPED)
+        self.assertTrue(any(t.startswith("relate --read-only --database data/axiomtrace") for t in self.TYPED))
+        self.assertTrue(any(t.startswith("axiomtrace search \"Zorn's lemma") for t in self.TYPED))
+        self.assertTrue(any(t.startswith("axiomtrace impact ax-ac2") for t in self.TYPED))
+        self.assertFalse(any("--stratified" in t or "--in-graph" in t for t in self.TYPED), "V2 needs no build/")
+        img = [s["image"] for s in PLAN_V2["segments"] if s.get("image")]
+        self.assertEqual(img, ["docs/img/explorer-zorn-vs-zorng.png", "docs/img/explorer-impact-ax-ac2.png"])
+        for i in img:
+            self.assertTrue((REPO / i).exists(), i)
+
+    def test_v1_untouched(self):
+        typed = [c["type"] for s in PLAN["segments"] for c in s.get("commands", [])]
+        self.assertIn("axiomtrace verify --stratified --no-checks --skip-graph", typed)   # what the uploaded V1 shows
+        self.assertEqual([s["id"] for s in PLAN["segments"]],
+                         ["title", "store", "search", "why", "chain", "closure", "impact", "mcp", "filter", "verify", "end"])
+        self.assertEqual(round(timing.estimate(PLAN)[1], 1), 113.2)
+
+    def test_end_card(self):
+        end = " | ".join(t for t, _ in PLAN_V2["segments"][-1]["lines"])
+        for needle in ("github.com/yfdcbigb/axiom-trace-relate", EXPLORER_URL, "No API key needed",
+                       "recall@10 57%", "hybrid 47%", "(30 questions, trend only)"):
+            self.assertIn(needle, end)
+        self.assertIn("https://" + EXPLORER_URL, (REPO / "README.md").read_text(encoding="utf-8"))
+
+    def test_honest_audit_subtitle(self):
+        sub = next(s["subtitle"] for s in PLAN_V2["segments"] if s["id"] == "audit")
+        self.assertIn("AI-classified", sub)
+        self.assertIn("not human-reviewed", sub)
+
+    def test_demo_commands_v2_in_order(self):
+        lines = [l.strip() for l in (REPO / "docs" / "demo-commands-v2.txt").read_text(encoding="utf-8").splitlines()]
+        live = [l for l in lines if l and not l.startswith("#")]
+        self.assertEqual(live, PLAN_V2["warmup"] + self.TYPED)
+
+    def test_video_script_v2_matches_plan(self):
+        doc = (REPO / "docs" / "video-script-v2.md").read_text(encoding="utf-8")
+        for s in PLAN_V2["segments"]:
+            self.assertIn(s["subtitle"], doc, s["id"])
+            for c in s.get("commands", []):
+                self.assertIn(c["type"], doc, s["id"])
+        _, total = timing.estimate(PLAN_V2)
+        m, sec = divmod(total, 60)
+        self.assertIn(f"{total:.1f} s ({int(m)}:{sec:04.1f})", doc)
+        self.assertIn("record_all.ps1 -Plan v2 -Assemble", doc)
+
+    def test_every_number_is_verified(self):
+        for sid, text in shown_texts(PLAN_V2):
+            for tok in numbers(text):
+                self.assertIn(tok, VERIFIED_V2, f"v2 {sid}: number '{tok}' in '{text}' has no source")
+
+    def test_sources_contain_the_numbers(self):
+        cache = {}
+        for tok, refs in VERIFIED_V2.items():
+            for f, needle in refs:
+                txt = cache.setdefault(f, (REPO / f).read_text(encoding="utf-8"))
+                self.assertIn(needle, txt, f"{tok}: '{needle}' not found in {f}")
+
+    def test_cues(self):
+        rows, _ = timing.estimate(PLAN_V2)
+        by_id = {s["id"]: s for s in PLAN_V2["segments"]}
+        t = 0.0
+        for r in rows:
+            text = by_id[r["id"]]["subtitle"]
+            cues = make_srt.split_cues(text)
+            for lines in cues:
+                self.assertLessEqual(len(lines), make_srt.MAX_LINES, r["id"])
+                for line in lines:
+                    self.assertLessEqual(len(line), make_srt.MAX_CHARS, f"{r['id']}: {line!r}")
+                    self.assertFalse(line.endswith("Claude"), line)
+            self.assertEqual(" ".join(" ".join(c) for c in cues).split(), text.split(), r["id"])
+            for c in make_srt.segment_cues(text, t, t + r["total"]):
+                self.assertGreaterEqual(c["end"] - c["start"] + 0.05, len(" ".join(c["lines"]).split()) / timing.WPS,
+                                        (r["id"], c))
+            t += r["total"]
+
+    def test_runner_dry_v2(self):
+        """--dry --no-exec: types nothing real, runs nothing, never starts Claude Code."""
+        r = subprocess.run([sys.executable, str(VIDEO / "term_runner.py"), "--dry", "--no-exec", "--plan", "v2",
+                            "--skip-warmup", "--hold", "0"],
+                           capture_output=True, text=True, encoding="utf-8")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        log = json.loads(r.stdout.split("--- timing log ---", 1)[1])
+        self.assertEqual([s["id"] for s in log["segments"]],
+                         [s["id"] for s in PLAN_V2["segments"] if s.get("kind") != "card"])
 
 
 class CaptureEnd(unittest.TestCase):

@@ -28,10 +28,11 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--out", default=r"D:\makefun\relate2026\video\test\capture_synth")
     ap.add_argument("--size", default="1680x1232", help="raw size (120x44 cells of Consolas 28 px)")
+    ap.add_argument("--plan", default="v1", help="v1 (default) | v2 | path; assemble with the same --plan")
     a = ap.parse_args()
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
-    plan = timing.load_plan()
+    plan = timing.load_plan(a.plan)
     sync_start = 0.3
     t = sync_start + MARKER_HOLD + 0.1
     segs = []

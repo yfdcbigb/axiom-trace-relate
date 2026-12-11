@@ -28,7 +28,11 @@ Cards: title/end drawn with drawtext, the chain card shows docs/img/zorn-ax-ac2-
 burned in) + .srt next to the mp4. Output: H.264, no audio stream.
 
   python video/assemble.py --capture D:\\makefun\\relate2026\\video\\capture_YYYYmmdd_HHMMSS
-         [--output FILE] [--work DIR] [--no-autozoom] [--keep-work]
+         [--plan v1|v2|FILE] [--output FILE] [--work DIR] [--no-autozoom] [--keep-work]
+
+--plan: v1 (default) = video/segments.json, the uploaded video, -> axiom-trace-demo.mp4;
+v2 = video/segments-v2.json (docs/video-script-v2.md; explorer image cards instead of the
+chain card) -> axiom-trace-demo-v2.mp4. The capture must have been recorded with the same plan.
 """
 import argparse
 import json
@@ -62,6 +66,7 @@ CARD_STYLE = {           # role -> (font, px, colour)
     "url": (FONT_MONO, 46, "0x9CDCFE"),
     "accent": (FONT_UI_BOLD, 44, "0xB8D7A3"),
     "note": (FONT_UI, 32, "0x9A9A9A"),
+    "explorer": (FONT_MONO, 36, "0x9CDCFE"),     # V2 end card: second, longer URL line
 }
 
 
@@ -275,12 +280,15 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--capture", required=True, help="capture dir with raw.mkv + timing.json")
     ap.add_argument("--raw", help="raw capture file (default: <capture>/raw.mkv)")
-    ap.add_argument("--plan", default=str(HERE / "segments.json"))
-    ap.add_argument("--output", default=str(OUT / "axiom-trace-demo.mp4"))
+    ap.add_argument("--plan", default="v1", help="v1 (default, video/segments.json) | v2 (video/segments-v2.json) | path")
+    ap.add_argument("--output", help="default: <video dir>/axiom-trace-demo.mp4 (v1), axiom-trace-demo-v2.mp4 (v2)")
     ap.add_argument("--work", help="temp dir (default: <capture>/assemble)")
     ap.add_argument("--no-autozoom", action="store_true")
     ap.add_argument("--keep-work", action="store_true")
     a = ap.parse_args()
+    if not a.output:
+        a.output = str(OUT / timing.OUTPUT_NAMES.get(a.plan, "axiom-trace-demo.mp4"))
+    print(f"plan {timing.plan_path(a.plan)}")
 
     capture = Path(a.capture)
     raw = Path(a.raw) if a.raw else capture / "raw.mkv"
@@ -372,7 +380,7 @@ def main():
     elif not (timing.TARGET_MIN <= dur <= timing.TARGET_MAX):
         warnings.append(f"duration {dur:.1f} s outside target {timing.TARGET_MIN:.0f}-{timing.TARGET_MAX:.0f} s")
     last_cut = max((b for f in fitted.values() for _, b, _ in f[0]), default=0.0)
-    rep = {"output": str(out), "duration": round(dur, 2), "audio_streams": len(audio), "wait_speed": speed,
+    rep = {"output": str(out), "plan": timing.plan_path(a.plan).name, "duration": round(dur, 2), "audio_streams": len(audio), "wait_speed": speed,
            "timeline": tl.as_dict(), "content_end": round(content_end, 3), "last_source_t": round(last_cut, 3),
            "segments": report, "cues": len(cues), "warnings": warnings, "streams": pr["streams"]}
     out.with_suffix(".report.json").write_text(json.dumps(rep, indent=1), encoding="utf-8")

@@ -481,7 +481,7 @@ class Runner:
         self.log["capture_start_epoch"] = self.t0
 
     def main(self):
-        plan = json.loads(Path(self.a.plan).read_text(encoding="utf-8"))
+        plan = json.loads(plan_file(self.a.plan).read_text(encoding="utf-8"))
         if self.a.single:
             plan = {"warmup": [], "segments": [{"id": "single", "commands": [
                 {"type": self.a.single, "hold": self.a.hold}]}]}
@@ -534,9 +534,16 @@ class Runner:
         self.w(RESET + SHOW_CURSOR)
 
 
+def plan_file(plan):
+    """'v1' -> video/segments.json (default), 'v2' -> video/segments-v2.json, else a path."""
+    names = {"v1": "segments.json", "v2": "segments-v2.json"}     # = timing.PLANS
+    return HERE / names[plan] if plan in names else Path(plan)
+
+
 def parse(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--plan", default=str(HERE / "segments.json"))
+    ap.add_argument("--plan", default=str(HERE / "segments.json"),
+                    help="v1 | v2 | path (default: video/segments.json = v1)")
     ap.add_argument("--out", help="capture directory (timing.json, runner.done, mcp logs)")
     ap.add_argument("--go-file", help="wait for this file (JSON with capture_start_epoch)")
     ap.add_argument("--go-timeout", type=float, default=180)

@@ -58,6 +58,17 @@ Planned timeline (`python video/timing.py`, runtimes from the dry runs and READM
 | end (card) | 1:46.2 | 15 | – | – | 7.0 | 7.0 |
 | **total** | | | | | | **113.2 s (1:53)** |
 
+### V2 plan (prepared, not recorded)
+
+Everything above describes V1, the recorded and uploaded video, which stays the default of
+every script. A second plan, `segments-v2.json` (`docs/video-script-v2.md`,
+`docs/demo-commands-v2.txt`; planned 112.8 s), replaces the chain card by two graph-explorer
+image cards, `verify --stratified` by `verify --store` (no `build/` needed) and adds
+`audit-claims`. Select it with `record_all.ps1 -Plan v2`, `assemble.py --plan v2`,
+`timing.py --plan v2` (`term_runner.py --plan v2`); it writes `capture_v2_<stamp>\` and
+`axiom-trace-demo-v2.mp4`. Its preflight also aborts if the `-Repo` `.venv` has a stale
+`axiomtrace` install (the entry points import the installed package, not the source tree).
+
 ## Subtitle style
 
 Burned in with libass from an ASS file whose PlayRes is 1920×1080, so sizes are real

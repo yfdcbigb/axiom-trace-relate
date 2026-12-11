@@ -40,8 +40,18 @@
   Styled window, types and runs `axiomtrace stats`, captures ~10 s, extracts one PNG
   frame, cleans up. No Claude session, no assembly.
 
+.PARAMETER Plan
+  v1 (default): video\segments.json, the recorded/uploaded video (docs/video-script.md),
+  needs build\ for `verify --stratified`, output axiom-trace-demo.mp4.
+  v2: video\segments-v2.json (docs/video-script-v2.md): explorer image cards, audit-claims,
+  `verify --store` (no build\ needed), capture dir capture_v2_<stamp>, output
+  axiom-trace-demo-v2.mp4. Preflight also checks that the -Repo .venv has the current
+  axiomtrace package installed (audit-claims) and that the explorer images exist.
+
 .EXAMPLE
   powershell -ExecutionPolicy Bypass -File video\record_all.ps1 -Assemble
+.EXAMPLE
+  powershell -ExecutionPolicy Bypass -File video\record_all.ps1 -Plan v2 -Assemble
 .EXAMPLE
   powershell -ExecutionPolicy Bypass -File video\record_all.ps1 -DryRun10s
 #>
@@ -65,7 +75,9 @@ param(
     [ValidateSet("rect", "title")] [string]$CaptureMode = "rect",
     [double]$RectScale = 1.0,
     # by default the capture aborts (before ffmpeg starts) unless the runner reports Consolas/Lucida Console
-    [switch]$AllowAnyFont
+    [switch]$AllowAnyFont,
+    # v1 = video\segments.json (default, the uploaded video); v2 = video\segments-v2.json
+    [ValidateSet("v1", "v2")] [string]$Plan = "v1"
 )
 
 $ErrorActionPreference = "Stop"
@@ -76,6 +88,8 @@ if (-not $Repo) {
 }
 $Repo = (Resolve-Path $Repo).Path
 $VideoDir = $PSScriptRoot
+$PlanFile = Join-Path $VideoDir (@{ "v1" = "segments.json"; "v2" = "segments-v2.json" }[$Plan])
+$OutName = @{ "v1" = "axiom-trace-demo.mp4"; "v2" = "axiom-trace-demo-v2.mp4" }[$Plan]
 $VPy = Join-Path $Out ".venv\Scripts\python.exe"
 $Title = "AxiomTrace Demo"
 # conhost reads its settings from HKCU:\Console\<key>. The window is launched with
@@ -88,7 +102,9 @@ $RegKeys = @(
 )
 $FaceName = if (Test-Path (Join-Path $env:SystemRoot "Fonts\consola.ttf")) { "Consolas" } else { "Lucida Console" }
 $Stamp = Get-Date -Format "yyyyMMdd_HHmmss"
-if ($DryRun10s) { $Cap = Join-Path $Out "dryrun_$Stamp" } else { $Cap = Join-Path $Out "capture_$Stamp" }
+if ($DryRun10s) { $Cap = Join-Path $Out "dryrun_$Stamp" }
+elseif ($Plan -eq "v1") { $Cap = Join-Path $Out "capture_$Stamp" }
+else { $Cap = Join-Path $Out "capture_${Plan}_$Stamp" }
 
 function Write-Step($msg) { Write-Host ("[{0}] {1}" -f (Get-Date -Format "HH:mm:ss"), $msg) }
 function Stop-Abort($msg) { Write-Host "ABORT: $msg" -ForegroundColor Red; exit 2 }
@@ -133,9 +149,28 @@ $need = @{
     "mcp wrapper"= (Join-Path $Repo ".venv\Scripts\axiomtrace-mcp.exe");
     "video venv" = $VPy
 }
-if (-not $DryRun10s) { $need["build (verify --stratified)"] = (Join-Path $Repo "build") }
+$need["plan $Plan"] = $PlanFile
+if (-not $DryRun10s -and $Plan -eq "v1") { $need["build (verify --stratified)"] = (Join-Path $Repo "build") }
+if ($Plan -eq "v2") {
+    $need["explorer image 1"] = (Join-Path $Code "docs\img\explorer-zorn-vs-zorng.png")
+    $need["explorer image 2"] = (Join-Path $Code "docs\img\explorer-impact-ax-ac2.png")
+}
 foreach ($k in $need.Keys) { if (-not (Test-Path $need[$k])) { Stop-Abort "$k missing: $($need[$k])" } }
-Write-Step "commands run in $Repo (venv, store, build); video scripts from $VideoDir"
+if ($Plan -eq "v2" -and -not $DryRun10s) {
+    # axiomtrace.exe / axiomtrace-mcp.exe import the package installed in the -Repo .venv, not the
+    # source tree: a stale install lacks audit-claims (and runs an older MCP server)
+    $site = Join-Path $Repo ".venv\Lib\site-packages\axiomtrace"
+    $stale = @(Get-ChildItem (Join-Path $Repo "axiomtrace\*.py") | Where-Object {
+        $inst = Join-Path $site $_.Name
+        -not (Test-Path $inst) -or (Get-FileHash $inst).Hash -ne (Get-FileHash $_.FullName).Hash } | ForEach-Object { $_.Name })
+    if ($stale.Count -gt 0) {
+        Stop-Abort ("the installed axiomtrace package in $Repo\.venv differs from the source ($($stale -join ', ')). " +
+            "Reinstall it from a clean export (keeps build\ untouched), then re-run: " +
+            "git archive HEAD pyproject.toml README.md LICENSE axiomtrace -o `$env:TEMP\axt.zip; " +
+            "Expand-Archive `$env:TEMP\axt.zip `$env:TEMP\axt -Force; .venv\Scripts\python -m pip install --no-deps --force-reinstall `$env:TEMP\axt")
+    }
+}
+Write-Step "plan $Plan ($PlanFile); commands run in $Repo (venv, store, build); video scripts from $VideoDir"
 if (-not (Get-Command ffmpeg -ErrorAction SilentlyContinue)) { Stop-Abort "ffmpeg not on PATH" }
 $relate = Get-Command relate -ErrorAction SilentlyContinue
 if (-not $relate -and -not (Test-Path "$env:LOCALAPPDATA\Programs\relate\relate.exe")) { Stop-Abort "relate CLI not found" }
@@ -206,7 +241,7 @@ try {
     }
 
     # ------------------------------------------------------------------ window
-    $runnerArgs = "--out '$Cap' --go-file '$Cap\go.json' --stop-file '$Cap\ffmpeg.stopped' --title '$Title' --cols $Cols --rows $Rows --font-px $FontPx --min-font-px $MinFontPx"
+    $runnerArgs = "--out '$Cap' --go-file '$Cap\go.json' --stop-file '$Cap\ffmpeg.stopped' --title '$Title' --cols $Cols --rows $Rows --font-px $FontPx --min-font-px $MinFontPx --plan '$PlanFile'"
     if ($DryRun10s) { $runnerArgs += " --single 'axiomtrace stats' --hold 3 --skip-warmup" }
     $launcher = Join-Path $Cap "launch.ps1"
     # no chcp here: the runner sets code page 65001 itself, immediately before it sets the font.
@@ -296,7 +331,7 @@ try {
     if (($pt.X + $cw) -gt $screenW -or ($pt.Y + $ch) -gt $screenH -or $pt.X -lt 0 -or $pt.Y -lt 0) {
         throw "window client area ($($pt.X),$($pt.Y) ${cw}x${ch}) is not fully on screen ${screenW}x${screenH}; lower -FontPx or -Rows"
     }
-    $capInfo = @{ title = $Title; x = $pt.X; y = $pt.Y; width = $cw; height = $ch; dpi = $dpi; cols = $font.cols; rows = $font.rows; font_px = $FontPx;
+    $capInfo = @{ title = $Title; plan = $Plan; x = $pt.X; y = $pt.Y; width = $cw; height = $ch; dpi = $dpi; cols = $font.cols; rows = $font.rows; font_px = $FontPx;
                   font_face = $font.face_name; font_height = $font.height; font_ok = $font.ok; mode = $CaptureMode; rect_scale = $RectScale;
                   window_rect = @($wr.Left, $wr.Top, $wr.Right, $wr.Bottom); frame_bounds = @($fb.Left, $fb.Top, $fb.Right, $fb.Bottom) }
     Write-Utf8NoBom "$Cap\capture.json" ($capInfo | ConvertTo-Json)
@@ -426,7 +461,7 @@ if ($DryRun10s) {
 }
 
 if ($Assemble) {
-    & $VPy "$VideoDir\assemble.py" --capture $Cap --output (Join-Path $Out "axiom-trace-demo.mp4")
+    & $VPy "$VideoDir\assemble.py" --capture $Cap --plan $Plan --output (Join-Path $Out $OutName)
     if ($LASTEXITCODE -ne 0) { exit 1 }
 }
 Write-Step "done"

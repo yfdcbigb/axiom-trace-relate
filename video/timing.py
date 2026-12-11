@@ -13,13 +13,19 @@ so the viewer gets the full reading time on the finished output, on top of the t
 command needs to type and run. Total target: TARGET_MIN..TARGET_MAX s, never above
 HARD_MAX (rules: video <= 2 minutes).
 
-  python video/timing.py            # estimate per segment from EST_* below + segments.json
+  python video/timing.py              # estimate per segment from EST_* below + segments.json (V1)
+  python video/timing.py --plan v2    # the same for segments-v2.json (docs/video-script-v2.md)
 """
+import argparse
 import json
 import re
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+# Named plans. "v1" = the recorded and uploaded video (default everywhere); "v2" = the next cut.
+PLANS = {"v1": "segments.json", "v2": "segments-v2.json"}
+# Output file (in the video output dir) per named plan; V1 keeps its original name.
+OUTPUT_NAMES = {"v1": "axiom-trace-demo.mp4", "v2": "axiom-trace-demo-v2.mp4"}
 
 WPS = 2.5             # reading speed, words per second
 READ_PAD = 0.6        # s added to every reading time (eye moves to the subtitle)
@@ -35,7 +41,10 @@ EST_CPS = 45.0 / 1.07          # typing: --cps 45 with the runner's jitter (spac
 EST_PAUSE = 0.6                # runner --pause-before-exec
 EST_LEAD = 0.4                 # runner --lead
 EST_EXEC = {"store": [5.25], "search": [6.24], "why": [4.62], "closure": [7.0], "impact": [7.3],
-            "mcp": [28.0], "filter": [7.7], "verify": [4.02], "web": [5.9]}
+            "mcp": [28.0], "filter": [7.7], "verify": [4.02], "web": [5.9],
+            # V2 only, measured 2026-12-11 (installed entry point, one process each):
+            # verify --store 9.0-9.1 s, audit-claims --limit 2 11.6-12.5 s
+            "verify_store": [9.1], "audit": [12.5]}
 EST_MCP_SPEEDABLE = 21.4       # s of the MCP run spent waiting for Claude Code (gaps >= 0.8 s)
 
 WORD = re.compile(r"\S+")
@@ -82,8 +91,14 @@ def estimate_segment(seg):
             "total": round(fixed + ex + holds, 2)}
 
 
+def plan_path(plan=None):
+    """'v1' / 'v2' (or None = 'v1') -> the plan file in video/; anything else is a path."""
+    plan = plan or "v1"
+    return HERE / PLANS[plan] if plan in PLANS else Path(plan)
+
+
 def load_plan(path=None):
-    return json.loads(Path(path or HERE / "segments.json").read_text(encoding="utf-8"))
+    return json.loads(plan_path(path).read_text(encoding="utf-8"))
 
 
 def estimate(plan):
@@ -91,12 +106,17 @@ def estimate(plan):
     return rows, round(sum(r["total"] for r in rows), 2)
 
 
-def main():
-    rows, total = estimate(load_plan())
+def main(argv=None):
+    ap = argparse.ArgumentParser(description="planned per-segment durations of a video plan")
+    ap.add_argument("--plan", default="v1", help="v1 (default, the uploaded video) | v2 | path to a plan JSON")
+    a = ap.parse_args(argv)
+    rows, total = estimate(load_plan(a.plan))
     t = 0.0
-    print(f"{'segment':8s} {'start':>6s} {'words':>5s} {'type':>5s} {'run':>5s} {'hold':>5s} {'total':>6s}")
+    print(f"plan {plan_path(a.plan).name}")
+    w = max(8, max(len(r["id"]) for r in rows))
+    print(f"{'segment':{w}s} {'start':>6s} {'words':>5s} {'type':>5s} {'run':>5s} {'hold':>5s} {'total':>6s}")
     for r in rows:
-        print(f"{r['id']:8s} {t:6.1f} {r['words']:5d} {r['fixed']:5.1f} {r['exec']:5.1f} {r['hold']:5.1f} {r['total']:6.1f}")
+        print(f"{r['id']:{w}s} {t:6.1f} {r['words']:5d} {r['fixed']:5.1f} {r['exec']:5.1f} {r['hold']:5.1f} {r['total']:6.1f}")
         t += r["total"]
     m, s = divmod(total, 60)
     print(f"total {total:.1f} s ({int(m)}:{s:04.1f}); target {TARGET_MIN:.0f}-{TARGET_MAX:.0f} s, hard max {HARD_MAX:.0f} s")

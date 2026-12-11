@@ -1,0 +1,50 @@
+# Axiom Trace demo commands for video V2, in recording order (docs/video-script-v2.md,
+# video/segments-v2.json). V1 (the uploaded video) is docs/demo-commands.txt + video/segments.json.
+# Run from the repository root after `pip install .` (or replace `axiomtrace` with
+# `python -m axiomtrace`). Lines starting with # are comments in both PowerShell and bash;
+# every other line is typed and run live by `video/record_all.ps1 -Plan v2` (a unit test
+# checks that these lines equal the plan, in order). Wall times: development PC (Windows 10),
+# 2026-12-11, one process per line through .venv\Scripts\axiomtrace.exe (each includes the
+# ~3.6 s store open, which the video plays at 4x).
+
+# --- warm-up, not recorded (first store open / model load is slower) ---
+axiomtrace stats
+axiomtrace search "warm up" --k 1
+
+# store: one Relate store in the repo, opened by the relate CLI, no Python (4.8 s)
+# -> theorems 48591, axioms 126, uses_edges 922775
+relate --read-only --database data/axiomtrace "RETURN COUNT { (:Theorem) } AS theorems, COUNT { (:Axiom) } AS axioms, COUNT { ()-[:USES]->() } AS uses_edges"
+
+# search: natural-language search with a choice column (6.3 s) -> zorng (no), zorn (yes), zorn2 (yes)
+axiomtrace search "Zorn's lemma: every chain has an upper bound, so there is a maximal element" --k 5
+
+# why: zorn -> numth3 -> cardeqv -> axac3 -> ax-ac2, 4 hops, every hop re-checked (4.8 s)
+axiomtrace why zorn ax-ac2
+
+# explorer card 1 (no command): docs/img/explorer-zorn-vs-zorng.png, a screenshot of the graph
+# explorer docs/explorer/index.html (axiomtrace explore; view "zorn vs zorng")
+
+# closure: "in-graph: 22 axioms (6 ms) = stored: 22 (match)"; ~40 console rows (4.8 s)
+axiomtrace axioms zorn
+
+# impact: "339 theorems depend on it, computed in the graph"; stored closure 339 (match) (4.8 s)
+axiomtrace impact ax-ac2 --limit 5 --sections 3
+
+# explorer card 2 (no command): docs/img/explorer-impact-ax-ac2.png (view "Impact of ax-ac2")
+
+# mcp: a live headless Claude Code run calling the axiomtrace MCP tools (video/mcp_viewer.py;
+# prompt from docs/claude-code-session.md; 20-40 s; needs Claude Code logged in and network)
+python video/mcp_viewer.py --live
+
+# filter: "search only: 29/100 use a choice axiom · search + graph filter: 0/100" (7.2 s)
+axiomtrace constraint-demo
+
+# audit: set.mm's own comments vs the graph (12.5 s, 28 console rows at 120 columns):
+# "claims extracted (one per axiom): 1,886" / "audited: 1,740 = consistent with the graph 1,716
+# + inconsistent 24" + the first 2 of the 24 rows (eval/claims-audit.md; AI-classified, not human-reviewed)
+axiomtrace audit-claims --limit 2
+
+# verify: fresh-clone ground truth: every theorem's stored ax-* set vs the committed metamath-exe
+# output validation/oracle/metamath_trace_back_raw.txt.gz; needs no build/ and no set.mm;
+# read-only (9.1 s) -> "ax-* sets: 48,591/48,591 theorems identical ... ALL MATCH"
+axiomtrace verify --store
