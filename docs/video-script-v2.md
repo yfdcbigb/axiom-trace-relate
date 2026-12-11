@@ -90,10 +90,9 @@ Notes:
 
 ## Before recording (Jun)
 
-1. **GitHub Pages:** enable Pages for `/docs` on `main` and open
-   https://yfdcbigb.github.io/axiom-trace-relate/explorer/ once. On 2026-12-11 it returned
-   **404**; the end card shows this URL. (Not needed for the capture itself; if Pages stays
-   off, change the end-card line in `video/segments-v2.json` and re-run only `assemble.py`.)
+1. **GitHub Pages:** live since 2026-12-11 (served from `/docs` on `main`);
+   https://yfdcbigb.github.io/axiom-trace-relate/explorer/, the URL on the end card, opens
+   (HTTP 200). Not needed for the capture itself.
 2. Checkout at the committed state (`git status` clean; `data\axiomtrace` untouched); no
    `.mcp.json` / `.mcp.json.video-backup` in the repo root.
 3. The repo `.venv` must have the current package (it was stale: no `audit-claims`, older MCP

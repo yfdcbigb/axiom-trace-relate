@@ -187,7 +187,7 @@ output of the project; no AI voice.
   `relate-neo4j-hackathon` confirmed with `gh repo view` on 2026-12-06)
 - Single-file store (no clone): https://github.com/yfdcbigb/axiom-trace-relate/releases/tag/store-v1
 - Graph explorer (GitHub Pages, no install): https://yfdcbigb.github.io/axiom-trace-relate/explorer/
-  **[CHECK]** that Pages is enabled for `/docs` on `main` and the link opens.
+  (live since 2026-12-11, served from `/docs` on `main`)
 - CI (Ubuntu + macOS quickstart, including `verify --store`): https://github.com/yfdcbigb/axiom-trace-relate/actions
 - Video (under 2 minutes, 1:55): https://youtu.be/KrArdp0DT78
 - Screenshots (frames of the demo video, 1920×1080, in `docs/screenshots/`):

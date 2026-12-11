@@ -425,7 +425,7 @@ def cmd_constraint_demo(args):
                  ", ".join(mark(h) for h in q["search_only"][:3]),
                  f"{q['violations_filtered']}/{len(q['search_filtered'])}",
                  ", ".join(mark(h) for h in q["search_filtered"][:3])) for q in res["questions"]]
-        _table(f"FR-36: {len(rows)} \"without choice\" questions, {mode} search, top {args.k} "
+        _table(f"{len(rows)} \"without choice\" questions, {mode} search, top {args.k} "
                f"(* = {col}; filter {res['filter']})",
                ["id", "question", "only: choice", "search only (top 3)", "filtered: choice",
                 "search + graph filter (top 3)"], rows)
@@ -754,7 +754,7 @@ def main(argv=None):
     p.add_argument("--json", action="store_true")
     p.set_defaults(fn=cmd_alt)
     p = sub.add_parser("constraint-demo",
-                       help="FR-36: 'without choice' questions, search only vs + graph filter")
+                       help="'without choice' questions: search only vs search + graph filter")
     p.add_argument("--mode", choices=("fulltext", "vector", "hybrid"), default="vector")
     p.add_argument("--question", help="one question id (c01..c10): top k side by side")
     p.add_argument("--k", type=int, default=10)

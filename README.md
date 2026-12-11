@@ -21,8 +21,8 @@ checked against Metamath's own program for every theorem.
 
 ### See the graph (no install)
 
-**[Graph explorer](https://yfdcbigb.github.io/axiom-trace-relate/explorer/)** (GitHub Pages, once enabled
-for `/docs` on `main`; offline: open [`docs/explorer/index.html`](docs/explorer/index.html)): one self-contained page (inline
+**[Graph explorer](https://yfdcbigb.github.io/axiom-trace-relate/explorer/)** (GitHub Pages, no install;
+offline: open [`docs/explorer/index.html`](docs/explorer/index.html)): one self-contained page (inline
 SVG, no CDN) with 9 subgraphs that `axiomtrace explore` computed by Cypher in the committed store —
 e.g. the 339 theorems that depend on `ax-ac2`, zorn vs zorng — each with its Cypher and numbers.
 
@@ -690,8 +690,10 @@ load (store + indexes, count check, compaction with `relate clone`) → verify. 
 relate CLI for compaction. Measured: `build_all.sh` 213 s with the embedding cache
 present (fetch 1, parse 15, closure 10, embed 4, load 155, verify 28); a cold
 embedding run takes 163 s more (48,589 descriptions, `docs/phaseB-notes.md`).
-Tests: `python -m unittest discover -s tests -t .` (86 tests; the full in-graph verification
-test runs only with `AXIOMTRACE_SLOW=1`, about 80 s).
+Tests: `python -m unittest discover -s tests -t .` (130 tests, OK, 2 skipped by
+default: the full in-graph verification of all theorems, about 1 min, and the check of every
+stored theorem against the committed oracle, which CI runs as `axiomtrace verify --store` in
+`scripts/ci_quickstart.sh`; both tests run with `AXIOMTRACE_SLOW=1`).
 The oracle file is regenerated on Linux/macOS with `scripts/oracle_metamath.sh`
 (needs a C compiler); Windows users use the committed `.gz`.
 
