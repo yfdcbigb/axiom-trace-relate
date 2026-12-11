@@ -1,6 +1,9 @@
-# Video script V2 — Axiom Trace (planned 1:52.8, limit 2:00) — prepared, not recorded yet
+# Video script V2 — Axiom Trace (planned 1:52.8, limit 2:00) — recorded; uploaded 2026-12-11
 
-V1 (the uploaded video, 1:55) is described by `docs/video-script.md`, `docs/demo-commands.txt`
+**Final URL:** https://youtu.be/0VURagKWWUA (public; cut 1:52.1, 1920x1080, subtitles burned
+in, no audio). YouTube description and chapters: `docs/video-description.md`.
+
+V1 (the first uploaded cut, 1:55, now replaced by V2) is described by `docs/video-script.md`, `docs/demo-commands.txt`
 and `video/segments.json`; those files are unchanged and stay the pipeline default. V2 lives in
 `video/segments-v2.json` (plan + subtitles), `docs/demo-commands-v2.txt` (commands, in order)
 and this file, and is selected with `-Plan v2` / `--plan v2`:
@@ -129,6 +132,8 @@ powershell -ExecutionPolicy Bypass -File video\record_all.ps1 -Plan v2 -Assemble
 - [ ] The audit shot shows its first lines (if the table pushed them off screen, use
       `--limit 1`, 17 rows, in both `video/segments-v2.json` and `docs/demo-commands-v2.txt`, and re-capture).
 - [ ] If the MCP run failed or looks wrong: re-capture (never edit its output).
-- [ ] Upload with `axiom-trace-demo-v2.srt` as caption track; update the video link and chapter
-      times in `README.md` / `docs/video-description.md` / `docs/devpost-fields.md` only after
-      the upload (V1 text stays correct until then).
+- [x] Uploaded 2026-12-11 (https://youtu.be/0VURagKWWUA, public); video link and chapter
+      times updated in `README.md` / `docs/video-description.md` / `docs/devpost-fields.md`,
+      also linked from `docs/index.html`.
+- [ ] Optional: add `axiom-trace-demo-v2.srt` as a YouTube caption track (subtitles are
+      burned in either way).

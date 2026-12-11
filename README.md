@@ -5,7 +5,7 @@ theorems of Metamath's `set.mm` into a [Relate](https://relatedb.ai) graph and a
 checked against Metamath's own program for every theorem.
 
 [![CI](https://github.com/yfdcbigb/axiom-trace-relate/actions/workflows/ci.yml/badge.svg)](https://github.com/yfdcbigb/axiom-trace-relate/actions/workflows/ci.yml)
-· **Demo video, under 2 minutes (1:55):** https://youtu.be/KrArdp0DT78
+· **Demo video, under 2 minutes (1:52):** https://youtu.be/0VURagKWWUA
 
 ### In one minute
 

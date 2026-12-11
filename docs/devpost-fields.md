@@ -1,7 +1,7 @@
 # Devpost fields (draft for the owner to paste)
 
 Draft written 2026-12-06, updated 2026-12-11 (graph explorer, `verify --store`,
-`audit-claims`, vector index wording, relate 1.6.0). Every number is from `README.md` /
+`audit-claims`, vector index wording, relate 1.6.0, video V2 link). Every number is from `README.md` /
 `validation/report.md` / `eval/results.md` / `eval/claims-audit.md`. Items marked
 **[CHECK]** need the owner's confirmation before submitting.
 
@@ -178,8 +178,9 @@ step was removed from `video/` on 2026-12-06).
 ## One-line AI disclosure for the video description
 
 Built, documented and scripted for screen capture with an AI coding assistant (Claude
-Code) under the author's direction; subtitles written with AI help; all footage is live
-output of the project; no AI voice.
+Code) under the author's direction; subtitles written with AI help; all footage is output
+of the project (terminal shots live; two image cards are screenshots of its own graph
+explorer); no AI voice.
 
 ## Links
 
@@ -189,8 +190,9 @@ output of the project; no AI voice.
 - Graph explorer (GitHub Pages, no install): https://yfdcbigb.github.io/axiom-trace-relate/explorer/
   (live since 2026-12-11, served from `/docs` on `main`)
 - CI (Ubuntu + macOS quickstart, including `verify --store`): https://github.com/yfdcbigb/axiom-trace-relate/actions
-- Video (under 2 minutes, 1:55): https://youtu.be/KrArdp0DT78
-- Screenshots (frames of the demo video, 1920×1080, in `docs/screenshots/`):
+- Video (under 2 minutes, 1:52): https://youtu.be/0VURagKWWUA (V2, uploaded 2026-12-11;
+  YouTube description and chapters in `docs/video-description.md`)
+- Screenshots (frames of the first demo video cut (V1), 1920×1080, in `docs/screenshots/`):
   `1-why-zorn-ax-ac2.png`, `2-axioms-zorn-in-graph.png`, `3-claude-code-mcp.png`,
   `4-constraint-demo-without-choice.png`, `5-verify-metamath-exe.png` (screenshot 5 shows a
   500-proof stratified sample; the full 48,591/48,591 result is in `validation/report.md`)
