@@ -699,6 +699,10 @@ The oracle file is regenerated on Linux/macOS with `scripts/oracle_metamath.sh`
 
 ## 10. Disclosures
 
+- **Prior work:** none. The project was started on 2026-12-05 for this hackathon (first
+  commit 2026-12-05 00:39 UTC+8), and all code in this repository was written after that.
+  Only the open-source libraries, the Metamath set.mm dataset and the embedding model
+  listed in section 11 are reused.
 - **AI use:** code, documentation, the evaluation questions and this README were
   written with an AI coding assistant (Claude Code) under the author's direction; so was the
   graph explorer (`axiomtrace explore`, `docs/explorer/index.html`), whose page is generated

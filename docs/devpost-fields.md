@@ -100,6 +100,13 @@ measuring (5/10 < 7/10).
 The audience is narrow: Metamath contributors and readers, set-theory teachers, and AI
 tools that work with formal libraries.
 
+## Prior work
+
+Prior work: none. The project was started on 2026-12-05 for this hackathon (first commit
+2026-12-05 00:39 UTC+8), and all code in this repository was written after that. Only the
+open-source libraries, the Metamath set.mm dataset and the embedding model listed in the
+third-party table are reused.
+
 ---
 
 ## Built with
